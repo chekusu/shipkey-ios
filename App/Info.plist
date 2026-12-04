@@ -8,6 +8,7 @@
 	<array>
 		<string>en</string>
 		<string>zh-Hans</string>
+		<string>ja</string>
 	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Shipkey</string>
