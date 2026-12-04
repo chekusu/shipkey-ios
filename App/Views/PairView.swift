@@ -20,31 +20,30 @@ struct PairView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Theme.gap) {
                 IssuerHeader(name: deployment?.name, host: link.host, known: model.demo || model.isKnown(link))
                 Card {
-                    Text("Pair this iPhone").font(.title3.weight(.semibold)).foregroundStyle(Theme.text)
+                    Hero(icon: "bell.badge.fill", title: Text("Pair this iPhone"))
                     Text("Once paired, this iPhone lists the requests that wait at this issuer and gets a notification when one arrives. It cannot approve by itself: every approval still takes your passkey or this iPhone's key.")
                         .font(.footnote).foregroundStyle(Theme.muted)
+                    Rule()
                     Field("Name", name)
                     Field("Key fingerprint", fingerprint, mono: true)
                 }
                 if already { Notice(text: String(localized: "This iPhone is already paired with this issuer."), color: Theme.green) }
                 if let problem { Notice(text: problem) }
             }
-            .padding(16)
+            .screen()
         }
         .background(Theme.background)
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 10) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            ActionBar {
                 Button { Task { await pair() } } label: {
                     if working { ProgressView().tint(.black) } else { Label(already ? String(localized: "Pair again") : String(localized: "Pair with passkey"), systemImage: Biometry.symbol) }
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(working || !loaded)
             }
-            .padding(16)
-            .background(.ultraThinMaterial)
         }
         .navigationTitle("Pairing")
         .navigationBarTitleDisplayMode(.inline)

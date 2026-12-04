@@ -17,7 +17,7 @@ struct DeployView: View {
             if let deploy {
                 details(deploy)
             } else if session.problem == nil {
-                ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
+                Loading()
             }
         } actions: {
             if let deploy {
@@ -56,16 +56,16 @@ struct DeployView: View {
 
     @ViewBuilder
     private func details(_ deploy: DeployApproval) -> some View {
+        let state = state(deploy.status)
         Card {
-            HStack(alignment: .firstTextBaseline) {
-                Text(deploy.rule).font(.title2.weight(.semibold).monospaced()).foregroundStyle(Theme.text)
-                Spacer()
-                Badge(text: state(deploy.status).0, color: state(deploy.status).1)
+            Hero(icon: "shippingbox.fill", tint: state.1, title: Text(deploy.rule), mono: true) {
+                Badge(text: state.0, color: state.1)
             }
+            Rule()
             Field("Repository", deploy.repository, mono: true)
             Field("Branch", deploy.ref, mono: true)
             Field(label: "Commit") {
-                Text(deploy.sha.prefix(12)).font(.callout.monospaced())
+                Text(deploy.sha.prefix(12)).font(.subheadline.monospaced())
                 if let url = deploy.commitURL { Link("See the commit", destination: url) }
             }
             Field(label: "Changes") {
@@ -84,17 +84,19 @@ struct DeployView: View {
             Field("Started by", deploy.actor)
             Field("Asked", when(deploy.createdAt))
         }
-        Card {
-            Text("What its token may do").font(.headline).foregroundStyle(Theme.text)
+        Block(title: "What its token may do") {
             if let policies = deploy.cloudflare {
                 ForEach(policies, id: \.self) { policy in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(policy.scopeText).font(.caption).foregroundStyle(Theme.muted)
-                        Chips(items: policy.permissions)
-                    }
+                    Stacked(label: Text(policy.scopeText)) { Chips(items: policy.permissions) }
                 }
                 if let minutes = deploy.minutes {
-                    Text("The token lasts \(Int(minutes)) minutes.").font(.callout).foregroundStyle(Theme.muted)
+                    Rule()
+                    Label {
+                        Text("The token lasts \(Int(minutes)) minutes.")
+                    } icon: {
+                        Image(systemName: "clock")
+                    }
+                    .font(.footnote).foregroundStyle(Theme.muted)
                 }
             } else {
                 Text("The rule changed after this was asked.").font(.callout).foregroundStyle(Theme.muted)

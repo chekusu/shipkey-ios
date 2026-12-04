@@ -10,6 +10,20 @@ enum Demo {
 
     static let paired = PairedIssuer(name: name, host: host, api: "https://\(host)", origin: "https://\(host)", rpId: host, pairedAt: .now)
 
+    // -demo-screen <name>: the demo opened on one screen, for screenshots of every screen without tapping to it.
+    static func path(_ screen: String) -> [Route] {
+        let api = "https://\(host)"
+        switch screen {
+        case "grant": return ApprovalLink(grantLink).map { [.link($0)] } ?? []
+        case "deploy": return ApprovalLink(deployLink).map { [.link($0)] } ?? []
+        case "pair": return ApprovalLink("\(api)/pair").map { [.link($0)] } ?? []
+        case "issuer": return [.issuer(api)]
+        case "vault": return [.issuer(api), .vault(api)]
+        case "key": return [.approverKey]
+        default: return []
+        }
+    }
+
     static func credential() -> AssertionCredential {
         AssertionCredential(credentialID: Data("demo".utf8), clientDataJSON: Data("{}".utf8), authenticatorData: Data(), signature: Data())
     }
@@ -57,9 +71,19 @@ final class DemoVault: @unchecked Sendable {
     private let lock = NSLock()
     private var vault: String?
     private var plans: [String] = []
+    // -demo-vault: the demo starts with a vault connected and two plans, as after the setup.
+    private var connected = ProcessInfo.processInfo.arguments.contains("-demo-vault")
 
     func answer(path: String, body: Data?, now: String) -> String {
         lock.withLock {
+            if connected {
+                connected = false
+                vault = #"{"kind":"1password","name":"Gateway","items":[{"item":"OpenAI key","field":"credential","secret":"OPENAI_API_KEY"},{"item":"Anthropic key","field":"credential","secret":"ANTHROPIC_API_KEY"}],"canWrite":true,"connectedAt":"\#(now)","lastSync":{"at":"\#(now)","changed":["OPENAI_API_KEY"],"failed":[]}}"#
+                plans = [
+                    #"{"id":"kp-1","provider":"openai","keyName":"shipkey-gateway","secret":"OPENAI_API_KEY","item":"OpenAI key","rotateDays":90,"mode":"agent","status":"waiting","detail":null,"handoff":"https://\#(Demo.host)/handoff","lastRotatedAt":null,"nextRotationAt":null}"#,
+                    #"{"id":"kp-2","provider":"anthropic","keyName":"shipkey-gateway","secret":"ANTHROPIC_API_KEY","item":"Anthropic key","rotateDays":null,"mode":"manual","status":"active","detail":null,"handoff":null,"lastRotatedAt":null,"nextRotationAt":null}"#,
+                ]
+            }
             let sent = (try? JSONSerialization.jsonObject(with: body ?? Data())) as? [String: Any] ?? [:]
             switch path {
             case "/provision/vault/connect":
