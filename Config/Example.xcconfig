@@ -1,12 +1,12 @@
 // Copy to Config/Local.xcconfig (not committed) and fill in your own values.
-// The app works with any shipkey issuer; these only decide how your build is signed and which
-// relying-party domains its system passkeys may be used for.
+// The app works with any shipkey issuer; these only decide how your build is signed and which issuer's domain its
+// system passkeys may be used for.
 
 PRODUCT_BUNDLE_IDENTIFIER = com.example.shipkey
 DEVELOPMENT_TEAM = ABCDE12345
 
-// Domains whose passkeys the system passkey sheet may offer in this build. Each must serve
-// /.well-known/apple-app-site-association naming this app (the issuer does, once APPLE_APP_IDS is set).
-// For an issuer on any other domain the app opens the issuer's approval page in the in-app browser instead, and the
-// built-in Secure Enclave key works with every issuer (docs/design.md, "Passkeys and domains").
-SHIPKEY_ASSOCIATED_DOMAINS = webcredentials:issuer.example.com applinks:issuer.example.com
+// Your issuer's domain (no scheme, no path). It must serve /.well-known/apple-app-site-association naming
+// <DEVELOPMENT_TEAM>.<PRODUCT_BUNDLE_IDENTIFIER>: set APPLE_APP_IDS on the issuer to that.
+// For an issuer on any other domain the app opens the issuer's approval page in the in-app browser instead
+// (docs/design.md, "Passkeys and domains").
+SHIPKEY_DOMAIN = issuer.example.com

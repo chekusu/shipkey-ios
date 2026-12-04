@@ -1,0 +1,206 @@
+import Foundation
+
+// The issuer's answers, as packages/issuer in the shipkey repository sends them. Fields the app does not show are
+// left out; unknown fields are ignored, so a newer issuer still decodes.
+
+// GET /.well-known/shipkey.json: what a deployment says about itself.
+public struct DeploymentInfo: Codable, Hashable, Sendable {
+    public let version: Int
+    public let name: String
+    public let rpId: String
+    public let origin: String
+    public let issuer: String
+    public let api: String
+    public let gatewayAudience: String?
+    public let deployApprovals: Bool
+    public let apps: [String]
+}
+
+public struct CloudflarePolicy: Codable, Hashable, Sendable {
+    public let scope: String
+    public let bucket: String?
+    public let permissions: [String]
+    public let workers: [String]?
+    public let resources: [String: Unread]?
+
+    // "account", "r2-bucket <name>", "worker <ids>": the words the approval page uses.
+    public var scopeText: String {
+        if scope == "worker", let workers { return "worker " + workers.map { String($0.prefix(8)) }.joined(separator: ", ") }
+        var text = scope
+        if let bucket { text += " " + bucket }
+        if let resources, !resources.isEmpty { text += " " + resources.keys.sorted().joined(separator: ", ") }
+        return text
+    }
+}
+
+// A value the app only needs to know is there.
+public struct Unread: Codable, Hashable, Sendable {
+    public init() {}
+    public init(from decoder: Decoder) throws {}
+    public func encode(to encoder: Encoder) throws {}
+}
+
+public struct Manifest: Codable, Hashable, Sendable {
+    public struct Read: Codable, Hashable, Sendable { public let keys: [String: [String]] }
+    public struct Tailscale: Codable, Hashable, Sendable { public let tags: [String] }
+    public struct JWT: Codable, Hashable, Sendable { public let audiences: [String] }
+    public struct Gateway: Codable, Hashable, Sendable { public let providers: [String] }
+    public struct Seal: Codable, Hashable, Sendable {
+        public struct Key: Codable, Hashable, Sendable {
+            public struct Previous: Codable, Hashable, Sendable { public let version: Int }
+            public let name: String
+            public let version: Int
+            public let scope: String
+            public let previous: [Previous]?
+        }
+        public let names: [String]?
+        public let keys: [Key]?
+    }
+
+    public let tokenHours: Double
+    public let renewDays: Double
+    public let read: Read?
+    public let cloudflare: [CloudflarePolicy]?
+    public let tailscale: Tailscale?
+    public let jwt: JWT?
+    public let gateway: Gateway?
+    public let seal: Seal?
+
+    // What the grant gives, one group per kind of credential, in the approval page's order.
+    public struct Group: Hashable, Sendable {
+        public enum Kind: Hashable, Sendable { case gateway, jwt, cloudflare, tailscale, seal, reads }
+        public let kind: Kind
+        public let detail: String?      // the Cloudflare scope, or the service whose keys are read
+        public let items: [String]
+    }
+
+    public var groups: [Group] {
+        var out: [Group] = []
+        if let gateway { out.append(Group(kind: .gateway, detail: nil, items: gateway.providers)) }
+        if let jwt { out.append(Group(kind: .jwt, detail: nil, items: jwt.audiences)) }
+        for policy in cloudflare ?? [] { out.append(Group(kind: .cloudflare, detail: policy.scopeText, items: policy.permissions)) }
+        if let tailscale { out.append(Group(kind: .tailscale, detail: nil, items: tailscale.tags)) }
+        if let seal {
+            // name@version, the versions still opened next to it, and whether each environment has its own.
+            let keys = (seal.keys ?? []).map { key in
+                "\(key.name)@\(key.version)" + (key.previous ?? []).map { " +@\($0.version)" }.joined() + (key.scope == "env" ? " · env" : "")
+            }
+            out.append(Group(kind: .seal, detail: nil, items: (seal.names ?? []) + keys))
+        }
+        for (service, keys) in (read?.keys ?? [:]).sorted(by: { $0.key < $1.key }) {
+            out.append(Group(kind: .reads, detail: service, items: keys))
+        }
+        return out
+    }
+}
+
+// A request for a grant, as POST {api}/approvals/find and the approve/reject endpoints answer.
+public struct GrantRequest: Codable, Hashable, Sendable {
+    public let id: String
+    public let env: String
+    public let profile: String?
+    public let enrolled: Bool?
+    public let anonymous: Bool?
+    public let requestedEnv: String?
+    public let status: String
+    public let note: String?
+    public let requestedFrom: String?
+    public let createdAt: String?
+    public let expiresAt: String?
+    public let manifest: Manifest?
+    public let manifestCurrent: Bool?
+    // Present once, in the answer to the approval that enrolled a new environment: the environment's own key.
+    public let envKeyValue: String?
+
+    public var isGranted: Bool { status == "approved" || status == "issued" }
+}
+
+// A deploy waiting for a yes, as POST {api}/ci/approvals/<id> answers.
+public struct DeployApproval: Codable, Hashable, Sendable {
+    public let id: String
+    public let status: String
+    public let rule: String
+    public let ruleCurrent: Bool?
+    public let repository: String
+    public let ref: String
+    public let sha: String
+    public let previousSha: String?
+    public let workflow: String?
+    public let runId: String?
+    public let actor: String?
+    public let createdAt: String?
+    public let expiresAt: String?
+    public let minutes: Double?
+    public let cloudflare: [CloudflarePolicy]?
+
+    public var isPending: Bool { status == "pending" }
+
+    // Links go to github.com only, built from the repository and commit GitHub's OIDC token named.
+    private var repositoryURL: String? {
+        repository.range(of: "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", options: .regularExpression) != nil ? "https://github.com/" + repository : nil
+    }
+    private func hex(_ text: String?) -> String? {
+        guard let text, text.range(of: "^[0-9a-f]{7,64}$", options: .regularExpression) != nil else { return nil }
+        return text
+    }
+    public var commitURL: URL? {
+        guard let repo = repositoryURL, let sha = hex(sha) else { return nil }
+        return URL(string: "\(repo)/commit/\(sha)")
+    }
+    // Two dots: the deployed tree against the asked one, so a rollback shows what it removes.
+    public var compareURL: URL? {
+        guard let repo = repositoryURL, let sha = hex(sha), let previous = hex(previousSha) else { return nil }
+        return URL(string: "\(repo)/compare/\(previous)..\(sha)")
+    }
+    public var runURL: URL? {
+        guard let repo = repositoryURL, let runId, runId.range(of: "^[0-9]+$", options: .regularExpression) != nil else { return nil }
+        return URL(string: "\(repo)/actions/runs/\(runId)")
+    }
+}
+
+// What to sign: the answer of an ".../options" endpoint.
+public struct AssertionOptions: Codable, Hashable, Sendable {
+    public struct PublicKey: Codable, Hashable, Sendable {
+        public struct Credential: Codable, Hashable, Sendable {
+            public let type: String
+            public let id: String
+            public let transports: [String]?
+        }
+        public let challenge: String
+        public let rpId: String
+        public let timeout: Double?
+        public let userVerification: String?
+        public let allowCredentials: [Credential]
+    }
+    public let publicKey: PublicKey
+}
+
+// A passkey's answer, in the shape the approval page posts.
+public struct AssertionCredential: Codable, Hashable, Sendable {
+    public struct Response: Codable, Hashable, Sendable {
+        public let clientDataJSON: String
+        public let authenticatorData: String
+        public let signature: String
+    }
+    public let id: String
+    public let rawId: String
+    public let type: String
+    public let response: Response
+
+    public init(credentialID: Data, clientDataJSON: Data, authenticatorData: Data, signature: Data) {
+        id = Base64URL.encode(credentialID)
+        rawId = id
+        type = "public-key"
+        response = Response(clientDataJSON: Base64URL.encode(clientDataJSON), authenticatorData: Base64URL.encode(authenticatorData), signature: Base64URL.encode(signature))
+    }
+}
+
+public enum Timestamp {
+    // The issuer writes ISO 8601 with milliseconds.
+    public static func date(_ text: String?) -> Date? {
+        guard let text else { return nil }
+        let precise = ISO8601DateFormatter()
+        precise.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return precise.date(from: text) ?? ISO8601DateFormatter().date(from: text)
+    }
+}

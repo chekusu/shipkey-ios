@@ -14,7 +14,36 @@ pages and the approval emails:
 - **Automate provider keys**: an agent creates a key at the provider, stores it in your vault, and the gateway starts
   using it; your agents only ever get short-lived tokens.
 
-**Status: design.** There is no app yet. The design is in [docs/design.md](docs/design.md).
+**Status: phase 1 of 5.** The app opens an approval link (scanned, pasted, typed or tapped), shows the grant request
+or the deploy approval as the issuer describes it, and signs the decision with a system passkey. Pairing, push, the
+Secure Enclave key and everything about password managers are designed but not built: [docs/design.md](docs/design.md).
+
+![The home screen, a grant request, its approval and a deploy approval, in demo mode](docs/screens/phase1.png)
+
+## Build it
+
+You need Xcode 16 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+```sh
+xcodegen generate
+open Shipkey.xcodeproj        # run the Shipkey scheme in a simulator
+(cd Kit && swift test)        # the issuer client, without a simulator
+```
+
+It builds as it is. To see every screen without an issuer, add the launch argument `-demo`: made-up requests from an
+issuer that does not exist, nothing sent, nothing signed.
+
+For your own issuer, copy [Config/Example.xcconfig](Config/Example.xcconfig) to `Config/Local.xcconfig`, set your
+team, a bundle identifier and your issuer's domain, and set `APPLE_APP_IDS` on the issuer to
+`<team id>.<bundle identifier>`. That is what lets the system offer your passkey inside the app. Without it the app
+still works: it opens the issuer's own approval page in the in-app browser.
+
+## What is where
+
+- `Kit/`: links, wire formats and the issuer client, as a Swift package with tests. No UI, no storage.
+- `App/`: the SwiftUI app. `PasskeySigner.swift` is the only place a signature is asked for;
+  `Views/ApprovalScreen.swift` is the only place a decision is sent.
+- `Config/`: build settings. `project.yml`: the XcodeGen project.
 
 ## Why it is open source
 

@@ -1,0 +1,33 @@
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: [hayabuild-macos]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the issuer client
+        run: cd Kit && swift test
+      - name: Generate the project
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+      # Unsigned, for the simulator: this job holds no signing material and no deployment's settings.
+      - name: Build for the simulator
+        run: |
+          xcodebuild build -project Shipkey.xcodeproj -scheme Shipkey -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "${CI_DERIVED_DATA:-build/DerivedData}" \
+            CODE_SIGNING_ALLOWED=NO 

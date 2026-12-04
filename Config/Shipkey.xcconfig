@@ -1,0 +1,16 @@
+// What a build is: who signs it and which issuer's passkeys it may use. These defaults build and run in the
+// simulator as they are; a real build overrides them in Config/Local.xcconfig, which is never committed
+// (Config/Example.xcconfig shows how).
+
+PRODUCT_BUNDLE_IDENTIFIER = com.example.shipkey
+DEVELOPMENT_TEAM =
+
+// The one domain whose passkeys the system sheet may offer in this build, and whose approval links open in it.
+// It must serve /.well-known/apple-app-site-association naming this app (a shipkey issuer does, once APPLE_APP_IDS
+// is set). Issuers on any other domain are approved on their own page, in the in-app browser.
+SHIPKEY_DOMAIN = issuer.example.com
+
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+#include? "Local.xcconfig"
