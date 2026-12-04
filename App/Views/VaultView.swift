@@ -29,7 +29,7 @@ struct VaultView: View {
                         connected(vault)
                         plans(state, vault)
                     } else {
-                        VaultSetup(state: state, current: state.vault, working: working, cancel: state.vault == nil ? nil : { editing = false }) { request in
+                        VaultSetup(state: state, current: state.vault, working: working, demo: model.demo, cancel: state.vault == nil ? nil : { editing = false }) { request in
                             Task { await connect(request) }
                         }
                     }
@@ -54,7 +54,7 @@ struct VaultView: View {
         .task { await load() }
         .sheet(isPresented: $planning) {
             if let state, let vault = state.vault {
-                PlanSheet(state: state, vault: vault, working: working) { request in
+                PlanSheet(state: state, vault: vault, working: working, demo: model.demo) { request in
                     Task { await plan(request) }
                 }
             }
@@ -250,6 +250,7 @@ struct VaultSetup: View {
     let state: VaultState
     let current: VaultConnection?
     let working: Bool
+    var demo = false
     let cancel: (() -> Void)?
     let send: (VaultRequest) -> Void
 
@@ -305,11 +306,7 @@ struct VaultSetup: View {
             if current == nil {
                 Text("3. Paste the token").font(.headline).foregroundStyle(Theme.text)
                 if token.isEmpty {
-                    PasteButton(payloadType: String.self) { strings in
-                        let pasted = (strings.first ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-                        Task { @MainActor in token = pasted }
-                    }
-                    .tint(Theme.green)
+                    SecretPaste(demo: demo) { token = $0 }
                 } else {
                     HStack {
                         Label("Token pasted", systemImage: "checkmark.seal.fill").font(.callout).foregroundStyle(Theme.green)
@@ -365,6 +362,26 @@ struct VaultSetup: View {
     }
 }
 
+// The system's paste button: the app reads the clipboard only when the owner taps it. The demo has nothing real to
+// paste, so it offers a made-up value instead.
+private struct SecretPaste: View {
+    let demo: Bool
+    let take: (String) -> Void
+
+    var body: some View {
+        if demo {
+            Button("Use a made-up value") { take("demo-value") }
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.green)
+        } else {
+            PasteButton(payloadType: String.self) { strings in
+                let pasted = (strings.first ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                Task { @MainActor in take(pasted) }
+            }
+            .tint(Theme.green)
+        }
+    }
+}
+
 private struct Step: View {
     let text: LocalizedStringKey
     init(_ text: LocalizedStringKey) { self.text = text }
@@ -383,6 +400,7 @@ struct PlanSheet: View {
     let state: VaultState
     let vault: VaultConnection
     let working: Bool
+    var demo = false
     let send: (KeyPlanRequest) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -437,11 +455,7 @@ struct PlanSheet: View {
                                     .buttonStyle(QuietButtonStyle(color: Theme.green))
                             }
                             if value.isEmpty {
-                                PasteButton(payloadType: String.self) { strings in
-                                    let pasted = (strings.first ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-                                    Task { @MainActor in value = pasted }
-                                }
-                                .tint(Theme.green)
+                                SecretPaste(demo: demo) { value = $0 }
                             } else {
                                 HStack {
                                     Label("Key pasted", systemImage: "checkmark.seal.fill").font(.callout).foregroundStyle(Theme.green)

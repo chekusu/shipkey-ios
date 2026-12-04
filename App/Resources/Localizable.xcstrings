@@ -3287,6 +3287,22 @@
           }
         }
       }
+    },
+    "Use a made-up value": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用一个虚构的值"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "架空の値を使う"
+          }
+        }
+      }
     }
   }
 }
