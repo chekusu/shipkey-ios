@@ -2,7 +2,7 @@
 
 Status: phases 1 to 3 are built (approving, pairing, notifications, the inbox, environments, the Secure Enclave key),
 in this app and in the [shipkey](https://github.com/chekusu/shipkey) issuer. Phases 4 and 5 (password managers, key
-plans) are design: their endpoints are proposals for the provisioner. Every host below is an example.
+plans) are built in the app only: their endpoints are proposals for the provisioner, which does not have them yet. Every host below is an example.
 
 ## What the app talks to
 
@@ -147,6 +147,44 @@ agents:      get gateway tokens (hours), never the provider key
   pastes it; everything after "value captured" is the same.
 - The integration is a client of a public API with the owner's own account. No endpoint, key or account of any
   operator is in this repository.
+
+## The provisioner's side of phases 4 and 5
+
+The app's side is built against these endpoints (`Kit/Sources/ShipkeyKit/VaultClient.swift`, and the demo answers
+them); the provisioner does not have them yet. `<p>` is the provisioner's address, which the deployment names in
+`/.well-known/shipkey.json` as `"provisioner"` (same host as the issuer, or the app ignores it).
+
+| Endpoint | Authorised by | Does |
+|---|---|---|
+| `POST <p>/app/vault` | the device key (as `/app/inbox`; the provisioner checks it against the issuer's devices) | the state below |
+| `POST <p>/vault/connect[/options]` | an approver's assertion | connects a vault, or changes its mapping |
+| `POST <p>/vault/disconnect[/options]` | an approver's assertion | forgets the token, stops the sync |
+| `POST <p>/keys/plans[/options]` | an approver's assertion | a new key plan |
+| `POST <p>/keys/plans/<id>/remove[/options]` | an approver's assertion | ends a plan (the key stays) |
+
+```
+state    { configKey, providers: [{ id, name, secret, console, permissions, automated }],
+           vault: null | { kind, name, items, canWrite, connectedAt, lastSync: { at, changed: [secret], failed: [{ secret, reason }] } },
+           plans: [{ id, provider, keyName, secret, item, rotateDays, mode, status, detail, handoff, lastRotatedAt, nextRotationAt }] }
+connect  { kind: "1password" | "bitwarden", name, items: [{ item, field, secret }], token? }
+plan     { provider, keyName, item, rotateDays?, mode: "agent" | "manual", value? }
+```
+
+- **What is signed.** `/options` takes the same body as the action and binds all of it into the challenge, in the
+  provisioner's existing form (`shipkey-provisioner:v1`, action, target, hash, nonce): for `vault-connect` the target
+  is the vault's name and the hash covers kind, name, the items sorted by secret, and the hash of the sealed token;
+  for `key-plan` the target is the provider and the hash covers every field of the plan and the hash of the sealed
+  value. The action is then sent with the same body and the credential. A mapping names only secrets the gateway's
+  provider list knows.
+- **How a token gets there.** `token` (the service account's) and `value` (a key the owner made by hand) are sealed
+  on the phone to `configKey`, in the format of the issuer's sealed settings, under the names `VAULT_TOKEN` and
+  `KEY_VALUE`. The provisioner keeps the token sealed and opens it in memory for a sync; a `value` is opened once,
+  written into the vault, and dropped. `token` is left out to change the mapping under the token already there.
+- **How results come back.** The state carries the last sync (names of the secrets written, never a value) and each
+  plan's status: `waiting` (the agent needs the owner: `handoff` is the page where the owner signs in), `creating`,
+  `active`, `failed` (with `detail`). The provisioner asks the issuer to push when a sync wrote or failed and when a
+  plan starts to wait.
+- A service account that only reads cannot take plans: there is nowhere to store a new key.
 
 ## Server changes (in chekusu/shipkey)
 

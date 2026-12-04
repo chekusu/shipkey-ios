@@ -48,7 +48,7 @@ final class ApprovalSession {
                 offerBrowser = true
                 return nil
             }
-            let credential = try await model.sign(asked, origin: deployment?.origin)
+            let credential = try await model.sign(asked, at: link.host)
             let answer = try await send(credential)
             model.remember(link, name: deployment?.name)
             Task { await model.refresh() }

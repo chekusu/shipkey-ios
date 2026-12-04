@@ -31,9 +31,10 @@ struct DemoTransport: Transport {
         let body: String
         switch path {
         case "/.well-known/shipkey.json":
-            body = #"{"version":1,"name":"\#(Demo.name)","rpId":"\#(Demo.host)","origin":"https://\#(Demo.host)","issuer":"https://\#(Demo.host)","api":"https://\#(Demo.host)","gatewayAudience":null,"deployApprovals":true,"apps":[]}"#
+            body = #"{"version":1,"name":"\#(Demo.name)","rpId":"\#(Demo.host)","origin":"https://\#(Demo.host)","issuer":"https://\#(Demo.host)","api":"https://\#(Demo.host)","gatewayAudience":null,"deployApprovals":true,"apps":[],"provisioner":"https://\#(Demo.host)/provision"}"#
         case "/approvals/find": body = grant("pending")
         case let p where p.hasSuffix("/options"): body = options
+        case let p where p.hasPrefix("/provision/"): body = DemoVault.shared.answer(path: p, body: request.httpBody, now: now)
         case "/devices/pair": body = #"{"device":{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":null,"push":false}}"#
         case "/app/inbox":
             body = #"{"device":{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":true,"current":true},"pushConfigured":true,"grants":[{"id":"g-demo","env":"cloud-env-7","note":"Nightly build agent","code":"DEMO-0001","profile":"agent","enrolled":false,"requestedFrom":"Tokyo, JP","createdAt":"\#(now)"}],"deploys":[{"id":"ca-000000000000000000000001","rule":"site-production","repository":"example/site","ref":"refs/heads/main","sha":"3f9a1c20b7d84e6f9a0b1c2d3e4f5a6b7c8d9e0f","workflow":".github/workflows/deploy.yml","runId":"1024","actor":"octocat","createdAt":"\#(now)","expiresAt":null}],"devices":[{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":true,"current":true},{"id":"dv-11111111111111111111","name":"Old iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":false,"current":false}]}"#
@@ -47,5 +48,40 @@ struct DemoTransport: Transport {
         default: body = deploy("pending")
         }
         return (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+    }
+}
+
+// The demo's provisioner: a vault that connects and plans that appear, in memory.
+final class DemoVault: @unchecked Sendable {
+    static let shared = DemoVault()
+    private let lock = NSLock()
+    private var vault: String?
+    private var plans: [String] = []
+
+    func answer(path: String, body: Data?, now: String) -> String {
+        lock.withLock {
+            let sent = (try? JSONSerialization.jsonObject(with: body ?? Data())) as? [String: Any] ?? [:]
+            switch path {
+            case "/provision/vault/connect":
+                let items = (try? JSONSerialization.data(withJSONObject: sent["items"] ?? [])).map { String(decoding: $0, as: UTF8.self) } ?? "[]"
+                let name = (sent["name"] as? String ?? "Gateway").replacingOccurrences(of: "\"", with: "")
+                vault = #"{"kind":"\#(sent["kind"] as? String ?? "1password")","name":"\#(name)","items":\#(items),"canWrite":true,"connectedAt":"\#(now)","lastSync":{"at":"\#(now)","changed":["OPENAI_API_KEY"],"failed":[]}}"#
+            case "/provision/vault/disconnect":
+                vault = nil
+                plans = []
+            case "/provision/keys/plans":
+                let agent = sent["mode"] as? String == "agent"
+                let provider = sent["provider"] as? String ?? "openai"
+                let days = (sent["rotateDays"] as? Int).map(String.init) ?? "null"
+                let handoff = agent ? "\"https://\(Demo.host)/handoff\"" : "null"
+                plans.append(#"{"id":"kp-\#(plans.count + 1)","provider":"\#(provider)","keyName":"shipkey-gateway","secret":"\#(provider.uppercased())_API_KEY","item":"\#(provider)","rotateDays":\#(days),"mode":"\#(agent ? "agent" : "manual")","status":"\#(agent ? "waiting" : "active")","detail":null,"handoff":\#(handoff),"lastRotatedAt":null,"nextRotationAt":null}"#)
+            case let p where p.hasSuffix("/remove"):
+                let id = p.split(separator: "/").dropLast().last.map(String.init) ?? ""
+                plans.removeAll { $0.contains(#""id":"\#(id)""#) }
+            default: break
+            }
+            let providers = #"[{"id":"openai","name":"OpenAI","secret":"OPENAI_API_KEY","console":"https://provider.example.com/keys","permissions":["Model capabilities: write"],"automated":true},{"id":"anthropic","name":"Anthropic","secret":"ANTHROPIC_API_KEY","console":"https://other.example.com/keys","permissions":[],"automated":false}]"#
+            return #"{"configKey":"0zHxZM_2vfskUhZgUnjHj6BD1Ew7Rg36jlKYK5XbOAw","providers":\#(providers),"vault":\#(vault ?? "null"),"plans":[\#(plans.joined(separator: ","))]}"#
+        }
     }
 }

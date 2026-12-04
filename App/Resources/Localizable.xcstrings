@@ -2135,6 +2135,1174 @@
         }
       },
       "extractionState": "manual"
+    },
+    "1. Create a service account": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. 创建服务账号"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. サービスアカウントを作成"
+          }
+        }
+      }
+    },
+    "2. Name the vault": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 填写保险库名称"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 保管庫の名前を入力"
+          }
+        }
+      }
+    },
+    "3. Paste the token": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. 粘贴 token"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. トークンを貼り付け"
+          }
+        }
+      }
+    },
+    "4. Map items to the gateway": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. 把条目对应到模型网关"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. アイテムをモデルゲートウェイに対応付け"
+          }
+        }
+      }
+    },
+    "A browser agent opens the provider's console in your own account, creates the key and stores it in your vault. Sign-in, two-factor codes and CAPTCHAs are handed to you. The agent is not shown the key.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浏览器 agent 用你自己的账号打开服务商后台，创建 key 并存进你的保险库。登录、两步验证码和人机验证会交给你来完成。agent 看不到这把 key。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブラウザエージェントがあなた自身のアカウントでプロバイダのコンソールを開き、キーを作成して保管庫に保存します。サインイン、2 段階認証コード、CAPTCHA はあなたに引き継がれます。エージェントにキーは表示されません。"
+          }
+        }
+      }
+    },
+    "A plan creates a provider's key, keeps it in your vault and rotates it. Agents only ever get short-lived gateway tokens.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一个计划负责创建服务商的 key、存进你的保险库并定期轮换。agent 拿到的永远只是短期的网关 token。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランはプロバイダのキーを作成し、保管庫に保存してローテーションします。エージェントが受け取るのは短期のゲートウェイトークンだけです。"
+          }
+        }
+      }
+    },
+    "Active": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生效中"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効"
+          }
+        }
+      }
+    },
+    "Add a provider key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加服务商 key"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロバイダのキーを追加"
+          }
+        }
+      }
+    },
+    "An agent": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agent 创建"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェント"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        }
+      }
+    },
+    "Change the mapping": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修改对应关系"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "対応付けを変更"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリア"
+          }
+        }
+      }
+    },
+    "Connect with your signature": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "签名并连接"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "署名して接続"
+          }
+        }
+      }
+    },
+    "Connect your password manager": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接你的密码管理器"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードマネージャーを接続"
+          }
+        }
+      }
+    },
+    "Connected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続済み"
+          }
+        }
+      }
+    },
+    "Copy the token it shows once.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制它只显示一次的 token。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一度だけ表示されるトークンをコピーします。"
+          }
+        }
+      }
+    },
+    "Create a service account that can read it. Let it write too if keys should be created for you.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建一个能读这个保险库的服务账号。如果想让 key 自动创建，再给它写权限。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その保管庫を読み取れるサービスアカウントを作成します。キーを自動で作成したい場合は書き込みも許可します。"
+          }
+        }
+      }
+    },
+    "Create the key in the provider's console, then paste it. It is sealed to the provisioner, stored in your vault and synced like any other item.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在服务商后台创建 key，然后粘贴到这里。它会加密后发给同步服务，存进你的保险库，再和其他条目一样同步。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロバイダのコンソールでキーを作成して貼り付けます。プロビジョナー宛てに暗号化され、保管庫に保存されて、ほかのアイテムと同じように同期されます。"
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "断开"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続を解除"
+          }
+        }
+      }
+    },
+    "Disconnect the vault": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "断开保险库"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保管庫の接続を解除"
+          }
+        }
+      }
+    },
+    "Disconnect the vault?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "断开保险库？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保管庫の接続を解除しますか？"
+          }
+        }
+      }
+    },
+    "Each item's field in the vault is one secret of the gateway. A changed value syncs by itself; a changed mapping takes your signature.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险库里每个条目的一个字段对应模型网关的一个密钥。值变了会自动同步；改对应关系需要你签名。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保管庫の各アイテムのフィールドが、モデルゲートウェイのシークレット 1 つに対応します。値の変更は自動で同期され、対応付けの変更には署名が必要です。"
+          }
+        }
+      }
+    },
+    "Every 30 days": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每 30 天"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 日ごと"
+          }
+        }
+      }
+    },
+    "Every 90 days": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每 90 天"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "90 日ごと"
+          }
+        }
+      }
+    },
+    "Failed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失败"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗"
+          }
+        }
+      }
+    },
+    "Gateway secret": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网关密钥名"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲートウェイのシークレット"
+          }
+        }
+      }
+    },
+    "I do": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我自己创建"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分で"
+          }
+        }
+      }
+    },
+    "It is sealed to the provisioner before it leaves this iPhone and is not kept here.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它离开这台 iPhone 前就已加密，只有同步服务能解开，手机上不留存。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone を出る前にプロビジョナー宛てに暗号化され、端末には保存されません。"
+          }
+        }
+      }
+    },
+    "Key name": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "key 名称"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーの名前"
+          }
+        }
+      }
+    },
+    "Key name at the provider": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在服务商那边的 key 名称"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロバイダ側でのキーの名前"
+          }
+        }
+      }
+    },
+    "Key pasted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "key 已粘贴"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを貼り付けました"
+          }
+        }
+      }
+    },
+    "Key plan": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "key 计划"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キープラン"
+          }
+        }
+      }
+    },
+    "Key plans": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "key 计划"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キープラン"
+          }
+        }
+      }
+    },
+    "Last sync": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次同步"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後の同期"
+          }
+        }
+      }
+    },
+    "Make a vault only for the gateway. A service account cannot be given your personal vault.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建一个只给网关用的保险库。服务账号不能访问你的个人保险库。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲートウェイ専用の保管庫を作ります。サービスアカウントに個人用保管庫は割り当てられません。"
+          }
+        }
+      }
+    },
+    "Mapping": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对应关系"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "対応付け"
+          }
+        }
+      }
+    },
+    "Needs you": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要你"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "対応が必要"
+          }
+        }
+      }
+    },
+    "Never rotated": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不轮换"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローテーションしない"
+          }
+        }
+      }
+    },
+    "Next rotation %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下次轮换 %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のローテーション %@"
+          }
+        }
+      }
+    },
+    "No agent can create this provider's key yet.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个服务商的 key 还不能由 agent 创建。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このプロバイダのキーはまだエージェントで作成できません。"
+          }
+        }
+      }
+    },
+    "No password manager here": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这里没有密码管理器"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードマネージャーはありません"
+          }
+        }
+      }
+    },
+    "Not synced yet. The first sync runs within minutes.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有同步过。第一次同步会在几分钟内进行。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ同期されていません。最初の同期は数分以内に実行されます。"
+          }
+        }
+      }
+    },
+    "Open %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を開く"
+          }
+        }
+      }
+    },
+    "Open the console": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开服务商后台"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンソールを開く"
+          }
+        }
+      }
+    },
+    "Password manager": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密码管理器"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードマネージャー"
+          }
+        }
+      }
+    },
+    "Provider": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务商"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロバイダ"
+          }
+        }
+      }
+    },
+    "Provider keys stay in your vault. The provisioner reads them with a service account you create and writes them into the gateway; nothing else gets them.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务商的 key 留在你的保险库里。同步服务用你创建的服务账号读取它们并写进模型网关，别的地方都拿不到。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロバイダのキーは保管庫に置いたままです。プロビジョナーはあなたが作成したサービスアカウントで読み取り、モデルゲートウェイに書き込みます。ほかには渡りません。"
+          }
+        }
+      }
+    },
+    "Reads and writes this vault": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可读写这个保险库"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この保管庫を読み書きできます"
+          }
+        }
+      }
+    },
+    "Reads this vault": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只读这个保险库"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この保管庫を読み取れます"
+          }
+        }
+      }
+    },
+    "Remove this plan?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除这个计划？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このプランを削除しますか？"
+          }
+        }
+      }
+    },
+    "Rotated every %lld days": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每 %lld 天轮换一次"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 日ごとにローテーション"
+          }
+        }
+      }
+    },
+    "Rotation": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轮换"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローテーション"
+          }
+        }
+      }
+    },
+    "Rotations under this plan need no new signature. Each one is reported.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个计划之下的轮换不需要再签名，每次都会通知你。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このプランでのローテーションに新しい署名は不要です。毎回通知されます。"
+          }
+        }
+      }
+    },
+    "Service account": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务账号"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サービスアカウント"
+          }
+        }
+      }
+    },
+    "Sign in for the agent": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "替 agent 完成登录"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントの代わりにサインイン"
+          }
+        }
+      }
+    },
+    "Sign the new mapping": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "签名确认新的对应关系"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい対応付けに署名"
+          }
+        }
+      }
+    },
+    "Sign this plan": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "签名确认这个计划"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このプランに署名"
+          }
+        }
+      }
+    },
+    "The key may": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这把 key 能做什么"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このキーでできること"
+          }
+        }
+      }
+    },
+    "The key stays in your vault and in the gateway. It is no longer rotated.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "key 仍留在你的保险库和模型网关里，只是不再轮换。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーは保管庫とゲートウェイに残りますが、ローテーションされなくなります。"
+          }
+        }
+      }
+    },
+    "The provisioner forgets the service account token and stops syncing. Keys already in the gateway stay until you change them.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步服务会丢弃服务账号 token 并停止同步。已经在模型网关里的 key 会保留，直到你更换它们。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロビジョナーはサービスアカウントのトークンを破棄し、同期を停止します。すでにゲートウェイにあるキーは、変更するまで残ります。"
+          }
+        }
+      }
+    },
+    "This issuer has no provisioner that syncs a vault into its gateway.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个网关没有把保险库同步到模型网关的同步服务。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このイシュアには、保管庫をゲートウェイに同期するプロビジョナーがありません。"
+          }
+        }
+      }
+    },
+    "This provisioner's key cannot be used to seal the key.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法用这个同步服务的公钥加密这把 key。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このプロビジョナーの鍵ではキーを暗号化できません。"
+          }
+        }
+      }
+    },
+    "This provisioner's key cannot be used to seal the token.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法用这个同步服务的公钥加密 token。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このプロビジョナーの鍵ではトークンを暗号化できません。"
+          }
+        }
+      }
+    },
+    "This service account only reads the vault, so nothing can store a new key there. Put keys into the vault yourself and the mapping syncs them; for plans, connect a service account that may write.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个服务账号只能读保险库，新 key 没法存进去。你可以自己把 key 放进保险库，对应关系会同步它们；要用计划，请连接一个有写权限的服务账号。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサービスアカウントは保管庫の読み取り専用のため、新しいキーを保存できません。キーを自分で保管庫に入れれば対応付けに従って同期されます。プランを使うには、書き込みできるサービスアカウントを接続してください。"
+          }
+        }
+      }
+    },
+    "Token pasted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "token 已粘贴"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トークンを貼り付けました"
+          }
+        }
+      }
+    },
+    "Vault": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险库"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保管庫"
+          }
+        }
+      }
+    },
+    "Vault name": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险库名称"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保管庫の名前"
+          }
+        }
+      }
+    },
+    "Vault sync and key plans": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险库同步和 key 计划"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保管庫の同期とキープラン"
+          }
+        }
+      }
+    },
+    "Who creates the key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "谁来创建 key"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを作成する人"
+          }
+        }
+      }
+    },
+    "Working": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进行中"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "処理中"
+          }
+        }
+      }
+    },
+    "Write the name of the vault item that holds each key. Leave the ones you do not use empty.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "填写保险库里存放每把 key 的条目名称。不用的留空。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各キーを保存している保管庫アイテムの名前を入力します。使わないものは空欄のままにします。"
+          }
+        }
+      }
+    },
+    "Written to the gateway": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已写入模型网关"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲートウェイに書き込み済み"
+          }
+        }
+      }
+    },
+    "Use a made-up value": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用一个虚构的值"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "架空の値を使う"
+          }
+        }
+      }
     }
   }
 }

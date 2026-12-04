@@ -113,6 +113,20 @@ struct IssuerView: View {
                     IssuerHeader(name: issuer.name, host: issuer.host, known: true)
                     waiting(issuer)
                     environmentsCard(issuer)
+                    Button { model.path.append(.vault(api)) } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "lock.rectangle.stack").foregroundStyle(Theme.cyan).frame(width: 24)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Password manager").font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+                                Text("Vault sync and key plans").font(.caption).foregroundStyle(Theme.muted)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
+                        }
+                        .padding(16)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line))
+                    }
                     devices(issuer)
                     if let problem { Notice(text: problem) }
                 }
@@ -237,7 +251,7 @@ struct IssuerView: View {
                 problem = String(localized: "This build cannot sign for this issuer. Use the issuer's own page.")
                 return
             }
-            try await send(try await model.sign(asked, origin: model.pairedIssuer(api)?.origin))
+            try await send(try await model.sign(asked, at: URL(string: api)?.host))
         } catch SignError.cancelled {
         } catch SignError.unavailable(let reason) {
             problem = String(localized: "The system could not use a passkey here.") + " " + reason
@@ -269,7 +283,18 @@ struct IssuerView: View {
 
     private func unpair() async {
         guard let url = URL(string: api), let client = try? model.deviceClient(api: url) else { return }
-        try? await client.unpair()
+        working = true
+        problem = nil
+        defer { working = false }
+        do {
+            try await client.unpair()
+        } catch IssuerError.api(_, let code, _) where code == "device_unauthorized" {
+            // Already removed on the issuer's side.
+        } catch {
+            // The issuer still has this device and would keep notifying it: stay paired so it can be tried again.
+            problem = describe(error)
+            return
+        }
         model.didUnpair(api)
         dismiss()
     }

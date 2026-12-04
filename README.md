@@ -17,8 +17,9 @@ pages and the approval emails:
 **Status: phases 1 to 3 of 5.** The app opens an approval link (scanned, pasted, typed or tapped), shows the grant
 request or the deploy approval as the issuer describes it, and signs the decision with a system passkey or with a key
 made in this iPhone's Secure Enclave. Paired with an issuer, it is notified of new requests, lists what waits, lists
-and revokes environments and manages the paired devices. Everything about password managers is designed but not
-built: [docs/design.md](docs/design.md).
+and revokes environments and manages the paired devices. The screens that connect a password manager and plan
+provider keys are there too, but no provisioner answers them yet (in `-demo` they do):
+[docs/design.md](docs/design.md).
 
 ![The home screen, a grant request, its approval and a deploy approval, in demo mode](docs/screens/phase1.png)
 

@@ -75,7 +75,7 @@ struct PairView: View {
                 browser = client.pairPage(name: name).map(BrowserPage.init)
                 return
             }
-            let credential = try await model.sign(options, origin: deployment?.origin)
+            let credential = try await model.sign(options, at: link.host)
             _ = try await client.pair(name: name, credential: credential)
             finish()
         } catch SignError.cancelled {
