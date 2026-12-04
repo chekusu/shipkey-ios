@@ -11,7 +11,7 @@ screenshots, documents, commit messages):
 - email addresses of real people, IP addresses of real machines;
 - keys, tokens, certificates, provisioning profiles, `.p8` files, `Local.xcconfig`.
 
-Run `scripts/check-hygiene.sh` before you push; CI runs it too. If it stops something that is fine (a new public
+Run `scripts/check-hygiene.py` before you push; CI runs it too. If it stops something that is fine (a new public
 documentation host, say), add the host to the allowlist in the script in the same pull request and say why.
 
 ## Pull requests
