@@ -1,3 +1,4 @@
+import LocalAuthentication
 import SwiftUI
 import ShipkeyKit
 
@@ -127,10 +128,23 @@ struct DecisionButtons: View {
                 .buttonStyle(QuietButtonStyle(color: Theme.danger))
                 .disabled(working)
             Button { decide(.approve) } label: {
-                if working { ProgressView().tint(.black) } else { Label("Approve", systemImage: "faceid") }
+                if working { ProgressView().tint(.black) } else { Label("Approve", systemImage: Biometry.symbol) }
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(working || !canApprove)
         }
     }
+}
+
+/// The symbol for the way this device confirms a passkey: Touch ID, Optic ID, or Face ID.
+enum Biometry {
+    static let symbol: String = {
+        let context = LAContext()
+        _ = context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
+        switch context.biometryType {
+        case .touchID: return "touchid"
+        case .opticID: return "opticid"
+        default: return "faceid"
+        }
+    }()
 }

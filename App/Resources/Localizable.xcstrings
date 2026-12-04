@@ -114,18 +114,18 @@
         }
       }
     },
-    "Approve what your agents and deploys ask for, with Face ID.": {
+    "Approve what your agents and deploys ask for, with your passkey.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用 Face ID 批准 agent 和部署的申请。"
+            "value": "用你的 passkey 批准 agent 和部署的申请。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "エージェントとデプロイの申請を Face ID で承認します。"
+            "value": "エージェントとデプロイの申請をパスキーで承認します。"
           }
         }
       }
