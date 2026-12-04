@@ -45,7 +45,8 @@ kind of search exists for passwords, not for passkeys. The app therefore signs i
 
 Someone who builds the app for their own issuer lists their own domain and gets the native sheet. A build published
 for everyone lists only its publisher's domains; for every other issuer it opens the approval page, or uses the
-Secure Enclave key. Nothing else has to be configured.
+Secure Enclave key. Nothing else has to be configured. A possible later addition, a shared relying party for
+self-deployed issuers, is written down in [shared-front.md](shared-front.md).
 
 Adding an approver stays what it is today: a reviewed change of the deployment's configuration. The app shows the
 entry to add (credential id, public key) as text and as a QR code.
