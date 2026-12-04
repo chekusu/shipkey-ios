@@ -43,7 +43,9 @@ still works: it opens the issuer's own approval page in the in-app browser.
 
 Notifications need the Push Notifications capability on your app id and an APNs key of your team on the issuer
 (`APNS_KEY`, `APNS_KEY_ID`; the issuer's README, "Paired devices"). With `-demo -demo-paired` the app starts as a
-paired device, to see the inbox without an issuer.
+paired device, to see the inbox without an issuer. `-demo-screen grant` (or `deploy`, `pair`, `issuer`, `vault`,
+`key`) opens the demo on that screen, and `-demo-vault` starts it with a vault connected: that is how screenshots of
+every screen are taken.
 
 ## What is where
 

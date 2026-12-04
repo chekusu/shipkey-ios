@@ -47,73 +47,32 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 8) {
-                        Text(verbatim: "›_").font(.title.monospaced().weight(.bold)).foregroundStyle(Theme.green)
-                        Text(verbatim: "shipkey").font(.title.monospaced().weight(.bold)).foregroundStyle(Theme.text)
-                        if model.demo { Badge(text: "Demo", color: Theme.cyan) }
-                    }
-                    Text("Approve what your agents and deploys ask for, with your passkey.")
-                        .font(.callout).foregroundStyle(Theme.muted)
-                }
-                .padding(.top, 8)
+            VStack(alignment: .leading, spacing: Theme.gap) {
+                header
 
-                Button { scanning = true } label: { Label("Scan a QR code", systemImage: "qrcode.viewfinder") }
-                    .buttonStyle(PrimaryButtonStyle())
-
-                // A QR code in a screenshot or a saved picture. The system picker hands over only the chosen photo:
-                // the app never asks for the library.
-                PhotosPicker(selection: $photo, matching: .images) {
-                    Label("Read a QR code from a photo", systemImage: "photo")
-                }
-                .buttonStyle(QuietButtonStyle())
-                .onChange(of: photo) { _, item in
-                    guard let item else { return }
-                    photo = nil
-                    Task { await read(item) }
-                }
-
-                Card {
-                    Text("Or enter it").font(.headline).foregroundStyle(Theme.text)
-                    TextField("Approval link or check code", text: $typed)
-                        .font(.callout.monospaced())
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .keyboardType(.URL)
-                        .submitLabel(.go)
-                        .onSubmit(submit)
-                        .padding(12)
-                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
-                    HStack(spacing: 10) {
-                        PasteButton(payloadType: String.self) { strings in
-                            if let first = strings.first { Task { @MainActor in model.open(first) } }
-                        }
-                        .labelStyle(.titleAndIcon)
-                        .buttonBorderShape(.capsule)
-                        Spacer()
-                        Button("Open", action: submit)
-                            .font(.headline)
-                            .disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
-                }
-
-                if model.demo {
-                    Card {
-                        Text("Try it").font(.headline).foregroundStyle(Theme.text)
-                        Button { model.open(Demo.grantLink) } label: { row("key.horizontal", "An environment asks for credentials") }
-                        Divider().overlay(Theme.line)
-                        Button { model.open(Demo.deployLink) } label: { row("shippingbox", "A deploy waits for a yes") }
-                    }
-                }
-
+                // What waits comes first: it is what the app is opened for.
                 ForEach(model.paired) { issuer in
                     InboxCard(issuer: issuer)
                 }
 
+                openers
+
+                if model.demo {
+                    Block(title: "Try it", spacing: 10) {
+                        Button { model.open(Demo.grantLink) } label: {
+                            Row(icon: "key.horizontal.fill", title: Text("An environment asks for credentials"), chevron: true)
+                        }
+                        Rule()
+                        Button { model.open(Demo.deployLink) } label: {
+                            Row(icon: "shippingbox.fill", title: Text("A deploy waits for a yes"), chevron: true)
+                        }
+                    }
+                    .buttonStyle(RowButtonStyle())
+                }
+
                 if model.paired.isEmpty, !model.passkeyDomain.isEmpty, model.passkeyDomain != "issuer.example.com" || model.demo {
                     Card {
-                        Text("Get told when something waits").font(.headline).foregroundStyle(Theme.text)
+                        Hero(icon: "bell.badge.fill", title: Text("Get told when something waits"))
                         Text("Pair this iPhone with your issuer: it lists what is waiting and sends a notification. Approving still takes your passkey.")
                             .font(.footnote).foregroundStyle(Theme.muted)
                         Button { model.open("https://\(model.demo ? Demo.host : model.passkeyDomain)/pair") } label: {
@@ -121,55 +80,52 @@ struct HomeView: View {
                         }
                         .buttonStyle(QuietButtonStyle(color: Theme.green))
                     }
+                    .padding(.top, 6)
                 }
 
                 let unpaired = model.issuers.filter { known in !model.paired.contains { $0.api == known.api } }
                 if !unpaired.isEmpty {
-                    Card {
-                        Text("Your issuers").font(.headline).foregroundStyle(Theme.text)
+                    Block(title: "Your issuers", footer: "A check code typed above is looked up on the issuer used last.", spacing: 10) {
                         ForEach(unpaired) { issuer in
-                            HStack(spacing: 10) {
-                                Image(systemName: "checkmark.shield.fill").foregroundStyle(Theme.green)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(issuer.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
-                                    Text(issuer.host).font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                                }
-                                Spacer()
+                            if issuer.id != unpaired.first?.id { Rule() }
+                            Row(icon: "checkmark.shield.fill", title: Text(issuer.name), detail: Text(issuer.host).font(.caption.monospaced())) {
                                 Button("Pair") { model.open("\(issuer.api)/pair") }
-                                    .font(.subheadline.weight(.semibold))
+                                    .buttonStyle(PillButtonStyle())
                             }
                             .contextMenu {
                                 Button("Forget this issuer", role: .destructive) { model.forget(issuer) }
                             }
                         }
-                        Text("A check code typed above is looked up on the issuer used last.")
-                            .font(.caption).foregroundStyle(Theme.muted)
                     }
                 }
 
                 Button { model.path = [.approverKey] } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "key.viewfinder").foregroundStyle(Theme.green).frame(width: 24)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("This iPhone's key").font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
-                            Text(model.approverKey == nil ? String(localized: "Approve without a password manager") : String(localized: "Ready to approve where an issuer lists it"))
-                                .font(.caption).foregroundStyle(Theme.muted)
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)
+                    Card {
+                        Row(
+                            icon: "key.viewfinder", title: Text("This iPhone's key"),
+                            detail: Text(model.approverKey == nil ? String(localized: "Approve without a password manager") : String(localized: "Ready to approve where an issuer lists it")),
+                            chevron: true
+                        )
                     }
-                    .padding(16)
-                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(RowButtonStyle())
+                .padding(.top, 6)
 
                 Text("Shipkey is open source. It keeps no account and no keys: a decision is signed by your passkey and checked by your own issuer.")
                     .font(.caption).foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 10)
             }
-            .padding(16)
+            .screen()
         }
         .background(Theme.background)
+        .scrollDismissesKeyboard(.interactively)
+        // Nothing scrolls under the clock: this screen has no navigation bar to cover it.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Color.clear.frame(height: 0).frame(maxWidth: .infinity).background(Theme.background)
+        }
         .refreshable { await model.refresh() }
         .toolbar(.hidden, for: .navigationBar)
         .fullScreenCover(isPresented: $scanning) {
@@ -177,6 +133,72 @@ struct HomeView: View {
                 scanning = false
                 if let text { model.open(text) }
             }
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text(verbatim: "›_").font(.title.monospaced().weight(.bold)).foregroundStyle(Theme.green)
+                Text(verbatim: "shipkey").font(.title.monospaced().weight(.bold)).foregroundStyle(Theme.text)
+                if model.demo { Badge(text: "Demo", color: Theme.cyan) }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            Text("Approve what your agents and deploys ask for, with your passkey.")
+                .font(.subheadline).foregroundStyle(Theme.muted)
+        }
+        .padding(.horizontal, 6)
+        .padding(.top, 12)
+        .padding(.bottom, 10)
+    }
+
+    // The three ways to open a request: the camera, a picture, or its link or code.
+    private var openers: some View {
+        VStack(spacing: 10) {
+            Button { scanning = true } label: { Label("Scan a QR code", systemImage: "qrcode.viewfinder") }
+                .buttonStyle(PrimaryButtonStyle())
+
+            // A QR code in a screenshot or a saved picture. The system picker hands over only the chosen photo:
+            // the app never asks for the library.
+            PhotosPicker(selection: $photo, matching: .images) {
+                Label("Read a QR code from a photo", systemImage: "photo")
+            }
+            .buttonStyle(QuietButtonStyle())
+            .onChange(of: photo) { _, item in
+                guard let item else { return }
+                photo = nil
+                Task { await read(item) }
+            }
+
+            HStack(spacing: 8) {
+                TextField("Approval link or check code", text: $typed)
+                    .font(.callout.monospaced())
+                    .foregroundStyle(Theme.text)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.URL)
+                    .submitLabel(.go)
+                    .onSubmit(submit)
+                if typed.trimmingCharacters(in: .whitespaces).isEmpty {
+                    // The system's paste button: the clipboard is read only when it is tapped.
+                    PasteButton(payloadType: String.self) { strings in
+                        if let first = strings.first { Task { @MainActor in model.open(first) } }
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonBorderShape(.capsule)
+                } else {
+                    Button(action: submit) {
+                        Image(systemName: "arrow.right.circle.fill").font(.title2).foregroundStyle(Theme.green)
+                    }
+                    .accessibilityLabel(Text("Open"))
+                }
+            }
+            .padding(.leading, 16)
+            .padding(.trailing, 10)
+            .frame(minHeight: 52)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous).stroke(Theme.line))
         }
     }
 
@@ -198,15 +220,5 @@ struct HomeView: View {
         guard !text.isEmpty else { return }
         model.open(text)
         if model.problem == nil { typed = "" }
-    }
-
-    private func row(_ icon: String, _ title: LocalizedStringKey) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: icon).foregroundStyle(Theme.green).frame(width: 24)
-            Text(title).font(.callout).foregroundStyle(Theme.text)
-            Spacer()
-            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)
-        }
-        .contentShape(Rectangle())
     }
 }

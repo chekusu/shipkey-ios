@@ -47,6 +47,24 @@
             "state": "translated",
             "value": "有効な許可 %lld 件"
           }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld live grant"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld live grants"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -93,7 +111,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この iPhone の Secure Enclave 内で作られる鍵です。端末の外に出ることも同期されることもなく、Face ID または Touch ID のあとでのみ署名します。イシュアが承認者として登録すれば、どのドメインでもパスキーと同じように署名が受け入れられます。"
+            "value": "この iPhone の Secure Enclave 内で作られる鍵です。端末の外に出ることも同期されることもなく、Face ID または Touch ID のあとでのみ署名します。ゲートウェイが承認者として登録すれば、どのドメインでもパスキーと同じように署名が受け入れられます。"
           }
         }
       }
@@ -109,7 +127,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "イシュアに追加する"
+            "value": "ゲートウェイに追加する"
           }
         }
       }
@@ -125,7 +143,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この項目をイシュアの承認者（設定の APPROVERS）に追加してデプロイしてください。それまでこの鍵では何も承認できません。"
+            "value": "この項目をゲートウェイの承認者（設定の APPROVERS）に追加してデプロイしてください。それまでこの鍵では何も承認できません。"
           }
         }
       }
@@ -717,7 +735,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "イシュア"
+            "value": "ゲートウェイ"
           }
         }
       }
@@ -733,7 +751,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "元に戻すことはできません。登録しているすべてのイシュアからこの項目を削除してください。"
+            "value": "元に戻すことはできません。登録しているすべてのゲートウェイからこの項目を削除してください。"
           }
         }
       }
@@ -973,7 +991,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ペアリングすると、この iPhone にこのイシュアで待機中の申請が表示され、新しい申請が届くと通知されます。それだけでは何も承認できません。承認には毎回パスキーまたはこの iPhone の鍵が必要です。"
+            "value": "ペアリングすると、この iPhone にこのゲートウェイで待機中の申請が表示され、新しい申請が届くと通知されます。それだけでは何も承認できません。承認には毎回パスキーまたはこの iPhone の鍵が必要です。"
           }
         }
       }
@@ -990,22 +1008,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "開く"
-          }
-        }
-      }
-    },
-    "Or enter it": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "或者手动输入"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "または手入力"
           }
         }
       }
@@ -1069,7 +1071,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この iPhone をイシュアとペアリングすると、待機中の申請が表示され、通知が届きます。承認には引き続きパスキーが必要です。"
+            "value": "この iPhone をゲートウェイとペアリングすると、待機中の申請が表示され、通知が届きます。承認には引き続きパスキーが必要です。"
           }
         }
       }
@@ -1197,7 +1199,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "登録済みのイシュアで承認できます"
+            "value": "登録済みのゲートウェイで承認できます"
           }
         }
       }
@@ -1568,7 +1570,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このイシュアの認証情報を持つ環境です。一覧の表示には署名が必要です。"
+            "value": "このゲートウェイの認証情報を持つ環境です。一覧の表示には署名が必要です。"
           }
         }
       }
@@ -1696,7 +1698,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このビルドでシステムのパスキーを使えるのは自身のイシュアだけです。ほかのイシュアはそれぞれのページで承認するか、この iPhone の鍵が登録されたあとはその鍵で承認します。"
+            "value": "このビルドでシステムのパスキーを使えるのは自身のゲートウェイだけです。ほかのゲートウェイはそれぞれのページで承認するか、この iPhone の鍵が登録されたあとはその鍵で承認します。"
           }
         }
       }
@@ -1712,7 +1714,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このビルドではこのイシュア向けの署名ができません。イシュアのページを使ってください。"
+            "value": "このビルドではこのゲートウェイ向けの署名ができません。ゲートウェイのページを使ってください。"
           }
         }
       }
@@ -1792,7 +1794,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この iPhone はすでにこのイシュアとペアリングされています。"
+            "value": "この iPhone はすでにこのゲートウェイとペアリングされています。"
           }
         }
       }
@@ -1824,7 +1826,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このイシュアにはプッシュ用の鍵がないため通知は送られません。引き下げて更新してください。"
+            "value": "このゲートウェイにはプッシュ用の鍵がないため通知は送られません。引き下げて更新してください。"
           }
         }
       }
@@ -1984,7 +1986,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "登録されているイシュアで使います。それ以外の場合やオフのときはパスキーを求めます。"
+            "value": "登録されているゲートウェイで使います。それ以外の場合やオフのときはパスキーを求めます。"
           }
         }
       }
@@ -2136,70 +2138,6 @@
       },
       "extractionState": "manual"
     },
-    "1. Create a service account": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1. 创建服务账号"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1. サービスアカウントを作成"
-          }
-        }
-      }
-    },
-    "2. Name the vault": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2. 填写保险库名称"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2. 保管庫の名前を入力"
-          }
-        }
-      }
-    },
-    "3. Paste the token": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3. 粘贴 token"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3. トークンを貼り付け"
-          }
-        }
-      }
-    },
-    "4. Map items to the gateway": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "4. 把条目对应到模型网关"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "4. アイテムをモデルゲートウェイに対応付け"
-          }
-        }
-      }
-    },
     "A browser agent opens the provider's console in your own account, creates the key and stores it in your vault. Sign-in, two-factor codes and CAPTCHAs are handed to you. The agent is not shown the key.": {
       "localizations": {
         "zh-Hans": {
@@ -2221,13 +2159,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一个计划负责创建服务商的 key、存进你的保险库并定期轮换。agent 拿到的永远只是短期的网关 token。"
+            "value": "一个计划负责创建服务商的 key、存进你的保险库并定期轮换。agent 拿到的永远只是短期的模型网关 token。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "プランはプロバイダのキーを作成し、保管庫に保存してローテーションします。エージェントが受け取るのは短期のゲートウェイトークンだけです。"
+            "value": "プランはプロバイダのキーを作成し、保管庫に保存してローテーションします。エージェントが受け取るのは短期のモデルゲートウェイトークンだけです。"
           }
         }
       }
@@ -2541,13 +2479,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "网关密钥名"
+            "value": "模型网关密钥名"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ゲートウェイのシークレット"
+            "value": "モデルゲートウェイのシークレット"
           }
         }
       }
@@ -2685,13 +2623,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "建一个只给网关用的保险库。服务账号不能访问你的个人保险库。"
+            "value": "建一个只给模型网关用的保险库。服务账号不能访问你的个人保险库。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ゲートウェイ専用の保管庫を作ります。サービスアカウントに個人用保管庫は割り当てられません。"
+            "value": "モデルゲートウェイ専用の保管庫を作ります。サービスアカウントに個人用保管庫は割り当てられません。"
           }
         }
       }
@@ -3075,7 +3013,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キーは保管庫とゲートウェイに残りますが、ローテーションされなくなります。"
+            "value": "キーは保管庫とモデルゲートウェイに残りますが、ローテーションされなくなります。"
           }
         }
       }
@@ -3091,7 +3029,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "プロビジョナーはサービスアカウントのトークンを破棄し、同期を停止します。すでにゲートウェイにあるキーは、変更するまで残ります。"
+            "value": "プロビジョナーはサービスアカウントのトークンを破棄し、同期を停止します。すでにモデルゲートウェイにあるキーは、変更するまで残ります。"
           }
         }
       }
@@ -3107,7 +3045,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このイシュアには、保管庫をゲートウェイに同期するプロビジョナーがありません。"
+            "value": "このゲートウェイには、保管庫をモデルゲートウェイに同期するプロビジョナーがありません。"
           }
         }
       }
@@ -3256,22 +3194,6 @@
         }
       }
     },
-    "Write the vault item that holds each key, and its field when that is not “credential” (section/field for a field in a section). Leave the ones you do not use empty.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "各キーを保管している保管庫のアイテムを入力します。フィールドが「credential」でない場合はフィールドも入力します（セクション内のフィールドは セクション/フィールド）。使わないものは空のままにします。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "填写保存每个 key 的保险库条目；字段不是“credential”时也填上字段（分区里的字段写成 分区/字段）。不用的留空。"
-          }
-        }
-      }
-    },
     "Written to the gateway": {
       "localizations": {
         "zh-Hans": {
@@ -3283,7 +3205,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ゲートウェイに書き込み済み"
+            "value": "モデルゲートウェイに書き込み済み"
           }
         }
       }
@@ -3300,6 +3222,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "架空の値を使う"
+          }
+        }
+      }
+    },
+    "Create a service account": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建服务账号"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サービスアカウントを作成"
+          }
+        }
+      }
+    },
+    "Name the vault": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "填写保险库名称"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保管庫の名前を入力"
+          }
+        }
+      }
+    },
+    "Paste the token": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴 token"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トークンを貼り付け"
+          }
+        }
+      }
+    },
+    "Map items to the gateway": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把条目对应到模型网关"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイテムをモデルゲートウェイに対応付け"
+          }
+        }
+      }
+    },
+    "Write the vault item that holds each key, and its field when that is not “credential” (section/field for a field in a section). Leave the ones you do not use empty.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各キーを保管している保管庫のアイテムを入力します。フィールドが「credential」でない場合はフィールドも入力します（セクション内のフィールドは セクション/フィールド）。使わないものは空のままにします。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "填写保存每个 key 的保险库条目；字段不是“credential”时也填上字段（分区里的字段写成 分区/字段）。不用的留空。"
           }
         }
       }

@@ -22,7 +22,7 @@ struct VaultView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Theme.gap) {
                 if let issuer = model.pairedIssuer(api) { IssuerHeader(name: issuer.name, host: issuer.host, known: true) }
                 if let state {
                     if let vault = state.vault, !editing {
@@ -35,16 +35,16 @@ struct VaultView: View {
                     }
                 } else if loaded {
                     Card {
-                        Text("No password manager here").font(.headline).foregroundStyle(Theme.text)
+                        Hero(icon: "lock.slash.fill", tint: Theme.muted, title: Text("No password manager here"))
                         Text("This issuer has no provisioner that syncs a vault into its gateway.")
                             .font(.footnote).foregroundStyle(Theme.muted)
                     }
                 } else {
-                    ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
+                    Loading()
                 }
                 if let problem { Notice(text: problem) }
             }
-            .padding(16)
+            .screen()
         }
         .background(Theme.background)
         .scrollDismissesKeyboard(.interactively)
@@ -75,17 +75,16 @@ struct VaultView: View {
     @ViewBuilder
     private func connected(_ vault: VaultConnection) -> some View {
         Card {
-            HStack {
-                Text(vault.name).font(.title3.weight(.semibold)).foregroundStyle(Theme.text)
-                Spacer()
+            Hero(icon: "lock.rectangle.stack.fill", tint: Theme.cyan, title: Text(vault.name)) {
                 Badge(text: "Connected")
             }
+            Rule()
             Field("Password manager", VaultKind(rawValue: vault.kind)?.title ?? vault.kind)
             Field("Service account", vault.canWrite == true ? String(localized: "Reads and writes this vault") : String(localized: "Reads this vault"))
             if let sync = vault.lastSync {
                 Field("Last sync", when(sync.at))
                 if !sync.changed.isEmpty {
-                    Field(label: "Written to the gateway") { Chips(items: sync.changed) }
+                    Stacked(label: Text("Written to the gateway")) { Chips(items: sync.changed) }
                 }
                 ForEach(sync.failed, id: \.secret) { failure in
                     Notice(text: "\(failure.secret): \(failure.reason)", color: Theme.warn)
@@ -94,30 +93,30 @@ struct VaultView: View {
                 Text("Not synced yet. The first sync runs within minutes.").font(.footnote).foregroundStyle(Theme.muted)
             }
         }
-        Card {
-            Text("Mapping").font(.headline).foregroundStyle(Theme.text)
-            Text("Each item's field in the vault is one secret of the gateway. A changed value syncs by itself; a changed mapping takes your signature.")
-                .font(.footnote).foregroundStyle(Theme.muted)
+        Block(title: "Mapping", footer: "Each item's field in the vault is one secret of the gateway. A changed value syncs by itself; a changed mapping takes your signature.", spacing: 12) {
             ForEach(vault.items) { item in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(item.field == "credential" ? item.item : "\(item.item) · \(item.field)").font(.callout).foregroundStyle(Theme.text)
-                    Image(systemName: "arrow.right").font(.caption).foregroundStyle(Theme.muted)
-                    Text(item.secret).font(.callout.monospaced()).foregroundStyle(Theme.text)
+                    Text(item.field == "credential" ? item.item : "\(item.item) · \(item.field)").font(.subheadline).foregroundStyle(Theme.text)
+                    Image(systemName: "arrow.right").font(.caption).foregroundStyle(Theme.muted).accessibilityHidden(true)
+                    Spacer(minLength: 0)
+                    Text(item.secret).font(.subheadline.monospaced()).foregroundStyle(Theme.text)
                 }
+                Rule()
             }
-            Button("Change the mapping") { editing = true }
-                .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.green)
-            Button("Disconnect the vault", role: .destructive) { disconnecting = true }
-                .font(.subheadline.weight(.semibold))
+            HStack(spacing: 10) {
+                Button("Change the mapping") { editing = true }
+                    .buttonStyle(PillButtonStyle())
+                Spacer(minLength: 0)
+                Button("Disconnect the vault", role: .destructive) { disconnecting = true }
+                    .buttonStyle(PillButtonStyle(color: Theme.danger))
+            }
+            .disabled(working)
         }
     }
 
     @ViewBuilder
     private func plans(_ state: VaultState, _ vault: VaultConnection) -> some View {
-        Card {
-            Text("Key plans").font(.headline).foregroundStyle(Theme.text)
-            Text("A plan creates a provider's key, keeps it in your vault and rotates it. Agents only ever get short-lived gateway tokens.")
-                .font(.footnote).foregroundStyle(Theme.muted)
+        Block(title: "Key plans", footer: "A plan creates a provider's key, keeps it in your vault and rotates it. Agents only ever get short-lived gateway tokens.", spacing: 12) {
             ForEach(state.plans) { plan in
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
@@ -136,17 +135,19 @@ struct VaultView: View {
                     if let detail = plan.detail, !detail.isEmpty {
                         Text(detail).font(.caption).foregroundStyle(plan.status == "failed" ? Theme.danger : Theme.muted)
                     }
-                    HStack(spacing: 18) {
+                    HStack(spacing: 10) {
                         if plan.status == "waiting", let handoff = plan.handoff.flatMap(URL.init(string:)), handoff.scheme == "https" {
                             Button("Sign in for the agent") { page = BrowserPage(url: handoff) }
-                                .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.green)
+                                .buttonStyle(PillButtonStyle())
                         }
+                        Spacer(minLength: 0)
                         Button("Remove") { removing = plan }
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.danger)
+                            .buttonStyle(PillButtonStyle(color: Theme.danger))
                     }
                     .disabled(working)
+                    .padding(.top, 4)
                 }
-                .padding(.vertical, 2)
+                Rule()
             }
             if vault.canWrite == true {
                 Button { planning = true } label: { Label("Add a provider key", systemImage: "plus") }
@@ -224,6 +225,7 @@ enum VaultKind: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var title: String { self == .onePassword ? "1Password" : "Bitwarden Secrets Manager" }
+    var short: String { self == .onePassword ? "1Password" : "Bitwarden" }      // where the full name does not fit
     // Where its owner creates the account the provisioner reads with. Only the owner can: there is no API for it.
     var page: URL {
         URL(string: self == .onePassword ? "https://start.1password.com/developer-tools/infrastructure-secrets/serviceaccount/" : "https://vault.bitwarden.com/#/sm")!
@@ -276,20 +278,20 @@ struct VaultSetup: View {
 
     var body: some View {
         Card {
-            Text(current == nil ? String(localized: "Connect your password manager") : String(localized: "Change the mapping")).font(.title3.weight(.semibold)).foregroundStyle(Theme.text)
+            Hero(icon: "lock.rectangle.stack.fill", tint: Theme.cyan, title: Text(current == nil ? String(localized: "Connect your password manager") : String(localized: "Change the mapping")))
             Text("Provider keys stay in your vault. The provisioner reads them with a service account you create and writes them into the gateway; nothing else gets them.")
                 .font(.footnote).foregroundStyle(Theme.muted)
             if current == nil {
                 Picker("Password manager", selection: $kind) {
-                    ForEach(VaultKind.allCases) { Text($0.title).tag($0) }
+                    ForEach(VaultKind.allCases) { Text($0.short).tag($0) }
                 }
                 .pickerStyle(.segmented)
             }
         }
         if current == nil {
             Card {
-                Text("1. Create a service account").font(.headline).foregroundStyle(Theme.text)
-                VStack(alignment: .leading, spacing: 8) {
+                StepTitle(number: 1, title: "Create a service account")
+                VStack(alignment: .leading, spacing: 9) {
                     Step("Make a vault only for the gateway. A service account cannot be given your personal vault.")
                     Step("Create a service account that can read it. Let it write too if keys should be created for you.")
                     Step("Copy the token it shows once.")
@@ -299,43 +301,39 @@ struct VaultSetup: View {
             }
         }
         Card {
-            Text(current == nil ? String(localized: "2. Name the vault") : String(localized: "Vault")).font(.headline).foregroundStyle(Theme.text)
+            StepTitle(number: current == nil ? 2 : nil, title: current == nil ? "Name the vault" : "Vault")
             TextField("Vault name", text: $name)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
-                .padding(12).background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
-                .foregroundStyle(Theme.text)
+                .inputField()
                 .disabled(current != nil)
-            if current == nil {
-                Text("3. Paste the token").font(.headline).foregroundStyle(Theme.text)
+                .opacity(current == nil ? 1 : 0.6)
+        }
+        if current == nil {
+            Card {
+                StepTitle(number: 3, title: "Paste the token")
                 if token.isEmpty {
                     SecretPaste(demo: demo) { token = $0 }
                 } else {
-                    HStack {
-                        Label("Token pasted", systemImage: "checkmark.seal.fill").font(.callout).foregroundStyle(Theme.green)
-                        Spacer()
-                        Button("Clear") { token = "" }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.muted)
-                    }
+                    Pasted(text: "Token pasted") { token = "" }
                 }
                 Text("It is sealed to the provisioner before it leaves this iPhone and is not kept here.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }
         }
         Card {
-            Text(current == nil ? String(localized: "4. Map items to the gateway") : String(localized: "Mapping")).font(.headline).foregroundStyle(Theme.text)
+            StepTitle(number: current == nil ? 4 : nil, title: current == nil ? "Map items to the gateway" : "Mapping")
             Text("Write the vault item that holds each key, and its field when that is not “credential” (section/field for a field in a section). Leave the ones you do not use empty.")
                 .font(.footnote).foregroundStyle(Theme.muted)
             ForEach(state.providers) { provider in
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text(provider.secret).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                     HStack(spacing: 8) {
                         TextField(provider.name, text: Binding(get: { items[provider.secret] ?? "" }, set: { items[provider.secret] = $0 }))
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
-                            .padding(12).background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
-                            .foregroundStyle(Theme.text)
+                            .inputField()
                         TextField("credential", text: Binding(get: { fields[provider.secret] ?? "" }, set: { fields[provider.secret] = $0 }))
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
-                            .padding(12).background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
-                            .foregroundStyle(Theme.text)
+                            .inputField()
                             .accessibilityLabel(Text("Field"))
                     }
                 }
@@ -347,6 +345,7 @@ struct VaultSetup: View {
         }
         .buttonStyle(PrimaryButtonStyle())
         .disabled(!ready)
+        .padding(.top, 6)
             .onAppear {
                 guard let current else { return }
                 kind = VaultKind(rawValue: current.kind) ?? .onePassword
@@ -381,7 +380,7 @@ private struct SecretPaste: View {
     var body: some View {
         if demo {
             Button("Use a made-up value") { take("demo-value") }
-                .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.green)
+                .buttonStyle(PillButtonStyle())
         } else {
             PasteButton(payloadType: String.self) { strings in
                 let pasted = (strings.first ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -397,10 +396,48 @@ private struct Step: View {
     init(_ text: LocalizedStringKey) { self.text = text }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: "circle").font(.caption2).foregroundStyle(Theme.muted)
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Circle().fill(Theme.muted).frame(width: 4, height: 4).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
             Text(text).font(.footnote).foregroundStyle(Theme.text)
         }
+    }
+}
+
+// The heading of one step of the setup: its number in a ring, then what to do.
+private struct StepTitle: View {
+    let number: Int?
+    let title: LocalizedStringKey
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if let number {
+                Text(verbatim: "\(number)")
+                    .font(.footnote.monospacedDigit().weight(.bold))
+                    .foregroundStyle(Theme.green)
+                    .frame(width: 24, height: 24)
+                    .background(Theme.green.opacity(0.13), in: Circle())
+            }
+            Text(title).font(.headline).foregroundStyle(Theme.text)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+// A secret that was pasted: said, never shown.
+private struct Pasted: View {
+    let text: LocalizedStringKey
+    let clear: () -> Void
+
+    var body: some View {
+        HStack {
+            Label(text, systemImage: "checkmark.seal.fill").font(.callout.weight(.semibold)).foregroundStyle(Theme.green)
+            Spacer()
+            Button("Clear", action: clear).buttonStyle(PillButtonStyle(color: Theme.muted))
+        }
+        .padding(.leading, 14).padding(.trailing, 8)
+        .frame(minHeight: 46)
+        .background(Theme.green.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 
@@ -429,22 +466,25 @@ struct PlanSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: Theme.gap) {
                     Card {
-                        Text("Provider").font(.headline).foregroundStyle(Theme.text)
-                        Picker("Provider", selection: $providerId) {
-                            ForEach(state.providers) { Text($0.name).tag($0.id) }
+                        HStack {
+                            Text("Provider").font(.headline).foregroundStyle(Theme.text)
+                            Spacer()
+                            Picker("Provider", selection: $providerId) {
+                                ForEach(state.providers) { Text($0.name).tag($0.id) }
+                            }
+                            .pickerStyle(.menu).tint(Theme.green)
                         }
-                        .pickerStyle(.menu).tint(Theme.green)
                         if let provider {
+                            Rule()
                             Field("Gateway secret", provider.secret, mono: true)
                             if let permissions = provider.permissions, !permissions.isEmpty {
-                                Field(label: "The key may") { Chips(items: permissions) }
+                                Stacked(label: Text("The key may")) { Chips(items: permissions) }
                             }
                         }
                     }
-                    Card {
-                        Text("Who creates the key").font(.headline).foregroundStyle(Theme.text)
+                    Block(title: "Who creates the key") {
                         Picker("Who creates the key", selection: $byAgent) {
                             Text("An agent").tag(true)
                             Text("I do").tag(false)
@@ -467,37 +507,36 @@ struct PlanSheet: View {
                             if value.isEmpty {
                                 SecretPaste(demo: demo) { value = $0 }
                             } else {
-                                HStack {
-                                    Label("Key pasted", systemImage: "checkmark.seal.fill").font(.callout).foregroundStyle(Theme.green)
-                                    Spacer()
-                                    Button("Clear") { value = "" }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.muted)
-                                }
+                                Pasted(text: "Key pasted") { value = "" }
                             }
                         }
                     }
-                    Card {
-                        Text("Key name at the provider").font(.headline).foregroundStyle(Theme.text)
+                    Block(title: "Key name at the provider", footer: agent ? "Rotations under this plan need no new signature. Each one is reported." : nil) {
                         TextField("Key name", text: $keyName)
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
-                            .padding(12).background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
-                            .foregroundStyle(Theme.text)
+                            .font(.callout.monospaced())
+                            .inputField()
                         if agent {
-                            Picker("Rotation", selection: $rotateDays) {
-                                Text("Never rotated").tag(0)
-                                Text("Every 30 days").tag(30)
-                                Text("Every 90 days").tag(90)
+                            Rule()
+                            HStack {
+                                Text("Rotation").font(.subheadline).foregroundStyle(Theme.muted)
+                                Spacer()
+                                Picker("Rotation", selection: $rotateDays) {
+                                    Text("Never rotated").tag(0)
+                                    Text("Every 30 days").tag(30)
+                                    Text("Every 90 days").tag(90)
+                                }
+                                .pickerStyle(.menu).tint(Theme.green)
                             }
-                            .pickerStyle(.menu).tint(Theme.green)
-                            Text("Rotations under this plan need no new signature. Each one is reported.")
-                                .font(.caption).foregroundStyle(Theme.muted)
                         }
                     }
                     if let problem { Notice(text: problem) }
                     Button { submit() } label: { Label("Sign this plan", systemImage: Biometry.symbol) }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(working || provider == nil || keyName.trimmingCharacters(in: .whitespaces).isEmpty || (!agent && value.isEmpty))
+                        .padding(.top, 6)
                 }
-                .padding(16)
+                .screen()
             }
             .background(Theme.background)
             .navigationTitle("Key plan")

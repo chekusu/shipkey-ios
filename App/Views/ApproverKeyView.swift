@@ -20,52 +20,58 @@ struct ApproverKeyView: View {
     var body: some View {
         @Bindable var model = model
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Theme.gap) {
                 Card {
-                    Text("This iPhone's key").font(.title3.weight(.semibold)).foregroundStyle(Theme.text)
+                    Hero(icon: "key.viewfinder", title: Text("This iPhone's key")) {
+                        if model.approverKey != nil { Badge(text: "Active") }
+                    }
                     Text("A key made inside this iPhone's Secure Enclave. It never leaves the phone, is never synced, and signs only after Face ID or Touch ID. An issuer that lists it accepts its signature like a passkey's, on any domain.")
                         .font(.footnote).foregroundStyle(Theme.muted)
+                    if model.approverKey == nil {
+                        Button { model.createApproverKey() } label: { Label("Make a key on this iPhone", systemImage: Biometry.symbol) }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .padding(.top, 2)
+                    }
                 }
                 if let key = model.approverKey, let entry {
-                    Card {
-                        Text("Add it to an issuer").font(.headline).foregroundStyle(Theme.text)
+                    Block(title: "Add it to an issuer") {
                         Text("Add this entry to the issuer's approvers (APPROVERS in its configuration) and deploy. Until then the key approves nothing.")
                             .font(.footnote).foregroundStyle(Theme.muted)
-                        Text(entry).font(.caption.monospaced()).foregroundStyle(Theme.text).textSelection(.enabled)
-                            .padding(10)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
                         if let image = qr(entry) {
                             Image(uiImage: image).interpolation(.none).resizable().scaledToFit()
-                                .frame(maxWidth: 220).padding(10)
-                                .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
+                                .frame(maxWidth: 200).padding(10)
+                                .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                                 .frame(maxWidth: .infinity)
+                                .padding(.vertical, 4)
                         }
+                        Text(entry).font(.caption.monospaced()).foregroundStyle(Theme.text).textSelection(.enabled)
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Theme.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         Button {
                             UIPasteboard.general.string = entry
                             copied = true
                         } label: { Label(copied ? String(localized: "Copied") : String(localized: "Copy the entry"), systemImage: copied ? "checkmark" : "doc.on.doc") }
                             .buttonStyle(QuietButtonStyle(color: Theme.green))
-                        Field("Key fingerprint", PublicKeyFormat.fingerprint(spki: key.spki), mono: true)
+                        Rule()
+                        Field("Key fingerprint", PublicKeyFormat.fingerprint(spki: key.spki), mono: true, oneLine: true)
                     }
                     Card {
                         Toggle(isOn: $model.preferApproverKey) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Sign with this key").font(.callout).foregroundStyle(Theme.text)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Sign with this key").font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
                                 Text("Where an issuer lists it. Otherwise, and when this is off, your passkey is asked for.")
                                     .font(.caption).foregroundStyle(Theme.muted)
                             }
                         }
                         .tint(Theme.green)
-                        Button("Delete this key", role: .destructive) { deleting = true }
-                            .font(.subheadline.weight(.semibold))
                     }
-                } else {
-                    Button { model.createApproverKey() } label: { Label("Make a key on this iPhone", systemImage: Biometry.symbol) }
-                        .buttonStyle(PrimaryButtonStyle())
+                    Button("Delete this key", role: .destructive) { deleting = true }
+                        .buttonStyle(QuietButtonStyle(color: Theme.danger))
+                        .padding(.top, 6)
                 }
             }
-            .padding(16)
+            .screen()
         }
         .background(Theme.background)
         .navigationTitle("Device key")

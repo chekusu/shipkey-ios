@@ -21,7 +21,7 @@ struct GrantView: View {
             } else if let request {
                 details(request)
             } else if session.problem == nil {
-                ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
+                Loading()
             }
         } actions: {
             if let request {
@@ -50,13 +50,12 @@ struct GrantView: View {
     @ViewBuilder
     private func details(_ request: GrantRequest) -> some View {
         Card {
-            HStack(alignment: .firstTextBaseline) {
-                Text(request.env).font(.title2.weight(.semibold).monospaced()).foregroundStyle(Theme.text)
-                Spacer()
+            Hero(icon: "key.horizontal.fill", title: Text(request.env), mono: true) {
                 if request.enrolled == true { Badge(text: "Enrolled by code") }
                 else if request.anonymous == true { Badge(text: "New environment", color: Theme.warn) }
                 else { Badge(text: "Known environment") }
             }
+            Rule()
             Field("Asked as", request.requestedEnv != request.env ? request.requestedEnv : nil, mono: true)
             Field("Profile", request.profile, mono: true)
             Field("Note", request.note)
@@ -64,17 +63,18 @@ struct GrantView: View {
             Field("Asked", when(request.createdAt))
             Field("Check code", code, mono: true)
         }
-        Card {
-            Text("What it gets").font(.headline).foregroundStyle(Theme.text)
+        Block(title: "What it gets") {
             if let manifest = request.manifest {
-                Text("Tokens last \(Int(manifest.tokenHours)) hours and renew by themselves for \(Int(manifest.renewDays)) days.")
-                    .font(.callout).foregroundStyle(Theme.muted)
                 ForEach(manifest.groups, id: \.self) { group in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(label(group)).font(.caption).foregroundStyle(Theme.muted)
-                        Chips(items: group.items)
-                    }
+                    Stacked(label: Text(label(group))) { Chips(items: group.items) }
                 }
+                Rule()
+                Label {
+                    Text("Tokens last \(Int(manifest.tokenHours)) hours and renew by themselves for \(Int(manifest.renewDays)) days.")
+                } icon: {
+                    Image(systemName: "clock")
+                }
+                .font(.footnote).foregroundStyle(Theme.muted)
             } else {
                 Text("The issuer has no manifest for this request.").font(.callout).foregroundStyle(Theme.muted)
             }
@@ -97,29 +97,27 @@ struct GrantView: View {
 
     @ViewBuilder
     private func result(_ done: GrantRequest) -> some View {
-        Card {
-            Label {
-                Text(done.isGranted ? String(localized: "Approved") : String(localized: "Rejected")).font(.title3.weight(.semibold))
-            } icon: {
-                Image(systemName: done.isGranted ? "checkmark.circle.fill" : "xmark.circle.fill")
-            }
-            .foregroundStyle(done.isGranted ? Theme.green : Theme.danger)
-            Text(done.isGranted ? String(localized: "\(done.env) can pick up its credentials now.") : String(localized: "\(done.env) gets nothing."))
-                .font(.callout).foregroundStyle(Theme.muted)
-        }
+        Outcome(
+            icon: done.isGranted ? "checkmark" : "xmark",
+            color: done.isGranted ? Theme.green : Theme.danger,
+            title: done.isGranted ? String(localized: "Approved") : String(localized: "Rejected"),
+            detail: done.isGranted ? String(localized: "\(done.env) can pick up its credentials now.") : String(localized: "\(done.env) gets nothing.")
+        )
         if let key = done.envKeyValue {
             // Shown once: the issuer does not keep it, and neither does the app.
-            Card {
-                Text("This environment's key").font(.headline).foregroundStyle(Theme.text)
+            Block(title: "This environment's key") {
                 Text("Shown this once. Store it in the environment as a network secret: the header x-cloud-env-key for \(session.link.host).")
-                    .font(.callout).foregroundStyle(Theme.muted)
+                    .font(.footnote).foregroundStyle(Theme.muted)
                 Text(key).font(.footnote.monospaced()).foregroundStyle(Theme.green).textSelection(.enabled)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 Button {
                     // Off the pasteboard again after two minutes, and never synced to other devices.
                     UIPasteboard.general.setItems([[UIPasteboard.typeAutomatic: key]], options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
                     copied = true
                 } label: { Label(copied ? String(localized: "Copied") : String(localized: "Copy"), systemImage: copied ? "checkmark" : "doc.on.doc") }
-                    .buttonStyle(QuietButtonStyle())
+                    .buttonStyle(QuietButtonStyle(color: Theme.green))
             }
         }
     }

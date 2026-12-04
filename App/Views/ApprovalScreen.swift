@@ -92,33 +92,39 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Theme.gap) {
                 IssuerHeader(name: session.deployment?.name, host: session.link.host, known: session.known)
                 content
                 if let problem = session.problem { Notice(text: problem) }
             }
-            .padding(16)
+            .screen()
         }
         .background(Theme.background)
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             let browserOffered = session.offerBrowser || !session.nativePasskey
             if deciding || browserOffered {
-            VStack(spacing: 10) {
-                if deciding { actions }
-                if browserOffered {
-                    Button { browser = true } label: { Label("Continue on the issuer's page", systemImage: "safari") }
-                        .buttonStyle(QuietButtonStyle(color: Theme.cyan))
-                    Text("This build can only use system passkeys for its own issuer. Other issuers are approved on their own page, or with this iPhone's key once they list it.")
-                        .font(.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+                ActionBar {
+                    if deciding { actions }
+                    if browserOffered {
+                        Button { browser = true } label: { Label("Continue on the issuer's page", systemImage: "safari") }
+                            .buttonStyle(QuietButtonStyle(color: Theme.cyan))
+                        Text("This build can only use system passkeys for its own issuer. Other issuers are approved on their own page, or with this iPhone's key once they list it.")
+                            .font(.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+                            .padding(.horizontal, 8)
+                    }
                 }
-            }
-            .padding(16)
-            .background(.ultraThinMaterial)
             }
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $browser) { SafariView(url: session.link.url).ignoresSafeArea() }
+    }
+}
+
+// What an approval screen shows until the request has arrived.
+struct Loading: View {
+    var body: some View {
+        ProgressView().tint(Theme.muted).frame(maxWidth: .infinity).padding(.top, 60)
     }
 }
 
@@ -132,6 +138,7 @@ struct DecisionButtons: View {
             Button { decide(.reject) } label: { Text("Reject") }
                 .buttonStyle(QuietButtonStyle(color: Theme.danger))
                 .disabled(working)
+                .frame(maxWidth: 132)
             Button { decide(.approve) } label: {
                 if working { ProgressView().tint(.black) } else { Label("Approve", systemImage: Biometry.symbol) }
             }

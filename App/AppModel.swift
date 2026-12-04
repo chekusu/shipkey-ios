@@ -69,7 +69,9 @@ final class AppModel {
         preferApproverKey = store.object(forKey: "approver.prefer") as? Bool ?? true
         if demo {
             issuers = [KnownIssuer(name: Demo.name, host: Demo.host, api: "https://\(Demo.host)", lastUsed: .now)]
-            if ProcessInfo.processInfo.arguments.contains("-demo-paired") { paired = [Demo.paired] }
+            let arguments = ProcessInfo.processInfo.arguments
+            if arguments.contains("-demo-paired") { paired = [Demo.paired] }
+            if let at = arguments.firstIndex(of: "-demo-screen"), arguments.indices.contains(at + 1) { path = Demo.path(arguments[at + 1]) }
             return
         }
         issuers = load("issuers.v1") ?? []

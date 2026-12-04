@@ -3,35 +3,145 @@ import SafariServices
 import ShipkeyKit
 
 struct Card<Content: View>: View {
+    var spacing: CGFloat = 14
     @ViewBuilder var content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) { content }
-            .padding(16)
+        VStack(alignment: .leading, spacing: spacing) { content }
+            .padding(Theme.margin)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line))
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).stroke(Theme.line))
     }
 }
 
-// A label over its value. Nothing is drawn for a value that is not there.
+// A card under a small title, with an optional line of explanation under it: the title says what the card is, so
+// the card holds only its content.
+struct Block<Content: View>: View {
+    let title: LocalizedStringKey
+    var footer: LocalizedStringKey?
+    var spacing: CGFloat = 14
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.muted)
+                .padding(.horizontal, 6)
+                .accessibilityAddTraits(.isHeader)
+            Card(spacing: spacing) { content }
+            if let footer {
+                Text(footer).font(.caption).foregroundStyle(Theme.muted).padding(.horizontal, 6)
+            }
+        }
+        .padding(.top, 6)
+    }
+}
+
+// The hairline between the rows of a card.
+struct Rule: View {
+    var body: some View { Rectangle().fill(Theme.line).frame(height: 1) }
+}
+
+// A symbol on a tinted square: what a row or a screen is about.
+struct IconTile: View {
+    let name: String
+    var color = Theme.green
+    var size: CGFloat = 32
+
+    var body: some View {
+        Image(systemName: name)
+            .font(.system(size: size * 0.47, weight: .semibold))
+            .foregroundStyle(color)
+            .frame(width: size, height: size)
+            .background(color.opacity(0.13), in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+// One line of a list: a symbol, a title over a detail, and what stands at its end.
+struct Row<Trailing: View>: View {
+    let icon: String
+    var tint = Theme.green
+    let title: Text
+    var detail: Text?
+    var mono = false
+    var chevron = false
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 12) {
+            IconTile(name: icon, color: tint)
+            VStack(alignment: .leading, spacing: 2) {
+                title.font(mono ? .callout.monospaced().weight(.semibold) : .callout.weight(.semibold)).foregroundStyle(Theme.text)
+                    .lineLimit(mono ? 1 : 2).multilineTextAlignment(.leading)
+                if let detail { detail.font(.caption).foregroundStyle(Theme.muted).lineLimit(2) }
+            }
+            Spacer(minLength: 8)
+            trailing
+            if chevron { Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted.opacity(0.7)) }
+        }
+        .frame(minHeight: 36)
+        .contentShape(Rectangle())
+    }
+}
+
+extension Row where Trailing == EmptyView {
+    init(icon: String, tint: Color = Theme.green, title: Text, detail: Text? = nil, mono: Bool = false, chevron: Bool = false) {
+        self.init(icon: icon, tint: tint, title: title, detail: detail, mono: mono, chevron: chevron) { EmptyView() }
+    }
+}
+
+// A label and its value on one line. Nothing is drawn for a value that is not there.
 struct Field<Content: View>: View {
     let label: LocalizedStringKey
     @ViewBuilder var content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.caption).foregroundStyle(Theme.muted)
-            content.font(.callout).foregroundStyle(Theme.text)
+        HStack(alignment: .firstTextBaseline, spacing: 16) {
+            Text(label).font(.subheadline).foregroundStyle(Theme.muted).fixedSize()
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 4) { content }
+                .font(.subheadline).foregroundStyle(Theme.text)
+                .multilineTextAlignment(.trailing)
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
-extension Field where Content == Text {
-    init?(_ label: LocalizedStringKey, _ value: String?, mono: Bool = false) {
+extension Field where Content == FieldValue {
+    init?(_ label: LocalizedStringKey, _ value: String?, mono: Bool = false, oneLine: Bool = false) {
         guard let value, !value.isEmpty else { return nil }
         self.label = label
-        self.content = Text(value).font(mono ? .callout.monospaced() : .callout)
+        self.content = FieldValue(text: value, mono: mono, oneLine: oneLine)
+    }
+}
+
+// A value as it was given. One that must be read in one piece (a fingerprint) shrinks before it wraps.
+struct FieldValue: View {
+    let text: String
+    let mono: Bool
+    let oneLine: Bool
+
+    var body: some View {
+        Text(text)
+            .font(mono ? .subheadline.monospaced() : .subheadline)
+            .lineLimit(oneLine ? 1 : nil)
+            .minimumScaleFactor(oneLine ? 0.7 : 1)
+    }
+}
+
+// A label over what it names, for values too wide for one line: chips, a block of text.
+struct Stacked<Content: View>: View {
+    let label: Text
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            label.font(.caption).foregroundStyle(Theme.muted)
+            content
+        }
     }
 }
 
@@ -42,9 +152,10 @@ struct Badge: View {
     var body: some View {
         Text(text)
             .font(.caption.weight(.semibold))
-            .padding(.horizontal, 10).padding(.vertical, 4)
+            .padding(.horizontal, 9).padding(.vertical, 4)
             .foregroundStyle(color)
-            .background(color.opacity(0.14), in: Capsule())
+            .background(color.opacity(0.13), in: Capsule())
+            .fixedSize()
     }
 }
 
@@ -53,12 +164,98 @@ struct Notice: View {
     var color = Theme.danger
 
     var body: some View {
-        Text(text)
-            .font(.callout)
-            .foregroundStyle(color)
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: color == Theme.green ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .font(.footnote).foregroundStyle(color).accessibilityHidden(true)
+            Text(text).font(.footnote).foregroundStyle(color)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous))
+    }
+}
+
+// The start of a screen: what it is about, large, with one line under it (a word of explanation, or a badge).
+struct Hero<Below: View>: View {
+    let icon: String
+    var tint = Theme.green
+    let title: Text
+    var mono = false
+    @ViewBuilder var below: Below
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 14) {
+            IconTile(name: icon, color: tint, size: 46)
+            VStack(alignment: .leading, spacing: 5) {
+                title.font(mono ? .title3.monospaced().weight(.semibold) : .title3.weight(.semibold)).foregroundStyle(Theme.text)
+                    .lineLimit(2).minimumScaleFactor(0.8)
+                below.font(.footnote).foregroundStyle(Theme.muted)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+extension Hero where Below == EmptyView {
+    init(icon: String, tint: Color = Theme.green, title: Text, mono: Bool = false) {
+        self.init(icon: icon, tint: tint, title: title, mono: mono) { EmptyView() }
+    }
+}
+
+// How something ended: one large mark, what happened, and what it means.
+struct Outcome: View {
+    let icon: String
+    var color = Theme.green
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 34, weight: .semibold))
+                .foregroundStyle(color)
+                .frame(width: 76, height: 76)
+                .background(color.opacity(0.13), in: Circle())
+                .padding(.bottom, 6)
+                .accessibilityHidden(true)
+            Text(title).font(.title2.weight(.semibold)).foregroundStyle(Theme.text)
+            Text(detail).font(.callout).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 28)
+        .padding(.horizontal, Theme.margin)
+    }
+}
+
+// What is pinned to the bottom of a screen: the decision.
+struct ActionBar<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: 10) { content }
+            .padding(.horizontal, Theme.margin)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity)
+            .background(alignment: .top) { Rule() }
+            .background(.ultraThinMaterial)
+    }
+}
+
+extension View {
+    // A place to type, on a card.
+    func inputField() -> some View {
+        self.padding(.horizontal, 14)
+            .frame(minHeight: 46)
+            .background(Theme.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .foregroundStyle(Theme.text)
+    }
+
+    // The frame every screen shares: the dark background, and the same margins.
+    func screen() -> some View {
+        self.padding(.horizontal, Theme.margin)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
     }
 }
 
@@ -71,9 +268,9 @@ struct Chips: View {
             ForEach(items, id: \.self) { item in
                 Text(item)
                     .font(.caption.monospaced())
-                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .padding(.horizontal, 8).padding(.vertical, 5)
                     .foregroundStyle(Theme.text)
-                    .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 6))
+                    .background(Theme.raised, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
             }
         }
     }
@@ -117,18 +314,20 @@ struct IssuerHeader: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: known ? "checkmark.shield.fill" : "exclamationmark.shield")
+            Image(systemName: known ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
+                .font(.title3)
                 .foregroundStyle(known ? Theme.green : Theme.warn)
-            VStack(alignment: .leading, spacing: 2) {
-                if let name { Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text) }
-                Text(host).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                if let name { Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1) }
+                Text(host).font(.caption.monospaced()).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.middle)
             }
-            Spacer()
+            Spacer(minLength: 8)
             if !known { Badge(text: "First time", color: Theme.warn) }
         }
-        .padding(12)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line))
+        .padding(.horizontal, 6)
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -148,5 +347,8 @@ struct SafariView: UIViewControllerRepresentable {
 
 func when(_ iso: String?) -> String? {
     guard let date = Timestamp.date(iso) else { return nil }
-    return date.formatted(.relative(presentation: .named)) + " · " + date.formatted(date: .abbreviated, time: .shortened)
+    // The year is said only when it is not this one.
+    let thisYear = Calendar.current.isDate(date, equalTo: .now, toGranularity: .year)
+    let day = thisYear ? date.formatted(.dateTime.month(.abbreviated).day().hour().minute()) : date.formatted(date: .abbreviated, time: .shortened)
+    return date.formatted(.relative(presentation: .named)) + " · " + day
 }
