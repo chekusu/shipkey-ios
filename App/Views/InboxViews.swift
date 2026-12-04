@@ -59,13 +59,13 @@ struct WaitingList: View {
             ForEach(inbox.deploys) { deploy in
                 if deploy.id != inbox.deploys.first?.id { Rule() }
                 row(icon: "shippingbox.fill", title: deploy.rule, detail: "\(deploy.repository) · \(String(deploy.sha.prefix(7)))", at: deploy.createdAt) {
-                    if let link = model.link(for: deploy, at: issuer) { model.path = [.link(link)] }
+                    if let link = model.link(for: deploy, at: issuer) { model.show(link) }
                 }
             }
             ForEach(inbox.grants) { grant in
                 if !inbox.deploys.isEmpty || grant.id != inbox.grants.first?.id { Rule() }
                 row(icon: "key.horizontal.fill", title: grant.env, detail: grant.note ?? "", at: grant.createdAt) {
-                    if let link = model.link(for: grant, at: issuer) { model.path = [.link(link)] }
+                    if let link = model.link(for: grant, at: issuer) { model.show(link) }
                 }
             }
         }
@@ -83,8 +83,24 @@ struct WaitingList: View {
     }
 }
 
-// One paired issuer: what waits, the environments it has granted to (behind a signature) and the paired devices.
+// One paired issuer on a screen of its own: where the issuer tab leads when this iPhone is paired with several.
 struct IssuerView: View {
+    let api: String
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ScrollView {
+            IssuerContent(api: api).screen()
+        }
+        .background(Theme.background)
+        .refreshable { await model.refresh() }
+        .navigationTitle("Issuer")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// One paired issuer: what waits, the environments it has granted to (behind a signature) and the paired devices.
+struct IssuerContent: View {
     let api: String
     @Environment(AppModel.self) private var model
     @SwiftUI.Environment(\.dismiss) private var dismiss
@@ -111,33 +127,19 @@ struct IssuerView: View {
     }
 
     var body: some View {
-        ScrollView {
+        VStack(alignment: .leading, spacing: Theme.gap) {
             if let issuer = model.pairedIssuer(api) {
-                VStack(alignment: .leading, spacing: Theme.gap) {
-                    IssuerHeader(name: issuer.name, host: issuer.host, known: true)
-                    waiting(issuer)
-                    environmentsCard(issuer)
-                    Button { model.path.append(.vault(api)) } label: {
-                        Card {
-                            Row(icon: "lock.rectangle.stack.fill", tint: Theme.cyan, title: Text("Password manager"), detail: Text("Vault sync and key plans"), chevron: true)
-                        }
-                    }
-                    .buttonStyle(RowButtonStyle())
+                IssuerHeader(name: issuer.name, host: issuer.host, known: true)
+                waiting(issuer)
+                environmentsCard(issuer)
+                devices(issuer)
+                if let problem { Notice(text: problem) }
+                Button("Unpair this iPhone", role: .destructive) { unpairing = true }
+                    .buttonStyle(QuietButtonStyle(color: Theme.danger))
+                    .disabled(working)
                     .padding(.top, 6)
-                    devices(issuer)
-                    if let problem { Notice(text: problem) }
-                    Button("Unpair this iPhone", role: .destructive) { unpairing = true }
-                        .buttonStyle(QuietButtonStyle(color: Theme.danger))
-                        .disabled(working)
-                        .padding(.top, 6)
-                }
-                .screen()
             }
         }
-        .background(Theme.background)
-        .refreshable { await model.refresh() }
-        .navigationTitle("Issuer")
-        .navigationBarTitleDisplayMode(.inline)
         .alert("Revoke this environment?", isPresented: Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } }), presenting: revoking) { environment in
             Button("Revoke \(environment.name)", role: .destructive) { Task { await revoke(environment) } }
         } message: { _ in

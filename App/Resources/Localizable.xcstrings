@@ -68,22 +68,6 @@
         }
       }
     },
-    "A check code typed above is looked up on the issuer used last.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "上面输入的核对码会到最近用过的网关上查。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "上に入力した確認コードは、最後に使ったゲートウェイで照会されます。"
-          }
-        }
-      }
-    },
     "A deploy waits for a yes": {
       "localizations": {
         "zh-Hans": {
@@ -192,22 +176,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "承認"
-          }
-        }
-      }
-    },
-    "Approve what your agents and deploys ask for, with your passkey.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用你的 passkey 批准 agent 和部署的申请。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "エージェントとデプロイの申請をパスキーで承認します。"
           }
         }
       }
@@ -496,22 +464,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "この鍵を削除しますか？"
-          }
-        }
-      }
-    },
-    "Demo": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "演示"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "デモ"
           }
         }
       }
@@ -3114,22 +3066,6 @@
         }
       }
     },
-    "Vault": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保险库"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保管庫"
-          }
-        }
-      }
-    },
     "Vault name": {
       "localizations": {
         "zh-Hans": {
@@ -3324,6 +3260,70 @@
     },
     "credential": {
       "shouldTranslate": false
+    },
+    "Keys": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鍵"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密钥"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻る"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一步"
+          }
+        }
+      }
+    },
+    "Pair this iPhone with your issuer first.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まずこの iPhone をゲートウェイとペアリングしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先把这台 iPhone 和你的网关配对。"
+          }
+        }
+      }
     }
   }
 }

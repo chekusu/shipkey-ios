@@ -21,34 +21,36 @@ struct VaultView: View {
     @State private var page: BrowserPage?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Theme.gap) {
-                if let issuer = model.pairedIssuer(api) { IssuerHeader(name: issuer.name, host: issuer.host, known: true) }
-                if let state {
-                    if let vault = state.vault, !editing {
-                        connected(vault)
-                        plans(state, vault)
-                    } else {
-                        VaultSetup(state: state, current: state.vault, working: working, demo: model.demo, cancel: state.vault == nil ? nil : { editing = false }) { request in
-                            Task { await connect(request) }
-                        }
-                    }
-                } else if loaded {
-                    Card {
-                        Hero(icon: "lock.slash.fill", tint: Theme.muted, title: Text("No password manager here"))
-                        Text("This issuer has no provisioner that syncs a vault into its gateway.")
-                            .font(.footnote).foregroundStyle(Theme.muted)
-                    }
-                } else {
-                    Loading()
+        Group {
+            if let state, state.vault == nil || editing {
+                // One step to a screen, with what moves it on at the bottom.
+                VaultSetup(state: state, current: state.vault, working: working, demo: model.demo, outside: problem, cancel: state.vault == nil ? nil : { editing = false }) { request in
+                    Task { await connect(request) }
                 }
-                if let problem { Notice(text: problem) }
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Theme.gap) {
+                        if let issuer = model.pairedIssuer(api) { IssuerHeader(name: issuer.name, host: issuer.host, known: true) }
+                        if let state, let vault = state.vault {
+                            connected(vault)
+                            plans(state, vault)
+                        } else if loaded {
+                            Card {
+                                Hero(icon: "lock.slash.fill", tint: Theme.muted, title: Text("No password manager here"))
+                                Text("This issuer has no provisioner that syncs a vault into its gateway.")
+                                    .font(.footnote).foregroundStyle(Theme.muted)
+                            }
+                        } else {
+                            Loading()
+                        }
+                        if let problem { Notice(text: problem) }
+                    }
+                    .screen()
+                }
+                .refreshable { await load() }
             }
-            .screen()
         }
         .background(Theme.background)
-        .scrollDismissesKeyboard(.interactively)
-        .refreshable { await load() }
         .navigationTitle("Password manager")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
@@ -246,16 +248,21 @@ struct PlanBadge: View {
     }
 }
 
-// Connecting a vault, or changing what is mapped. The service account is made by the owner on the password manager's
-// own page, in the system browser: the app cannot read that page, and no agent ever makes this account.
+// Connecting a vault, or changing what is mapped. Connecting is a walk of one step to a screen, with what moves it on
+// held at the bottom. The service account is made by the owner on the password manager's own page, in the system
+// browser: the app cannot read that page, and no agent ever makes this account.
 struct VaultSetup: View {
     let state: VaultState
     let current: VaultConnection?
     let working: Bool
     var demo = false
+    var outside: String?                // what went wrong with the signature or at the provisioner
     let cancel: (() -> Void)?
     let send: (VaultRequest) -> Void
 
+    enum Step: Int, CaseIterable { case start, account, vault, token, mapping }
+
+    @State private var step = Step.start
     @State private var kind = VaultKind.onePassword
     @State private var name = ""
     @State private var token = ""
@@ -272,91 +279,151 @@ struct VaultSetup: View {
         }
     }
 
-    private var ready: Bool {
-        !name.trimmingCharacters(in: .whitespaces).isEmpty && (current != nil || !token.isEmpty) && !working
+    private var named: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty }
+    private var ready: Bool { named && (current != nil || !token.isEmpty) && !working }
+    private var last: Bool { current != nil || step == .mapping }
+
+    // Whether this step has what the next one needs.
+    private var done: Bool {
+        switch step {
+        case .vault: named
+        case .token: !token.isEmpty
+        default: true
+        }
     }
 
     var body: some View {
-        Card {
-            Hero(icon: "lock.rectangle.stack.fill", tint: Theme.cyan, title: Text(current == nil ? String(localized: "Connect your password manager") : String(localized: "Change the mapping")))
-            Text("Provider keys stay in your vault. The provisioner reads them with a service account you create and writes them into the gateway; nothing else gets them.")
-                .font(.footnote).foregroundStyle(Theme.muted)
-            if current == nil {
-                Picker("Password manager", selection: $kind) {
-                    ForEach(VaultKind.allCases) { Text($0.short).tag($0) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.gap) {
+                if current == nil { StepBar(done: step.rawValue + 1, of: Step.allCases.count) }
+                Card {
+                    if current == nil { content(step) } else { change }
                 }
-                .pickerStyle(.segmented)
+                .id(step)
+                .transition(.opacity)
+                if let shown = problem ?? outside { Notice(text: shown) }
             }
+            .screen()
         }
-        if current == nil {
-            Card {
-                StepTitle(number: 1, title: "Create a service account")
-                VStack(alignment: .leading, spacing: 9) {
-                    Step("Make a vault only for the gateway. A service account cannot be given your personal vault.")
-                    Step("Create a service account that can read it. Let it write too if keys should be created for you.")
-                    Step("Copy the token it shows once.")
-                }
-                Button { page = BrowserPage(url: kind.page) } label: { Label("Open \(kind.title)", systemImage: "safari") }
-                    .buttonStyle(QuietButtonStyle(color: Theme.green))
-            }
-        }
-        Card {
-            StepTitle(number: current == nil ? 2 : nil, title: current == nil ? "Name the vault" : "Vault")
-            TextField("Vault name", text: $name)
-                .textInputAutocapitalization(.never).autocorrectionDisabled()
-                .inputField()
-                .disabled(current != nil)
-                .opacity(current == nil ? 1 : 0.6)
-        }
-        if current == nil {
-            Card {
-                StepTitle(number: 3, title: "Paste the token")
-                if token.isEmpty {
-                    SecretPaste(demo: demo) { token = $0 }
-                } else {
-                    Pasted(text: "Token pasted") { token = "" }
-                }
-                Text("It is sealed to the provisioner before it leaves this iPhone and is not kept here.")
-                    .font(.caption).foregroundStyle(Theme.muted)
-            }
-        }
-        Card {
-            StepTitle(number: current == nil ? 4 : nil, title: current == nil ? "Map items to the gateway" : "Mapping")
-            Text("Write the vault item that holds each key, and its field when that is not “credential” (section/field for a field in a section). Leave the ones you do not use empty.")
-                .font(.footnote).foregroundStyle(Theme.muted)
-            ForEach(state.providers) { provider in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(provider.secret).font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                    HStack(spacing: 8) {
-                        TextField(provider.name, text: Binding(get: { items[provider.secret] ?? "" }, set: { items[provider.secret] = $0 }))
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
-                            .inputField()
-                        TextField("credential", text: Binding(get: { fields[provider.secret] ?? "" }, set: { fields[provider.secret] = $0 }))
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
-                            .inputField()
-                            .accessibilityLabel(Text("Field"))
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom) {
+            ActionBar {
+                HStack(spacing: 10) {
+                    if current == nil, step != .start {
+                        Button("Back") { move(-1) }
+                            .buttonStyle(QuietButtonStyle())
+                            .frame(maxWidth: 120)
+                            .disabled(working)
+                    } else if let cancel {
+                        Button("Cancel", action: cancel)
+                            .buttonStyle(QuietButtonStyle())
+                            .frame(maxWidth: 120)
+                            .disabled(working)
+                    }
+                    if last {
+                        Button { submit() } label: {
+                            if working { ProgressView().tint(.black) } else { Label(current == nil ? String(localized: "Connect with your signature") : String(localized: "Sign the new mapping"), systemImage: Biometry.symbol) }
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(!ready)
+                    } else {
+                        Button("Continue") { move(1) }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .disabled(!done)
                     }
                 }
             }
         }
-        if let problem { Notice(text: problem) }
-        Button { submit() } label: {
-            if working { ProgressView().tint(.black) } else { Label(current == nil ? String(localized: "Connect with your signature") : String(localized: "Sign the new mapping"), systemImage: Biometry.symbol) }
+        .toolbar(.hidden, for: .tabBar)
+        .onAppear {
+            guard let current else { return }
+            kind = VaultKind(rawValue: current.kind) ?? .onePassword
+            name = current.name
+            items = Dictionary(current.items.map { ($0.secret, $0.item) }, uniquingKeysWith: { first, _ in first })
+            fields = Dictionary(current.items.filter { $0.field != "credential" }.map { ($0.secret, $0.field) }, uniquingKeysWith: { first, _ in first })
         }
-        .buttonStyle(PrimaryButtonStyle())
-        .disabled(!ready)
-        .padding(.top, 6)
-            .onAppear {
-                guard let current else { return }
-                kind = VaultKind(rawValue: current.kind) ?? .onePassword
-                name = current.name
-                items = Dictionary(current.items.map { ($0.secret, $0.item) }, uniquingKeysWith: { first, _ in first })
-                fields = Dictionary(current.items.filter { $0.field != "credential" }.map { ($0.secret, $0.field) }, uniquingKeysWith: { first, _ in first })
+        // The token is dropped once it is sealed and sent. When that did not connect the vault, it is asked for again.
+        .onChange(of: working) {
+            if !working, current == nil, token.isEmpty, step == .mapping { withAnimation(.easeOut(duration: 0.2)) { step = .token } }
+        }
+        .sheet(item: $page) { SafariView(url: $0.url).ignoresSafeArea() }
+    }
+
+    @ViewBuilder
+    private func content(_ step: Step) -> some View {
+        switch step {
+        case .start:
+            Hero(icon: "lock.rectangle.stack.fill", tint: Theme.cyan, title: Text("Connect your password manager"))
+            Text("Provider keys stay in your vault. The provisioner reads them with a service account you create and writes them into the gateway; nothing else gets them.")
+                .font(.footnote).foregroundStyle(Theme.muted)
+            Picker("Password manager", selection: $kind) {
+                ForEach(VaultKind.allCases) { Text($0.short).tag($0) }
             }
-            .sheet(item: $page) { SafariView(url: $0.url).ignoresSafeArea() }
-        if let cancel {
-            Button("Cancel", action: cancel).buttonStyle(QuietButtonStyle())
+            .pickerStyle(.segmented)
+        case .account:
+            Hero(icon: "person.badge.key.fill", tint: Theme.cyan, title: Text("Create a service account"))
+            VStack(alignment: .leading, spacing: 9) {
+                Bullet("Make a vault only for the gateway. A service account cannot be given your personal vault.")
+                Bullet("Create a service account that can read it. Let it write too if keys should be created for you.")
+                Bullet("Copy the token it shows once.")
+            }
+            Button { page = BrowserPage(url: kind.page) } label: { Label("Open \(kind.title)", systemImage: "safari") }
+                .buttonStyle(QuietButtonStyle(color: Theme.green))
+        case .vault:
+            Hero(icon: "archivebox.fill", tint: Theme.cyan, title: Text("Name the vault"))
+            TextField("Vault name", text: $name)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                .submitLabel(.continue)
+                .onSubmit { if done { move(1) } }
+                .inputField()
+        case .token:
+            Hero(icon: "key.horizontal.fill", tint: Theme.cyan, title: Text("Paste the token"))
+            if token.isEmpty {
+                SecretPaste(demo: demo) { token = $0 }
+            } else {
+                Pasted(text: "Token pasted") { token = "" }
+            }
+            Text("It is sealed to the provisioner before it leaves this iPhone and is not kept here.")
+                .font(.caption).foregroundStyle(Theme.muted)
+        case .mapping:
+            Hero(icon: "arrow.left.arrow.right", tint: Theme.cyan, title: Text("Map items to the gateway"))
+            mapping
         }
+    }
+
+    // Changing the mapping of a vault that is connected: its name stays.
+    @ViewBuilder
+    private var change: some View {
+        Hero(icon: "lock.rectangle.stack.fill", tint: Theme.cyan, title: Text("Change the mapping")) {
+            Text(name)
+        }
+        mapping
+    }
+
+    @ViewBuilder
+    private var mapping: some View {
+        Text("Write the vault item that holds each key, and its field when that is not “credential” (section/field for a field in a section). Leave the ones you do not use empty.")
+            .font(.footnote).foregroundStyle(Theme.muted)
+        ForEach(state.providers) { provider in
+            VStack(alignment: .leading, spacing: 6) {
+                Text(provider.secret).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                HStack(spacing: 8) {
+                    TextField(provider.name, text: Binding(get: { items[provider.secret] ?? "" }, set: { items[provider.secret] = $0 }))
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .inputField()
+                    TextField("credential", text: Binding(get: { fields[provider.secret] ?? "" }, set: { fields[provider.secret] = $0 }))
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .inputField()
+                        .accessibilityLabel(Text("Field"))
+                }
+            }
+        }
+    }
+
+    private func move(_ by: Int) {
+        guard let next = Step(rawValue: step.rawValue + by) else { return }
+        problem = nil
+        withAnimation(.easeOut(duration: 0.2)) { step = next }
     }
 
     private func submit() {
@@ -368,6 +435,23 @@ struct VaultSetup: View {
         } catch {
             problem = String(localized: "This provisioner's key cannot be used to seal the token.")
         }
+    }
+}
+
+// How far a walk of steps has come: one bar a step.
+private struct StepBar: View {
+    let done: Int
+    let of: Int
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(0..<of, id: \.self) { index in
+                Capsule().fill(index < done ? Theme.green : Theme.raised).frame(height: 4)
+            }
+        }
+        .padding(.horizontal, 2).padding(.bottom, 4)
+        .accessibilityElement()
+        .accessibilityValue(Text(verbatim: "\(done)/\(of)"))
     }
 }
 
@@ -391,7 +475,7 @@ private struct SecretPaste: View {
     }
 }
 
-private struct Step: View {
+private struct Bullet: View {
     let text: LocalizedStringKey
     init(_ text: LocalizedStringKey) { self.text = text }
 
@@ -400,27 +484,6 @@ private struct Step: View {
             Circle().fill(Theme.muted).frame(width: 4, height: 4).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
             Text(text).font(.footnote).foregroundStyle(Theme.text)
         }
-    }
-}
-
-// The heading of one step of the setup: its number in a ring, then what to do.
-private struct StepTitle: View {
-    let number: Int?
-    let title: LocalizedStringKey
-
-    var body: some View {
-        HStack(spacing: 10) {
-            if let number {
-                Text(verbatim: "\(number)")
-                    .font(.footnote.monospacedDigit().weight(.bold))
-                    .foregroundStyle(Theme.green)
-                    .frame(width: 24, height: 24)
-                    .background(Theme.green.opacity(0.13), in: Circle())
-            }
-            Text(title).font(.headline).foregroundStyle(Theme.text)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -531,14 +594,18 @@ struct PlanSheet: View {
                         }
                     }
                     if let problem { Notice(text: problem) }
-                    Button { submit() } label: { Label("Sign this plan", systemImage: Biometry.symbol) }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .disabled(working || provider == nil || keyName.trimmingCharacters(in: .whitespaces).isEmpty || (!agent && value.isEmpty))
-                        .padding(.top, 6)
                 }
                 .screen()
             }
             .background(Theme.background)
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom) {
+                ActionBar {
+                    Button { submit() } label: { Label("Sign this plan", systemImage: Biometry.symbol) }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(working || provider == nil || keyName.trimmingCharacters(in: .whitespaces).isEmpty || (!agent && value.isEmpty))
+                }
+            }
             .navigationTitle("Key plan")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
