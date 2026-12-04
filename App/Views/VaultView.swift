@@ -96,7 +96,7 @@ struct VaultView: View {
         Block(title: "Mapping", footer: "Each item's field in the vault is one secret of the gateway. A changed value syncs by itself; a changed mapping takes your signature.", spacing: 12) {
             ForEach(vault.items) { item in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(item.item).font(.subheadline).foregroundStyle(Theme.text)
+                    Text(item.field == "credential" ? item.item : "\(item.item) · \(item.field)").font(.subheadline).foregroundStyle(Theme.text)
                     Image(systemName: "arrow.right").font(.caption).foregroundStyle(Theme.muted).accessibilityHidden(true)
                     Spacer(minLength: 0)
                     Text(item.secret).font(.subheadline.monospaced()).foregroundStyle(Theme.text)
@@ -260,15 +260,15 @@ struct VaultSetup: View {
     @State private var name = ""
     @State private var token = ""
     @State private var items: [String: String] = [:]        // gateway secret -> item in the vault
+    @State private var fields: [String: String] = [:]       // gateway secret -> field of that item ("credential" when empty)
     @State private var page: BrowserPage?
     @State private var problem: String?
 
     private var mapped: [VaultItem] {
         state.providers.compactMap { provider in
             let item = (items[provider.secret] ?? "").trimmingCharacters(in: .whitespaces)
-            // An item mapped before keeps the field it was mapped with.
-            let field = current?.items.first { $0.secret == provider.secret }?.field ?? "credential"
-            return item.isEmpty ? nil : VaultItem(item: item, field: field, secret: provider.secret)
+            let field = (fields[provider.secret] ?? "").trimmingCharacters(in: .whitespaces)
+            return item.isEmpty ? nil : VaultItem(item: item, field: field.isEmpty ? "credential" : field, secret: provider.secret)
         }
     }
 
@@ -322,14 +322,20 @@ struct VaultSetup: View {
         }
         Card {
             StepTitle(number: current == nil ? 4 : nil, title: current == nil ? "Map items to the gateway" : "Mapping")
-            Text("Write the name of the vault item that holds each key. Leave the ones you do not use empty.")
+            Text("Write the vault item that holds each key, and its field when that is not “credential” (section/field for a field in a section). Leave the ones you do not use empty.")
                 .font(.footnote).foregroundStyle(Theme.muted)
             ForEach(state.providers) { provider in
                 VStack(alignment: .leading, spacing: 6) {
                     Text(provider.secret).font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                    TextField(provider.name, text: Binding(get: { items[provider.secret] ?? "" }, set: { items[provider.secret] = $0 }))
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .inputField()
+                    HStack(spacing: 8) {
+                        TextField(provider.name, text: Binding(get: { items[provider.secret] ?? "" }, set: { items[provider.secret] = $0 }))
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            .inputField()
+                        TextField("credential", text: Binding(get: { fields[provider.secret] ?? "" }, set: { fields[provider.secret] = $0 }))
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            .inputField()
+                            .accessibilityLabel(Text("Field"))
+                    }
                 }
             }
         }
@@ -345,6 +351,7 @@ struct VaultSetup: View {
                 kind = VaultKind(rawValue: current.kind) ?? .onePassword
                 name = current.name
                 items = Dictionary(current.items.map { ($0.secret, $0.item) }, uniquingKeysWith: { first, _ in first })
+                fields = Dictionary(current.items.filter { $0.field != "credential" }.map { ($0.secret, $0.field) }, uniquingKeysWith: { first, _ in first })
             }
             .sheet(item: $page) { SafariView(url: $0.url).ignoresSafeArea() }
         if let cancel {
