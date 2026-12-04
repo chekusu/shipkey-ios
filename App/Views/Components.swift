@@ -74,7 +74,8 @@ struct Row<Trailing: View>: View {
         HStack(spacing: 12) {
             IconTile(name: icon, color: tint)
             VStack(alignment: .leading, spacing: 2) {
-                title.font(mono ? .callout.monospaced().weight(.semibold) : .callout.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
+                title.font(mono ? .callout.monospaced().weight(.semibold) : .callout.weight(.semibold)).foregroundStyle(Theme.text)
+                    .lineLimit(mono ? 1 : 2).multilineTextAlignment(.leading)
                 if let detail { detail.font(.caption).foregroundStyle(Theme.muted).lineLimit(2) }
             }
             Spacer(minLength: 8)

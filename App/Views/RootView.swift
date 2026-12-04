@@ -185,9 +185,8 @@ struct HomeView: View {
                     PasteButton(payloadType: String.self) { strings in
                         if let first = strings.first { Task { @MainActor in model.open(first) } }
                     }
-                    .labelStyle(.titleAndIcon)
+                    .labelStyle(.iconOnly)
                     .buttonBorderShape(.capsule)
-                    .controlSize(.small)
                 } else {
                     Button(action: submit) {
                         Image(systemName: "arrow.right.circle.fill").font(.title2).foregroundStyle(Theme.green)
