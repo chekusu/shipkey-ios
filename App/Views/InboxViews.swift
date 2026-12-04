@@ -251,7 +251,7 @@ struct IssuerView: View {
                 problem = String(localized: "This build cannot sign for this issuer. Use the issuer's own page.")
                 return
             }
-            try await send(try await model.sign(asked, origin: model.pairedIssuer(api)?.origin))
+            try await send(try await model.sign(asked, at: URL(string: api)?.host))
         } catch SignError.cancelled {
         } catch SignError.unavailable(let reason) {
             problem = String(localized: "The system could not use a passkey here.") + " " + reason
@@ -283,7 +283,18 @@ struct IssuerView: View {
 
     private func unpair() async {
         guard let url = URL(string: api), let client = try? model.deviceClient(api: url) else { return }
-        try? await client.unpair()
+        working = true
+        problem = nil
+        defer { working = false }
+        do {
+            try await client.unpair()
+        } catch IssuerError.api(_, let code, _) where code == "device_unauthorized" {
+            // Already removed on the issuer's side.
+        } catch {
+            // The issuer still has this device and would keep notifying it: stay paired so it can be tried again.
+            problem = describe(error)
+            return
+        }
         model.didUnpair(api)
         dismiss()
     }

@@ -185,7 +185,7 @@ struct VaultView: View {
                 problem = String(localized: "This build cannot sign for this issuer. Use the issuer's own page.")
                 return false
             }
-            state = try await send(try await model.sign(asked, origin: model.pairedIssuer(api)?.origin))
+            state = try await send(try await model.sign(asked, at: client?.api.host))
             return true
         } catch SignError.cancelled {
         } catch SignError.unavailable(let reason) {

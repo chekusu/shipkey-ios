@@ -45,7 +45,8 @@ final class AppModel {
     private(set) var approverKey: KeychainKey?
     var pushToken: String?
     var pushProblem: String?
-    var refreshing = false
+    private var refreshTask: Task<Void, Never>?
+    var refreshing: Bool { refreshTask != nil }
 
     // -demo: the screens with made-up requests from an issuer that does not exist, for trying the app and for
     // screenshots. Nothing is sent anywhere and nothing is signed.
@@ -145,10 +146,17 @@ final class AppModel {
 
     // An approver's signature over the issuer's challenge: this phone's own key where the issuer lists it, else a
     // passkey from the system (iCloud Keychain, a password manager, a security key).
-    func sign(_ options: AssertionOptions, origin: String?) async throws -> AssertionCredential {
+    //
+    // `host` is the host the options came from. This phone's own key signs only for that host: the system ties a
+    // passkey to its domain, and nothing does that for a key the app holds, so an issuer that answered with another
+    // issuer's RP ID and challenge would otherwise get a signature the other one accepts.
+    func sign(_ options: AssertionOptions, at host: String?) async throws -> AssertionCredential {
         if demo { return Demo.credential() }
         if let key = approver(for: options) {
-            let origin = origin ?? "https://\(options.publicKey.rpId)"
+            // WebAuthn's own rule: the RP ID is the host asked, or a parent domain of it.
+            let rpId = options.publicKey.rpId.lowercased()
+            guard let host = host?.lowercased(), !rpId.isEmpty, host == rpId || host.hasSuffix("." + rpId) else { throw SignError.notHere }
+            let origin = "https://\(host)"
             do {
                 return try await Task.detached { try LocalAssertion.make(options: options, origin: origin, credentialID: key.credentialID, signer: key) }.value
             } catch KeychainKey.KeyError.cancelled {
@@ -224,10 +232,20 @@ final class AppModel {
     }
 
     // Reads every paired issuer's inbox, and tells each this phone's push token.
+    // A caller that arrives while a pass runs waits for it and then runs its own: what it came with (a push token,
+    // a tapped notification) may be newer than what that pass sent or read.
     func refresh() async {
-        guard !paired.isEmpty, !refreshing else { return }
-        refreshing = true
-        defer { refreshing = false }
+        while let running = refreshTask { await running.value }
+        guard !paired.isEmpty else { return }
+        let task = Task {
+            await readInboxes()
+            refreshTask = nil
+        }
+        refreshTask = task
+        await task.value
+    }
+
+    private func readInboxes() async {
         if !demo, pushToken == nil, await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized {
             UIApplication.shared.registerForRemoteNotifications()
         }
