@@ -562,6 +562,22 @@
         }
       }
     },
+    "No Shipkey approval link was found in that photo.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这张照片里没有找到 Shipkey 的审批链接。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この写真に Shipkey の承認リンクは見つかりませんでした。"
+          }
+        }
+      }
+    },
     "Note": {
       "localizations": {
         "zh-Hans": {
@@ -670,6 +686,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "プロファイル"
+          }
+        }
+      }
+    },
+    "Read a QR code from a photo": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从照片读取二维码"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真から QR コードを読み取る"
           }
         }
       }
@@ -801,6 +833,9 @@
           }
         }
       }
+    },
+    "Shipkey": {
+      "shouldTranslate": false
     },
     "Shipkey is open source. It keeps no account and no keys: a decision is signed by your passkey and checked by your own issuer.": {
       "localizations": {
@@ -1201,9 +1236,6 @@
           }
         }
       }
-    },
-    "Shipkey": {
-      "shouldTranslate": false
     }
   }
 }

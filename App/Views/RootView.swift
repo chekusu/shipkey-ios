@@ -1,3 +1,5 @@
+import CoreImage
+import PhotosUI
 import SwiftUI
 import ShipkeyKit
 
@@ -28,6 +30,7 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @State private var scanning = false
     @State private var typed = ""
+    @State private var photo: PhotosPickerItem?
 
     var body: some View {
         ScrollView {
@@ -45,6 +48,18 @@ struct HomeView: View {
 
                 Button { scanning = true } label: { Label("Scan a QR code", systemImage: "qrcode.viewfinder") }
                     .buttonStyle(PrimaryButtonStyle())
+
+                // A QR code in a screenshot or a saved picture. The system picker hands over only the chosen photo:
+                // the app never asks for the library.
+                PhotosPicker(selection: $photo, matching: .images) {
+                    Label("Read a QR code from a photo", systemImage: "photo")
+                }
+                .buttonStyle(QuietButtonStyle())
+                .onChange(of: photo) { _, item in
+                    guard let item else { return }
+                    photo = nil
+                    Task { await read(item) }
+                }
 
                 Card {
                     Text("Or enter it").font(.headline).foregroundStyle(Theme.text)
@@ -113,6 +128,19 @@ struct HomeView: View {
                 scanning = false
                 if let text { model.open(text) }
             }
+        }
+    }
+
+    private func read(_ item: PhotosPickerItem) async {
+        let texts: [String] = await {
+            guard let data = try? await item.loadTransferable(type: Data.self), let image = CIImage(data: data) else { return [] }
+            let detector = CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh])
+            return (detector?.features(in: image) ?? []).compactMap { ($0 as? CIQRCodeFeature)?.messageString }
+        }()
+        if let link = texts.first(where: { ApprovalLink($0) != nil }) {
+            model.open(link)
+        } else {
+            model.problem = String(localized: "No Shipkey approval link was found in that photo.")
         }
     }
 
