@@ -62,7 +62,7 @@ struct HomeView: View {
                             if let first = strings.first { Task { @MainActor in model.open(first) } }
                         }
                         .labelStyle(.titleAndIcon)
-                        .tint(Theme.surface)
+                        .buttonBorderShape(.capsule)
                         Spacer()
                         Button("Open", action: submit)
                             .font(.headline)

@@ -18,6 +18,8 @@ pages and the approval emails:
 or the deploy approval as the issuer describes it, and signs the decision with a system passkey. Pairing, push, the
 Secure Enclave key and everything about password managers are designed but not built: [docs/design.md](docs/design.md).
 
+![The home screen, a grant request, its approval and a deploy approval, in demo mode](docs/screens/phase1.png)
+
 ## Build it
 
 You need Xcode 16 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen).

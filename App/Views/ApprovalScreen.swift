@@ -79,6 +79,7 @@ func describe(_ error: Error) -> String {
 struct ApprovalScaffold<Content: View, Actions: View>: View {
     let session: ApprovalSession
     let title: LocalizedStringKey
+    let deciding: Bool          // whether there is a decision to make: the buttons are shown
     @ViewBuilder var content: Content
     @ViewBuilder var actions: Actions
     @State private var browser = false
@@ -94,9 +95,11 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
         }
         .background(Theme.background)
         .safeAreaInset(edge: .bottom) {
+            let browserOffered = session.offerBrowser || !session.nativePasskey
+            if deciding || browserOffered {
             VStack(spacing: 10) {
-                actions
-                if session.offerBrowser || !session.nativePasskey {
+                if deciding { actions }
+                if browserOffered {
                     Button { browser = true } label: { Label("Continue on the issuer's page", systemImage: "safari") }
                         .buttonStyle(QuietButtonStyle(color: Theme.cyan))
                     Text("This build can only use system passkeys for its own issuer. Other issuers are approved on their own page.")
@@ -105,6 +108,7 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
             }
             .padding(16)
             .background(.ultraThinMaterial)
+            }
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)

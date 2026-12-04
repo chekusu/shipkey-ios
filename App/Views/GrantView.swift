@@ -15,7 +15,7 @@ struct GrantView: View {
     }
 
     var body: some View {
-        ApprovalScaffold(session: session, title: "Grant request") {
+        ApprovalScaffold(session: session, title: "Grant request", deciding: request != nil && done == nil && session.nativePasskey) {
             if let done {
                 result(done)
             } else if let request {
@@ -24,7 +24,7 @@ struct GrantView: View {
                 ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
             }
         } actions: {
-            if let request, done == nil, session.nativePasskey {
+            if let request {
                 DecisionButtons(working: session.working, canApprove: request.manifestCurrent ?? false) { decision in
                     Task { await decide(decision, request) }
                 }

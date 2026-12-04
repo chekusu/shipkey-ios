@@ -13,14 +13,14 @@ struct DeployView: View {
     }
 
     var body: some View {
-        ApprovalScaffold(session: session, title: "Deploy approval") {
+        ApprovalScaffold(session: session, title: "Deploy approval", deciding: deploy?.isPending == true && session.nativePasskey) {
             if let deploy {
                 details(deploy)
             } else if session.problem == nil {
                 ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
             }
         } actions: {
-            if let deploy, deploy.isPending, session.nativePasskey {
+            if let deploy {
                 DecisionButtons(working: session.working, canApprove: deploy.ruleCurrent ?? false) { decision in
                     Task { await decide(decision) }
                 }
