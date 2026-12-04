@@ -7,5 +7,6 @@ DEVELOPMENT_TEAM = ABCDE12345
 
 // Domains whose passkeys the system passkey sheet may offer in this build. Each must serve
 // /.well-known/apple-app-site-association naming this app (the issuer does, once APPLE_APP_IDS is set).
-// The built-in Secure Enclave key needs none of this and works with any issuer.
+// For an issuer on any other domain the app opens the issuer's approval page in the in-app browser instead, and the
+// built-in Secure Enclave key works with every issuer (docs/design.md, "Passkeys and domains").
 SHIPKEY_ASSOCIATED_DOMAINS = webcredentials:issuer.example.com applinks:issuer.example.com

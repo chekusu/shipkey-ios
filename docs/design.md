@@ -32,10 +32,20 @@ Two kinds of approver key, both producing the assertion the Workers already veri
    assertion itself (RP ID hash, flags, client data with the challenge and origin) and signs it. To the issuer it is
    one more ES256 approver. It is not tied to an associated domain, so it works with any issuer in any build.
 
-A build can only use system passkeys for domains compiled into it. Someone who builds the app for their own issuer
-lists their own domain. A build published for everyone cannot list every issuer, so it offers the Secure Enclave key
-and, proposed, passkeys for the app's own relying party: the issuer then accepts an approver whose entry names that
-relying party (`rpId` per approver) next to its own.
+### Passkeys and domains
+
+iOS lets an app ask only for passkeys of domains compiled into it (and only if the domain names the app back). It
+checks this before it shows the passkey sheet, so there is no sheet to search in for another domain's passkey; that
+kind of search exists for passwords, not for passkeys. The app therefore signs in one of three ways:
+
+| The issuer's domain is | Passkey from a password manager | Secure Enclave key |
+|---|---|---|
+| in this build's `SHIPKEY_ASSOCIATED_DOMAINS` | native passkey sheet | yes |
+| any other domain | the issuer's own approval page, opened in the in-app system browser, where the passkey works as on the web | yes |
+
+Someone who builds the app for their own issuer lists their own domain and gets the native sheet. A build published
+for everyone lists only its publisher's domains; for every other issuer it opens the approval page, or uses the
+Secure Enclave key. Nothing else has to be configured.
 
 Adding an approver stays what it is today: a reviewed change of the deployment's configuration. The app shows the
 entry to add (credential id, public key) as text and as a QR code.
@@ -137,7 +147,7 @@ agents:      get gateway tokens (hours), never the provider key
 | `devices` table, `POST /devices/pair[/options]`, unpair | issuer |
 | Push next to mail (APNs key as a Worker secret; the provisioner asks the issuer to send) | issuer |
 | `POST /app/inbox` | issuer, provisioner |
-| Optional `rpId` and `kind` per approver | issuer, provisioner |
+| Optional `kind` per approver (passkey or device key, for the audit log) | issuer, provisioner |
 | Vault connection, mapping, scheduled sync into the gateway | provisioner |
 | Key plans: create, capture, store, verify, rotate | provisioner |
 
