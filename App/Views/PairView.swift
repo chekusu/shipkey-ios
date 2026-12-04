@@ -28,7 +28,7 @@ struct PairView: View {
                         .font(.footnote).foregroundStyle(Theme.muted)
                     Rule()
                     Field("Name", name)
-                    Field("Key fingerprint", fingerprint, mono: true)
+                    Field("Key fingerprint", fingerprint, mono: true, oneLine: true)
                 }
                 if already { Notice(text: String(localized: "This iPhone is already paired with this issuer."), color: Theme.green) }
                 if let problem { Notice(text: problem) }

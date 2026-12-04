@@ -54,7 +54,7 @@ struct ApproverKeyView: View {
                         } label: { Label(copied ? String(localized: "Copied") : String(localized: "Copy the entry"), systemImage: copied ? "checkmark" : "doc.on.doc") }
                             .buttonStyle(QuietButtonStyle(color: Theme.green))
                         Rule()
-                        Field("Key fingerprint", PublicKeyFormat.fingerprint(spki: key.spki), mono: true)
+                        Field("Key fingerprint", PublicKeyFormat.fingerprint(spki: key.spki), mono: true, oneLine: true)
                     }
                     Card {
                         Toggle(isOn: $model.preferApproverKey) {

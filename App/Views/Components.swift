@@ -110,11 +110,25 @@ struct Field<Content: View>: View {
     }
 }
 
-extension Field where Content == Text {
-    init?(_ label: LocalizedStringKey, _ value: String?, mono: Bool = false) {
+extension Field where Content == FieldValue {
+    init?(_ label: LocalizedStringKey, _ value: String?, mono: Bool = false, oneLine: Bool = false) {
         guard let value, !value.isEmpty else { return nil }
         self.label = label
-        self.content = Text(value).font(mono ? .subheadline.monospaced() : .subheadline)
+        self.content = FieldValue(text: value, mono: mono, oneLine: oneLine)
+    }
+}
+
+// A value as it was given. One that must be read in one piece (a fingerprint) shrinks before it wraps.
+struct FieldValue: View {
+    let text: String
+    let mono: Bool
+    let oneLine: Bool
+
+    var body: some View {
+        Text(text)
+            .font(mono ? .subheadline.monospaced() : .subheadline)
+            .lineLimit(oneLine ? 1 : nil)
+            .minimumScaleFactor(oneLine ? 0.7 : 1)
     }
 }
 
@@ -333,5 +347,8 @@ struct SafariView: UIViewControllerRepresentable {
 
 func when(_ iso: String?) -> String? {
     guard let date = Timestamp.date(iso) else { return nil }
-    return date.formatted(.relative(presentation: .named)) + " · " + date.formatted(date: .abbreviated, time: .shortened)
+    // The year is said only when it is not this one.
+    let thisYear = Calendar.current.isDate(date, equalTo: .now, toGranularity: .year)
+    let day = thisYear ? date.formatted(.dateTime.month(.abbreviated).day().hour().minute()) : date.formatted(date: .abbreviated, time: .shortened)
+    return date.formatted(.relative(presentation: .named)) + " · " + day
 }
