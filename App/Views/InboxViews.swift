@@ -123,15 +123,15 @@ struct IssuerView: View {
         .refreshable { await model.refresh() }
         .navigationTitle("Issuer")
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog("Revoke this environment?", isPresented: Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } }), titleVisibility: .visible, presenting: revoking) { environment in
+        .alert("Revoke this environment?", isPresented: Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } }), presenting: revoking) { environment in
             Button("Revoke \(environment.name)", role: .destructive) { Task { await revoke(environment) } }
         } message: { _ in
             Text("Every grant of this environment ends now and it must be approved again before it gets new credentials.")
         }
-        .confirmationDialog("Remove this device?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible, presenting: removing) { device in
+        .alert("Remove this device?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { device in
             Button("Remove \(device.name)", role: .destructive) { Task { await remove(device) } }
         }
-        .confirmationDialog("Unpair this iPhone?", isPresented: $unpairing, titleVisibility: .visible) {
+        .alert("Unpair this iPhone?", isPresented: $unpairing) {
             Button("Unpair", role: .destructive) { Task { await unpair() } }
         } message: {
             Text("It will no longer list what waits here or get notifications. Approval links keep working.")

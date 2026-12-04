@@ -6,21 +6,28 @@ import ShipkeyKit
 struct RootView: View {
     @Environment(AppModel.self) private var model
 
+    @ViewBuilder
+    private func destination(_ route: Route) -> some View {
+        switch route {
+        case .link(let link):
+            switch link.kind {
+            case .grant(let code): GrantView(link: link, code: code, model: model)
+            case .deploy(let id): DeployView(link: link, id: id, model: model)
+            case .pair: PairView(link: link, model: model)
+            }
+        case .issuer(let api): IssuerView(api: api)
+        case .approverKey: ApproverKeyView()
+        }
+    }
+
     var body: some View {
         @Bindable var model = model
         NavigationStack(path: $model.path) {
             HomeView()
                 .navigationDestination(for: Route.self) { route in
-                    switch route {
-                    case .link(let link):
-                        switch link.kind {
-                        case .grant(let code): GrantView(link: link, code: code, model: model)
-                        case .deploy(let id): DeployView(link: link, id: id, model: model)
-                        case .pair: PairView(link: link, model: model)
-                        }
-                    case .issuer(let api): IssuerView(api: api)
-                    case .approverKey: ApproverKeyView()
-                    }
+                    // The id makes a link opened over another one a new screen: without it the stack keeps the
+                    // screen of the request before, with what it loaded.
+                    destination(route).id(route)
                 }
         }
         .alert("Shipkey", isPresented: Binding(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
