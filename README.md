@@ -18,7 +18,7 @@ pages and the approval emails:
 request or the deploy approval as the issuer describes it, and signs the decision with a system passkey or with a key
 made in this iPhone's Secure Enclave. Paired with an issuer, it is notified of new requests, lists what waits, lists
 and revokes environments and manages the paired devices. The screens that connect a password manager and plan
-provider keys are there too, but no provisioner answers them yet (in `-demo` they do):
+provider keys are there too, and the shipkey provisioner answers them for 1Password; a key agent does not exist yet:
 [docs/design.md](docs/design.md).
 
 ![The home screen, a grant request, its approval and a deploy approval, in demo mode](docs/screens/phase1.png)

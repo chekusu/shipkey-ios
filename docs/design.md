@@ -2,7 +2,8 @@
 
 Status: phases 1 to 3 are built (approving, pairing, notifications, the inbox, environments, the Secure Enclave key),
 in this app and in the [shipkey](https://github.com/chekusu/shipkey) issuer. Phases 4 and 5 (password managers, key
-plans) are built in the app only: their endpoints are proposals for the provisioner, which does not have them yet. Every host below is an example.
+plans) are built in the app and in the shipkey provisioner, which reads 1Password and has no key agent yet; they have
+not met a real vault. Every host below is an example.
 
 ## What the app talks to
 
@@ -151,7 +152,7 @@ agents:      get gateway tokens (hours), never the provider key
 ## The provisioner's side of phases 4 and 5
 
 The app's side is built against these endpoints (`Kit/Sources/ShipkeyKit/VaultClient.swift`, and the demo answers
-them); the provisioner does not have them yet. `<p>` is the provisioner's address, which the deployment names in
+them), and the shipkey provisioner answers them (`packages/provisioner`, "Password manager to gateway"). `<p>` is the provisioner's address, which the deployment names in
 `/.well-known/shipkey.json` as `"provisioner"` (same host as the issuer, or the app ignores it).
 
 | Endpoint | Authorised by | Does |
@@ -182,8 +183,8 @@ plan     { provider, keyName, item, rotateDays?, mode: "agent" | "manual", value
   written into the vault, and dropped. `token` is left out to change the mapping under the token already there.
 - **How results come back.** The state carries the last sync (names of the secrets written, never a value) and each
   plan's status: `waiting` (the agent needs the owner: `handoff` is the page where the owner signs in), `creating`,
-  `active`, `failed` (with `detail`). The provisioner asks the issuer to push when a sync wrote or failed and when a
-  plan starts to wait.
+  `active`, `failed` (with `detail`). Not built: the provisioner asking the issuer to push when a sync wrote or failed
+  and when a plan starts to wait.
 - A service account that only reads cannot take plans: there is nowhere to store a new key.
 
 ## Server changes (in chekusu/shipkey)
@@ -196,16 +197,17 @@ plan     { provider, keyName, item, rotateDays?, mode: "agent" | "manual", value
 | Push next to mail (APNs key as a secret or a sealed setting) | issuer | built |
 | `POST /app/inbox`, `POST /app/unpair` | issuer | built |
 | The same for product requests (the provisioner asks the issuer to send) | provisioner | design |
-| Vault connection, mapping, scheduled sync into the gateway | provisioner | design |
-| Key plans: create, capture, store, verify, rotate | provisioner | design |
+| Vault connection, mapping, scheduled sync into the gateway (1Password) | provisioner | built |
+| Key plans: a pasted key stored and synced; the state machine a key agent drives | provisioner | built |
+| The key agent itself (a browser session that creates a key at the provider) | outside the provisioner | design |
 
 The existing approval endpoints did not change.
 
 ## Not verified yet
 
 - A push delivered end to end from a deployed issuer (the code path is tested against a stand-in for APNs).
-- Running the 1Password SDK (a WASM core, documented for Node.js) in a Worker; otherwise the sync runs in a
-  container next to the provisioner.
+- Reading and writing a real 1Password vault from the provisioner. The SDK's WASM core runs in a Worker (checked
+  locally in workerd up to where 1Password refuses a made-up token).
 - A third-party credential provider's assertion in a native app sets user verification and no cross-origin flag.
 - A browser runtime that captures a value without showing it to the model.
 
