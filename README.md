@@ -14,9 +14,11 @@ pages and the approval emails:
 - **Automate provider keys**: an agent creates a key at the provider, stores it in your vault, and the gateway starts
   using it; your agents only ever get short-lived tokens.
 
-**Status: phase 1 of 5.** The app opens an approval link (scanned, pasted, typed or tapped), shows the grant request
-or the deploy approval as the issuer describes it, and signs the decision with a system passkey. Pairing, push, the
-Secure Enclave key and everything about password managers are designed but not built: [docs/design.md](docs/design.md).
+**Status: phases 1 to 3 of 5.** The app opens an approval link (scanned, pasted, typed or tapped), shows the grant
+request or the deploy approval as the issuer describes it, and signs the decision with a system passkey or with a key
+made in this iPhone's Secure Enclave. Paired with an issuer, it is notified of new requests, lists what waits, lists
+and revokes environments and manages the paired devices. Everything about password managers is designed but not
+built: [docs/design.md](docs/design.md).
 
 ![The home screen, a grant request, its approval and a deploy approval, in demo mode](docs/screens/phase1.png)
 
@@ -37,6 +39,10 @@ For your own issuer, copy [Config/Example.xcconfig](Config/Example.xcconfig) to 
 team, a bundle identifier and your issuer's domain, and set `APPLE_APP_IDS` on the issuer to
 `<team id>.<bundle identifier>`. That is what lets the system offer your passkey inside the app. Without it the app
 still works: it opens the issuer's own approval page in the in-app browser.
+
+Notifications need the Push Notifications capability on your app id and an APNs key of your team on the issuer
+(`APNS_KEY`, `APNS_KEY_ID`; the issuer's README, "Paired devices"). With `-demo -demo-paired` the app starts as a
+paired device, to see the inbox without an issuer.
 
 ## What is where
 
