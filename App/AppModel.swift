@@ -1,6 +1,8 @@
 import Foundation
 import Observation
 import ShipkeyKit
+import UIKit
+import UserNotifications
 
 // An issuer this device has approved something on before.
 struct KnownIssuer: Codable, Hashable, Identifiable {
@@ -11,29 +13,76 @@ struct KnownIssuer: Codable, Hashable, Identifiable {
     var lastUsed: Date
 }
 
+// An issuer this device is paired with: it may list what waits there and is told by push.
+struct PairedIssuer: Codable, Hashable, Identifiable {
+    var id: String { api }
+    let name: String
+    let host: String
+    let api: String
+    let origin: String
+    let rpId: String
+    let pairedAt: Date
+}
+
+enum Route: Hashable {
+    case link(ApprovalLink)
+    case issuer(String)         // a paired issuer, by its api
+    case approverKey
+}
+
 @MainActor
 @Observable
 final class AppModel {
-    var path: [ApprovalLink] = []
+    static let shared = AppModel()
+
+    var path: [Route] = []
     var problem: String?
     private(set) var issuers: [KnownIssuer] = []
+    private(set) var paired: [PairedIssuer] = []
+    private(set) var inboxes: [String: Inbox] = [:]
+    private(set) var inboxProblems: [String: String] = [:]
+    private(set) var approverKey: KeychainKey?
+    var pushToken: String?
+    var pushProblem: String?
+    var refreshing = false
 
     // -demo: the screens with made-up requests from an issuer that does not exist, for trying the app and for
     // screenshots. Nothing is sent anywhere and nothing is signed.
     let demo = ProcessInfo.processInfo.arguments.contains("-demo")
 
     // The one domain this build may use system passkeys for (Config/Shipkey.xcconfig). For any other issuer the
-    // app opens the issuer's own approval page instead (docs/design.md, "Passkeys and domains").
+    // app signs with its own key if the issuer lists it, or opens the issuer's own page (docs/design.md).
     let passkeyDomain = (Bundle.main.object(forInfoDictionaryKey: "ShipkeyDomain") as? String ?? "").lowercased()
 
-    private let store = UserDefaults.standard
-    private let storeKey = "issuers.v1"
+    // Whether approvals are signed with this phone's own key where an issuer accepts it.
+    var preferApproverKey: Bool {
+        didSet { store.set(preferApproverKey, forKey: "approver.prefer") }
+    }
 
-    init() {
-        if let data = store.data(forKey: storeKey), let saved = try? JSONDecoder().decode([KnownIssuer].self, from: data) {
-            issuers = saved
+    private let store = UserDefaults.standard
+    private let passkeys = PasskeySigner()
+    private var deviceKey: P256Signer?
+
+    private init() {
+        preferApproverKey = store.object(forKey: "approver.prefer") as? Bool ?? true
+        if demo {
+            issuers = [KnownIssuer(name: Demo.name, host: Demo.host, api: "https://\(Demo.host)", lastUsed: .now)]
+            if ProcessInfo.processInfo.arguments.contains("-demo-paired") { paired = [Demo.paired] }
+            return
         }
-        if demo { issuers = [KnownIssuer(name: Demo.name, host: Demo.host, api: "https://\(Demo.host)", lastUsed: .now)] }
+        issuers = load("issuers.v1") ?? []
+        paired = load("paired.v1") ?? []
+        approverKey = KeychainKey.load(.approver)
+    }
+
+    private func load<Value: Decodable>(_ key: String) -> Value? {
+        store.data(forKey: key).flatMap { try? JSONDecoder().decode(Value.self, from: $0) }
+    }
+
+    private func save() {
+        guard !demo else { return }
+        if let data = try? JSONEncoder().encode(issuers) { store.set(data, forKey: "issuers.v1") }
+        if let data = try? JSONEncoder().encode(paired) { store.set(data, forKey: "paired.v1") }
     }
 
     var transport: Transport { demo ? DemoTransport() : URLSessionTransport() }
@@ -42,30 +91,25 @@ final class AppModel {
         IssuerClient(api: link.api, transport: transport)
     }
 
+    // MARK: Opening links
+
     // A scanned, pasted, typed or opened link; or a bare check code for the issuer used last.
     func open(_ text: String) {
-        if let link = ApprovalLink(text) { return show(link) }
-        if let code = ApprovalLink.checkCode(text), let issuer = issuers.first,
+        if let link = ApprovalLink(text) {
+            path = [.link(link)]
+            return
+        }
+        if let code = ApprovalLink.checkCode(text), let issuer = issuers.first ?? paired.first.map({ KnownIssuer(name: $0.name, host: $0.host, api: $0.api, lastUsed: .now) }),
            let api = URL(string: issuer.api), let origin = URL(string: "https://\(issuer.host)") {
-            return show(ApprovalLink(origin: origin, api: api, kind: .grant(code: code)))
+            path = [.link(ApprovalLink(origin: origin, api: api, kind: .grant(code: code)))]
+            return
         }
         problem = String(localized: "That is not a Shipkey approval link.")
     }
 
-    private func show(_ link: ApprovalLink) {
-        if case .pair = link.kind {
-            problem = String(localized: "Pairing this device with an issuer is not in this version yet.")
-            return
-        }
-        path = [link]
-    }
-
     func isKnown(_ link: ApprovalLink) -> Bool {
-        issuers.contains { $0.api == link.api.absoluteString }
-    }
-
-    func canUsePasskey(rpId: String) -> Bool {
-        demo || (!passkeyDomain.isEmpty && rpId.lowercased() == passkeyDomain)
+        let api = link.api.absoluteString
+        return issuers.contains { $0.api == api } || paired.contains { $0.api == api }
     }
 
     // Kept once a passkey decision went through: that is what makes an issuer one of the owner's.
@@ -81,7 +125,154 @@ final class AppModel {
         save()
     }
 
-    private func save() {
-        if let data = try? JSONEncoder().encode(issuers) { store.set(data, forKey: storeKey) }
+    // MARK: Signing
+
+    func canUsePasskey(rpId: String) -> Bool {
+        demo || (!passkeyDomain.isEmpty && rpId.lowercased() == passkeyDomain)
+    }
+
+    private func approver(for options: AssertionOptions) -> KeychainKey? {
+        guard preferApproverKey, let key = approverKey else { return nil }
+        let id = Base64URL.encode(key.credentialID)
+        return options.publicKey.allowCredentials.contains { $0.id == id } ? key : nil
+    }
+
+    // Whether this phone can sign what an issuer asks without leaving the app.
+    func canSign(_ options: AssertionOptions) -> Bool {
+        approver(for: options) != nil || canUsePasskey(rpId: options.publicKey.rpId)
+    }
+
+    // An approver's signature over the issuer's challenge: this phone's own key where the issuer lists it, else a
+    // passkey from the system (iCloud Keychain, a password manager, a security key).
+    func sign(_ options: AssertionOptions, origin: String?) async throws -> AssertionCredential {
+        if demo { return Demo.credential() }
+        if let key = approver(for: options) {
+            let origin = origin ?? "https://\(options.publicKey.rpId)"
+            do {
+                return try await Task.detached { try LocalAssertion.make(options: options, origin: origin, credentialID: key.credentialID, signer: key) }.value
+            } catch KeychainKey.KeyError.cancelled {
+                throw SignError.cancelled
+            } catch KeychainKey.KeyError.unavailable(let reason) {
+                throw SignError.unavailable(reason)
+            }
+        }
+        guard canUsePasskey(rpId: options.publicKey.rpId) else { throw SignError.notHere }
+        return try await passkeys.sign(options)
+    }
+
+    // MARK: This phone's approver key
+
+    func createApproverKey() {
+        do { approverKey = try KeychainKey.create(.approver) } catch { problem = String(localized: "This iPhone could not make a key.") }
+    }
+
+    func deleteApproverKey() {
+        KeychainKey.delete(.approver)
+        approverKey = nil
+    }
+
+    // MARK: Pairing and the inbox
+
+    func signer() throws -> P256Signer {
+        if let deviceKey { return deviceKey }
+        let key: P256Signer = demo ? SoftwareSigner() : try KeychainKey.create(.device)
+        deviceKey = key
+        return key
+    }
+
+    func deviceClient(api: URL) throws -> DeviceClient {
+        DeviceClient(api: api, signer: try signer(), transport: transport)
+    }
+
+    func pairedIssuer(_ api: String) -> PairedIssuer? { paired.first { $0.api == api } }
+
+    func didPair(link: ApprovalLink, deployment: DeploymentInfo?) {
+        let entry = PairedIssuer(
+            name: deployment?.name ?? link.host, host: link.host, api: link.api.absoluteString,
+            origin: deployment?.origin ?? link.origin.absoluteString, rpId: deployment?.rpId ?? link.host, pairedAt: .now
+        )
+        paired.removeAll { $0.api == entry.api }
+        paired.insert(entry, at: 0)
+        save()
+        Task {
+            await askForNotifications()
+            await refresh()
+        }
+    }
+
+    func didUnpair(_ api: String) {
+        paired.removeAll { $0.api == api }
+        inboxes[api] = nil
+        inboxProblems[api] = nil
+        save()
+    }
+
+    private var pushRegistration: PushRegistration? {
+        guard let pushToken, let bundle = Bundle.main.bundleIdentifier else { return nil }
+        #if DEBUG
+        return PushRegistration(token: pushToken, bundleId: bundle, development: true)
+        #else
+        return PushRegistration(token: pushToken, bundleId: bundle, development: false)
+        #endif
+    }
+
+    func askForNotifications() async {
+        guard !demo else { return }
+        let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+        if granted { UIApplication.shared.registerForRemoteNotifications() }
+    }
+
+    // Reads every paired issuer's inbox, and tells each this phone's push token.
+    func refresh() async {
+        guard !paired.isEmpty, !refreshing else { return }
+        refreshing = true
+        defer { refreshing = false }
+        if !demo, pushToken == nil, await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized {
+            UIApplication.shared.registerForRemoteNotifications()
+        }
+        for issuer in paired {
+            guard let api = URL(string: issuer.api) else { continue }
+            do {
+                inboxes[issuer.api] = try await deviceClient(api: api).inbox(push: pushRegistration)
+                inboxProblems[issuer.api] = nil
+            } catch IssuerError.api(_, let code, _) where code == "device_unauthorized" {
+                // Removed on the issuer's side: nothing here pretends otherwise.
+                didUnpair(issuer.api)
+            } catch {
+                inboxProblems[issuer.api] = describe(error)
+            }
+        }
+        let waiting = inboxes.values.reduce(0) { $0 + $1.grants.count + $1.deploys.count }
+        if !demo { try? await UNUserNotificationCenter.current().setBadgeCount(waiting) }
+    }
+
+    func inbox(_ api: String) -> Inbox? { inboxes[api] }
+    func inboxProblem(_ api: String) -> String? { inboxProblems[api] }
+
+    func link(for grant: InboxGrant, at issuer: PairedIssuer) -> ApprovalLink? {
+        guard let api = URL(string: issuer.api), let origin = URL(string: "https://\(issuer.host)") else { return nil }
+        return ApprovalLink(origin: origin, api: api, kind: .grant(code: grant.code))
+    }
+
+    func link(for deploy: InboxDeploy, at issuer: PairedIssuer) -> ApprovalLink? {
+        guard let api = URL(string: issuer.api), let origin = URL(string: "https://\(issuer.host)") else { return nil }
+        return ApprovalLink(origin: origin, api: api, kind: .deploy(id: deploy.id))
+    }
+
+    // A tapped notification names a request; the inbox says where it is and (for a grant) its check code.
+    func openPushed(kind: String, id: String) async {
+        await refresh()
+        for issuer in paired {
+            guard let inbox = inboxes[issuer.api] else { continue }
+            if kind == "deploy", let deploy = inbox.deploys.first(where: { $0.id == id }), let link = link(for: deploy, at: issuer) {
+                path = [.link(link)]
+                return
+            }
+            if kind == "grant", let grant = inbox.grants.first(where: { $0.id == id }), let link = link(for: grant, at: issuer) {
+                path = [.link(link)]
+                return
+            }
+        }
+        path = []
     }
 }

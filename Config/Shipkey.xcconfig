@@ -10,7 +10,11 @@ DEVELOPMENT_TEAM =
 // is set). Issuers on any other domain are approved on their own page, in the in-app browser.
 SHIPKEY_DOMAIN = issuer.example.com
 
-MARKETING_VERSION = 0.1.0
+// Push notifications: Apple's sandbox for builds run from Xcode, production for archives.
+APS_ENVIRONMENT = development
+APS_ENVIRONMENT[config=Release] = production
+
+MARKETING_VERSION = 0.2.0
 CURRENT_PROJECT_VERSION = 1
 
 #include? "Local.xcconfig"

@@ -8,7 +8,6 @@ import ShipkeyKit
 final class ApprovalSession {
     let link: ApprovalLink
     private let model: AppModel
-    private let signer = PasskeySigner()
 
     var deployment: DeploymentInfo?
     var working = false
@@ -29,7 +28,9 @@ final class ApprovalSession {
         if let claimed = deployment?.rpId.lowercased(), link.host == claimed || link.host.hasSuffix("." + claimed) { return claimed }
         return link.host
     }
-    var nativePasskey: Bool { model.canUsePasskey(rpId: rpId) }
+    // Whether a decision can be signed in the app: a system passkey for this build's own issuer, or this phone's key
+    // (which the issuer says only when asked for a challenge, so it is tried when there is one).
+    var nativePasskey: Bool { model.canUsePasskey(rpId: rpId) || (model.approverKey != nil && model.preferApproverKey) }
 
     func loadDeployment() async {
         deployment = try? await IssuerClient.deployment(origin: link.origin, transport: model.transport)
@@ -43,15 +44,19 @@ final class ApprovalSession {
         defer { working = false }
         do {
             let asked = try await options()
-            guard model.canUsePasskey(rpId: asked.publicKey.rpId) else {
+            guard model.canSign(asked) else {
                 offerBrowser = true
                 return nil
             }
-            let credential = model.demo ? Demo.credential() : try await signer.sign(asked)
+            let credential = try await model.sign(asked, origin: deployment?.origin)
             let answer = try await send(credential)
             model.remember(link, name: deployment?.name)
+            Task { await model.refresh() }
             return answer
         } catch SignError.cancelled {
+            return nil
+        } catch SignError.notHere {
+            offerBrowser = true
             return nil
         } catch SignError.unavailable(let reason) {
             problem = String(localized: "The system could not use a passkey here.") + " " + reason
@@ -103,7 +108,7 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
                 if browserOffered {
                     Button { browser = true } label: { Label("Continue on the issuer's page", systemImage: "safari") }
                         .buttonStyle(QuietButtonStyle(color: Theme.cyan))
-                    Text("This build can only use system passkeys for its own issuer. Other issuers are approved on their own page.")
+                    Text("This build can only use system passkeys for its own issuer. Other issuers are approved on their own page, or with this iPhone's key once they list it.")
                         .font(.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                 }
             }

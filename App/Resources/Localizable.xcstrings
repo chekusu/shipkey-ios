@@ -34,6 +34,22 @@
         }
       }
     },
+    "%lld live grants": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个有效授权"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効な許可 %lld 件"
+          }
+        }
+      }
+    },
     "A check code typed above is looked up on the issuer used last.": {
       "localizations": {
         "zh-Hans": {
@@ -62,6 +78,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "デプロイが承認待ち"
+          }
+        }
+      }
+    },
+    "A key made inside this iPhone's Secure Enclave. It never leaves the phone, is never synced, and signs only after Face ID or Touch ID. An issuer that lists it accepts its signature like a passkey's, on any domain.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在这台 iPhone 的 Secure Enclave 里生成的密钥。它不会离开手机，也不会同步，每次签名都要 Face ID 或 Touch ID。网关把它列为批准人之后，它的签名和 passkey 一样有效，不限域名。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone の Secure Enclave 内で作られる鍵です。端末の外に出ることも同期されることもなく、Face ID または Touch ID のあとでのみ署名します。イシュアが承認者として登録すれば、どのドメインでもパスキーと同じように署名が受け入れられます。"
+          }
+        }
+      }
+    },
+    "Add it to an issuer": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把它加到网关"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "イシュアに追加する"
+          }
+        }
+      }
+    },
+    "Add this entry to the issuer's approvers (APPROVERS in its configuration) and deploy. Until then the key approves nothing.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把这一项加进网关的批准人（配置里的 APPROVERS）并部署。在那之前，这把密钥批准不了任何东西。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この項目をイシュアの承認者（設定の APPROVERS）に追加してデプロイしてください。それまでこの鍵では何も承認できません。"
           }
         }
       }
@@ -126,6 +190,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "エージェントとデプロイの申請をパスキーで承認します。"
+          }
+        }
+      }
+    },
+    "Approve without a password manager": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不用密码管理器也能批准"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードマネージャーなしで承認"
           }
         }
       }
@@ -338,6 +418,70 @@
         }
       }
     },
+    "Copy the entry": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制这一项"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "項目をコピー"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        }
+      }
+    },
+    "Delete this key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除这把密钥"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この鍵を削除"
+          }
+        }
+      }
+    },
+    "Delete this key?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除这把密钥？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この鍵を削除しますか？"
+          }
+        }
+      }
+    },
     "Demo": {
       "localizations": {
         "zh-Hans": {
@@ -386,6 +530,22 @@
         }
       }
     },
+    "Device key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备密钥"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスの鍵"
+          }
+        }
+      }
+    },
     "Encryption keys": {
       "localizations": {
         "zh-Hans": {
@@ -414,6 +574,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "登録コードで参加"
+          }
+        }
+      }
+    },
+    "Environments": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "环境"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "環境"
+          }
+        }
+      }
+    },
+    "Every grant of this environment ends now and it must be approved again before it gets new credentials.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个环境的所有授权立即失效，重新批准之前拿不到新的凭据。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この環境のすべての許可が今すぐ終了し、再度承認されるまで新しい認証情報は発行されません。"
           }
         }
       }
@@ -482,6 +674,22 @@
         }
       }
     },
+    "Get told when something waits": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有申请等待时通知我"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "申請が届いたら通知を受け取る"
+          }
+        }
+      }
+    },
     "Grant request": {
       "localizations": {
         "zh-Hans": {
@@ -494,6 +702,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "権限の申請"
+          }
+        }
+      }
+    },
+    "Issuer": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网关"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "イシュア"
+          }
+        }
+      }
+    },
+    "It cannot be brought back. Remove its entry from every issuer that lists it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除后无法恢复。记得把它从列了它的网关配置里去掉。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元に戻すことはできません。登録しているすべてのイシュアからこの項目を削除してください。"
+          }
+        }
+      }
+    },
+    "It will no longer list what waits here or get notifications. Approval links keep working.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 iPhone 不再列出这里的待批申请，也不再收到通知。审批链接照常可用。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone には待機中の申請が表示されなくなり、通知も届かなくなります。承認リンクは引き続き使えます。"
+          }
+        }
+      }
+    },
+    "Key fingerprint": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密钥指纹"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鍵のフィンガープリント"
           }
         }
       }
@@ -530,6 +802,22 @@
         }
       }
     },
+    "Make a key on this iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在这台 iPhone 上生成密钥"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone で鍵を作成"
+          }
+        }
+      }
+    },
     "Model gateway, as these providers": {
       "localizations": {
         "zh-Hans": {
@@ -542,6 +830,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "モデルゲートウェイ（次のプロバイダ）"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名称"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前"
           }
         }
       }
@@ -578,6 +882,22 @@
         }
       }
     },
+    "No environment holds a live grant.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有环境持有有效的授权。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効な許可を持つ環境はありません。"
+          }
+        }
+      }
+    },
     "Note": {
       "localizations": {
         "zh-Hans": {
@@ -594,6 +914,38 @@
         }
       }
     },
+    "Nothing is waiting.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有待批的申请。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中の申請はありません。"
+          }
+        }
+      }
+    },
+    "Notifications are off for this iPhone. Turn them on in Settings to be told when a request arrives.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 iPhone 没有开通知。到「设置」里打开，有申请时才会提醒你。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone では通知がオフです。申請が届いたときに知らせるには「設定」でオンにしてください。"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "zh-Hans": {
@@ -606,6 +958,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        }
+      }
+    },
+    "Once paired, this iPhone lists the requests that wait at this issuer and gets a notification when one arrives. It cannot approve by itself: every approval still takes your passkey or this iPhone's key.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对之后，这台 iPhone 会列出这个网关上待批的申请，新申请到来时会收到通知。它自己批准不了任何东西：每次批准仍然需要你的 passkey 或这台 iPhone 的密钥。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングすると、この iPhone にこのイシュアで待機中の申請が表示され、新しい申請が届くと通知されます。それだけでは何も承認できません。承認には毎回パスキーまたはこの iPhone の鍵が必要です。"
           }
         }
       }
@@ -642,18 +1010,114 @@
         }
       }
     },
-    "Pairing this device with an issuer is not in this version yet.": {
+    "Pair": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这个版本还不能把设备和网关配对。"
+            "value": "配对"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このバージョンでは、まだデバイスとゲートウェイをペアリングできません。"
+            "value": "ペアリング"
+          }
+        }
+      }
+    },
+    "Pair again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新配对"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度ペアリング"
+          }
+        }
+      }
+    },
+    "Pair this iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对这台 iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone をペアリング"
+          }
+        }
+      }
+    },
+    "Pair this iPhone with your issuer: it lists what is waiting and sends a notification. Approving still takes your passkey.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把这台 iPhone 和你的网关配对：它会列出待批的申请并发通知。批准仍然需要你的 passkey。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone をイシュアとペアリングすると、待機中の申請が表示され、通知が届きます。承認には引き続きパスキーが必要です。"
+          }
+        }
+      }
+    },
+    "Pair with passkey": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 passkey 配对"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスキーでペアリング"
+          }
+        }
+      }
+    },
+    "Paired devices": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已配对的设备"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリング済みのデバイス"
+          }
+        }
+      }
+    },
+    "Pairing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリング"
           }
         }
       }
@@ -722,6 +1186,22 @@
         }
       }
     },
+    "Ready to approve where an issuer lists it": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在列了它的网关上可以直接批准"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登録済みのイシュアで承認できます"
+          }
+        }
+      }
+    },
     "Reject": {
       "localizations": {
         "zh-Hans": {
@@ -754,6 +1234,54 @@
         }
       }
     },
+    "Remove": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        }
+      }
+    },
+    "Remove %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除 %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を削除"
+          }
+        }
+      }
+    },
+    "Remove this device?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除这台设备？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスを削除しますか？"
+          }
+        }
+      }
+    },
     "Repository": {
       "localizations": {
         "zh-Hans": {
@@ -766,6 +1294,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "リポジトリ"
+          }
+        }
+      }
+    },
+    "Revoke": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吊销"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取り消す"
+          }
+        }
+      }
+    },
+    "Revoke %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吊销 %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を取り消す"
+          }
+        }
+      }
+    },
+    "Revoke this environment?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吊销这个环境？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この環境を取り消しますか？"
           }
         }
       }
@@ -869,6 +1445,22 @@
         }
       }
     },
+    "Show environments": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看环境"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "環境を表示"
+          }
+        }
+      }
+    },
     "Shown this once. Store it in the environment as a network secret: the header x-cloud-env-key for %@.": {
       "localizations": {
         "zh-Hans": {
@@ -881,6 +1473,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "表示されるのは今回だけです。この環境のネットワークシークレットとして保存してください：%@ 宛てのヘッダ x-cloud-env-key。"
+          }
+        }
+      }
+    },
+    "Sign with this key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用这把密钥签名"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この鍵で署名する"
           }
         }
       }
@@ -945,6 +1553,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shipkey の承認リンクではありません。"
+          }
+        }
+      }
+    },
+    "The environments that hold credentials from this issuer. Listing them takes your signature.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "持有这个网关凭据的环境。列出它们需要你签名。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このイシュアの認証情報を持つ環境です。一覧の表示には署名が必要です。"
           }
         }
       }
@@ -1061,18 +1685,34 @@
         }
       }
     },
-    "This build can only use system passkeys for its own issuer. Other issuers are approved on their own page.": {
+    "This build can only use system passkeys for its own issuer. Other issuers are approved on their own page, or with this iPhone's key once they list it.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这个版本只能对自带的网关使用系统 passkey，其他网关要在它们自己的页面上批准。"
+            "value": "这个版本只能对它自己的网关使用系统 passkey。其他网关在它们自己的页面上批准，或者在它们列入这台 iPhone 的密钥后用密钥批准。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このビルドでシステムのパスキーを使えるのは、組み込みのゲートウェイだけです。ほかのゲートウェイは、それぞれのページで承認します。"
+            "value": "このビルドでシステムのパスキーを使えるのは自身のイシュアだけです。ほかのイシュアはそれぞれのページで承認するか、この iPhone の鍵が登録されたあとはその鍵で承認します。"
+          }
+        }
+      }
+    },
+    "This build cannot sign for this issuer. Use the issuer's own page.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个版本不能为这个网关签名。请用网关自己的页面。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このビルドではこのイシュア向けの署名ができません。イシュアのページを使ってください。"
           }
         }
       }
@@ -1105,6 +1745,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "この環境のキー"
+          }
+        }
+      }
+    },
+    "This iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone"
+          }
+        }
+      }
+    },
+    "This iPhone could not make a key.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 iPhone 没能生成密钥。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone で鍵を作成できませんでした。"
+          }
+        }
+      }
+    },
+    "This iPhone is already paired with this issuer.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 iPhone 已经和这个网关配对了。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone はすでにこのイシュアとペアリングされています。"
+          }
+        }
+      }
+    },
+    "This iPhone's key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 iPhone 的密钥"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone の鍵"
+          }
+        }
+      }
+    },
+    "This issuer has no push key, so it sends no notifications. Pull down to refresh.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个网关没有配置推送密钥，所以不会发通知。下拉可以刷新。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このイシュアにはプッシュ用の鍵がないため通知は送られません。引き下げて更新してください。"
           }
         }
       }
@@ -1157,6 +1877,54 @@
         }
       }
     },
+    "Unpair": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消配对"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングを解除"
+          }
+        }
+      }
+    },
+    "Unpair this iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消这台 iPhone 的配对"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone のペアリングを解除"
+          }
+        }
+      }
+    },
+    "Unpair this iPhone?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消这台 iPhone 的配对？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone のペアリングを解除しますか？"
+          }
+        }
+      }
+    },
     "Waiting": {
       "localizations": {
         "zh-Hans": {
@@ -1205,6 +1973,22 @@
         }
       }
     },
+    "Where an issuer lists it. Otherwise, and when this is off, your passkey is asked for.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在列了它的网关上使用。其他情况，或者关掉这一项时，会向你要 passkey。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登録されているイシュアで使います。それ以外の場合やオフのときはパスキーを求めます。"
+          }
+        }
+      }
+    },
     "Workflow": {
       "localizations": {
         "zh-Hans": {
@@ -1236,6 +2020,121 @@
           }
         }
       }
+    },
+    "push.body.detail": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "push.deploy.body": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开查看这次提交并批准。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いてコミットを確認し、承認してください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open to review the commit and approve."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "push.deploy.title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部署等你批准：%@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デプロイの承認待ち：%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A deploy waits for you: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "push.grant.body": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开查看并批准。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いて確認し、承認してください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open to review and approve."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "push.grant.title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 申请授权"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ が許可を申請しています"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ asks for a grant"
+          }
+        }
+      },
+      "extractionState": "manual"
     }
   }
 }

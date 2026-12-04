@@ -25,8 +25,10 @@ final class ApprovalLinkTests: XCTestCase {
         XCTAssertEqual(deploy.api.absoluteString, "https://issuer.example.com/keys")
         XCTAssertEqual(deploy.url.absoluteString, "https://issuer.example.com/keys/deploy#ca-0123456789abcdef01234567")
 
-        let pair = try XCTUnwrap(ApprovalLink("https://issuer.example.com:8443/pair#PAIRCODE12"))
-        XCTAssertEqual(pair.kind, .pair(code: "PAIRCODE12"))
+        let pair = try XCTUnwrap(ApprovalLink("https://issuer.example.com:8443/pair"))
+        XCTAssertEqual(pair.kind, .pair)
+        XCTAssertEqual(pair.url.absoluteString, "https://issuer.example.com:8443/pair")
+        XCTAssertEqual(ApprovalLink("https://issuer.example.com/keys/pair#k=abc")?.api.absoluteString, "https://issuer.example.com/keys")
         XCTAssertEqual(pair.origin.absoluteString, "https://issuer.example.com:8443")
         XCTAssertEqual(pair.api.absoluteString, "https://issuer.example.com:8443")
     }

@@ -69,6 +69,24 @@ public struct IssuerClient: Sendable {
         try await post("/ci/approvals/\(try segment(id))/\(decision.rawValue)", DeployDecision(credential: credential))
     }
 
+    // Every grant of the last 30 days and every live one: behind an approver's assertion.
+    public func listOptions() async throws -> AssertionOptions {
+        try await post("/admin/list/options", [String: String]())
+    }
+
+    public func list(credential: AssertionCredential) async throws -> GrantList {
+        try await post("/admin/list", DeployDecision(credential: credential))
+    }
+
+    // Revoking ends every grant of the grant's environment and its right to renew.
+    public func revokeOptions(grant id: String) async throws -> AssertionOptions {
+        try await post("/grants/\(try segment(id))/revoke/options", [String: String]())
+    }
+
+    public func revoke(grant id: String, credential: AssertionCredential) async throws {
+        let _: Ignored = try await post("/grants/\(try segment(id))/revoke", DeployDecision(credential: credential))
+    }
+
     // What the deployment at this origin says about itself; nil from an issuer too old to say.
     public static func deployment(origin: URL, transport: Transport = URLSessionTransport()) async throws -> DeploymentInfo? {
         guard let url = URL(string: origin.absoluteString + "/.well-known/shipkey.json") else { throw IssuerError.notAnIssuer }

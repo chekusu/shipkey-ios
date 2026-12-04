@@ -10,11 +10,16 @@ struct RootView: View {
         @Bindable var model = model
         NavigationStack(path: $model.path) {
             HomeView()
-                .navigationDestination(for: ApprovalLink.self) { link in
-                    switch link.kind {
-                    case .grant(let code): GrantView(link: link, code: code, model: model)
-                    case .deploy(let id): DeployView(link: link, id: id, model: model)
-                    case .pair: EmptyView()
+                .navigationDestination(for: Route.self) { route in
+                    switch route {
+                    case .link(let link):
+                        switch link.kind {
+                        case .grant(let code): GrantView(link: link, code: code, model: model)
+                        case .deploy(let id): DeployView(link: link, id: id, model: model)
+                        case .pair: PairView(link: link, model: model)
+                        }
+                    case .issuer(let api): IssuerView(api: api)
+                    case .approverKey: ApproverKeyView()
                     }
                 }
         }
@@ -94,10 +99,27 @@ struct HomeView: View {
                     }
                 }
 
-                if !model.issuers.isEmpty {
+                ForEach(model.paired) { issuer in
+                    InboxCard(issuer: issuer)
+                }
+
+                if model.paired.isEmpty, !model.passkeyDomain.isEmpty, model.passkeyDomain != "issuer.example.com" || model.demo {
+                    Card {
+                        Text("Get told when something waits").font(.headline).foregroundStyle(Theme.text)
+                        Text("Pair this iPhone with your issuer: it lists what is waiting and sends a notification. Approving still takes your passkey.")
+                            .font(.footnote).foregroundStyle(Theme.muted)
+                        Button { model.open("https://\(model.demo ? Demo.host : model.passkeyDomain)/pair") } label: {
+                            Label("Pair this iPhone", systemImage: "link")
+                        }
+                        .buttonStyle(QuietButtonStyle(color: Theme.green))
+                    }
+                }
+
+                let unpaired = model.issuers.filter { known in !model.paired.contains { $0.api == known.api } }
+                if !unpaired.isEmpty {
                     Card {
                         Text("Your issuers").font(.headline).foregroundStyle(Theme.text)
-                        ForEach(model.issuers) { issuer in
+                        ForEach(unpaired) { issuer in
                             HStack(spacing: 10) {
                                 Image(systemName: "checkmark.shield.fill").foregroundStyle(Theme.green)
                                 VStack(alignment: .leading, spacing: 2) {
@@ -105,7 +127,8 @@ struct HomeView: View {
                                     Text(issuer.host).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 }
                                 Spacer()
-                                Text(issuer.lastUsed.formatted(.relative(presentation: .named))).font(.caption).foregroundStyle(Theme.muted)
+                                Button("Pair") { model.open("\(issuer.api)/pair") }
+                                    .font(.subheadline.weight(.semibold))
                             }
                             .contextMenu {
                                 Button("Forget this issuer", role: .destructive) { model.forget(issuer) }
@@ -116,12 +139,30 @@ struct HomeView: View {
                     }
                 }
 
+                Button { model.path = [.approverKey] } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "key.viewfinder").foregroundStyle(Theme.green).frame(width: 24)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("This iPhone's key").font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+                            Text(model.approverKey == nil ? String(localized: "Approve without a password manager") : String(localized: "Ready to approve where an issuer lists it"))
+                                .font(.caption).foregroundStyle(Theme.muted)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)
+                    }
+                    .padding(16)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line))
+                }
+                .buttonStyle(.plain)
+
                 Text("Shipkey is open source. It keeps no account and no keys: a decision is signed by your passkey and checked by your own issuer.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }
             .padding(16)
         }
         .background(Theme.background)
+        .refreshable { await model.refresh() }
         .toolbar(.hidden, for: .navigationBar)
         .fullScreenCover(isPresented: $scanning) {
             ScannerView { text in
