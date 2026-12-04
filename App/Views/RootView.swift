@@ -41,7 +41,7 @@ struct HomeView: View {
                         Text(verbatim: "shipkey").font(.title.monospaced().weight(.bold)).foregroundStyle(Theme.text)
                         if model.demo { Badge(text: "Demo", color: Theme.cyan) }
                     }
-                    Text("Approve what your agents and deploys ask for, with Face ID.")
+                    Text("Approve what your agents and deploys ask for, with your passkey.")
                         .font(.callout).foregroundStyle(Theme.muted)
                 }
                 .padding(.top, 8)
