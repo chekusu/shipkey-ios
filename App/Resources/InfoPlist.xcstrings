@@ -15,6 +15,12 @@
             "state": "translated",
             "value": "Shipkey 用相机扫描审批链接的二维码。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey は承認リンクの QR コードを読み取るためにカメラを使用します。"
+          }
         }
       }
     }

@@ -9,6 +9,12 @@
             "state": "translated",
             "value": "%@ 现在可以领取凭据了。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は認証情報を取得できるようになりました。"
+          }
         }
       }
     },
@@ -18,6 +24,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 什么也拿不到。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ には何も付与されません。"
           }
         }
       }
@@ -29,6 +41,12 @@
             "state": "translated",
             "value": "上面输入的核对码会到最近用过的网关上查。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上に入力した確認コードは、最後に使ったゲートウェイで照会されます。"
+          }
         }
       }
     },
@@ -38,6 +56,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "一次部署等你点头"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デプロイが承認待ち"
           }
         }
       }
@@ -49,6 +73,12 @@
             "state": "translated",
             "value": "一个环境申请凭据"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "環境が認証情報を申請"
+          }
         }
       }
     },
@@ -58,6 +88,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "审批链接或核对码"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認リンクまたは確認コード"
           }
         }
       }
@@ -69,6 +105,12 @@
             "state": "translated",
             "value": "批准"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認"
+          }
         }
       }
     },
@@ -78,6 +120,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "用 Face ID 批准 agent 和部署的申请。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントとデプロイの申請を Face ID で承認します。"
           }
         }
       }
@@ -89,6 +137,12 @@
             "state": "translated",
             "value": "已批准"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認済み"
+          }
         }
       }
     },
@@ -98,6 +152,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "申请时间"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "申請日時"
           }
         }
       }
@@ -109,6 +169,12 @@
             "state": "translated",
             "value": "申请的名字"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "申請時の名前"
+          }
         }
       }
     },
@@ -118,6 +184,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "分支"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブランチ"
           }
         }
       }
@@ -129,6 +201,12 @@
             "state": "translated",
             "value": "改动"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更"
+          }
         }
       }
     },
@@ -138,6 +216,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "核对码"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認コード"
           }
         }
       }
@@ -149,6 +233,12 @@
             "state": "translated",
             "value": "关闭"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる"
+          }
         }
       }
     },
@@ -158,6 +248,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare 令牌"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare トークン"
           }
         }
       }
@@ -169,6 +265,12 @@
             "state": "translated",
             "value": "提交"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コミット"
+          }
         }
       }
     },
@@ -178,6 +280,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "和现在线上的 %@ 对比"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在デプロイ中の %@ と比較"
           }
         }
       }
@@ -189,6 +297,12 @@
             "state": "translated",
             "value": "到网关的页面上继续"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲートウェイのページで続ける"
+          }
         }
       }
     },
@@ -198,6 +312,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已复制"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピーしました"
           }
         }
       }
@@ -209,6 +329,12 @@
             "state": "translated",
             "value": "复制"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピー"
+          }
         }
       }
     },
@@ -218,6 +344,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "演示"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デモ"
           }
         }
       }
@@ -229,6 +361,12 @@
             "state": "translated",
             "value": "部署审批"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デプロイの承認"
+          }
         }
       }
     },
@@ -238,6 +376,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已部署"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デプロイ済み"
           }
         }
       }
@@ -249,6 +393,12 @@
             "state": "translated",
             "value": "加密密钥"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暗号化キー"
+          }
         }
       }
     },
@@ -258,6 +408,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "凭注册码加入"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登録コードで参加"
           }
         }
       }
@@ -269,6 +425,12 @@
             "state": "translated",
             "value": "这条规则第一次部署"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このルールの初回デプロイ"
+          }
         }
       }
     },
@@ -278,6 +440,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "第一次见"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "初めて"
           }
         }
       }
@@ -289,6 +457,12 @@
             "state": "translated",
             "value": "忘掉这个网关"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このゲートウェイを削除"
+          }
         }
       }
     },
@@ -298,6 +472,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "来自"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信元"
           }
         }
       }
@@ -309,6 +489,12 @@
             "state": "translated",
             "value": "授权申请"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "権限の申請"
+          }
         }
       }
     },
@@ -318,6 +504,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已知环境"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "既知の環境"
           }
         }
       }
@@ -329,6 +521,12 @@
             "state": "translated",
             "value": "已过期"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期限切れ"
+          }
         }
       }
     },
@@ -338,6 +536,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "模型网关，可用这些服务商"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルゲートウェイ（次のプロバイダ）"
           }
         }
       }
@@ -349,6 +553,12 @@
             "state": "translated",
             "value": "新环境"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい環境"
+          }
         }
       }
     },
@@ -358,6 +568,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "备注"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモ"
           }
         }
       }
@@ -369,6 +585,12 @@
             "state": "translated",
             "value": "好"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
         }
       }
     },
@@ -378,6 +600,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開く"
           }
         }
       }
@@ -389,6 +617,12 @@
             "state": "translated",
             "value": "或者手动输入"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "または手入力"
+          }
         }
       }
     },
@@ -398,6 +632,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "这个版本还不能把设备和网关配对。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このバージョンでは、まだデバイスとゲートウェイをペアリングできません。"
           }
         }
       }
@@ -409,6 +649,12 @@
             "state": "translated",
             "value": "把相机对准审批页面或终端里的二维码。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認ページまたはターミナルの QR コードにカメラを向けてください。"
+          }
         }
       }
     },
@@ -418,6 +664,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "配置"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロファイル"
           }
         }
       }
@@ -429,6 +681,12 @@
             "state": "translated",
             "value": "读取 key："
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーの読み取り："
+          }
         }
       }
     },
@@ -438,6 +696,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "拒绝"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否"
           }
         }
       }
@@ -449,6 +713,12 @@
             "state": "translated",
             "value": "已拒绝"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否済み"
+          }
         }
       }
     },
@@ -458,6 +728,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "仓库"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リポジトリ"
           }
         }
       }
@@ -469,6 +745,12 @@
             "state": "translated",
             "value": "运行"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行"
+          }
         }
       }
     },
@@ -478,6 +760,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "扫二维码"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR コードをスキャン"
           }
         }
       }
@@ -489,6 +777,12 @@
             "state": "translated",
             "value": "看这个提交"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コミットを見る"
+          }
         }
       }
     },
@@ -498,6 +792,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "看这次运行"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行を見る"
           }
         }
       }
@@ -509,6 +809,12 @@
             "state": "translated",
             "value": "Shipkey 是开源的，不存账号也不存 key：每个决定都由你的 passkey 签名、由你自己的网关验证。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey はオープンソースです。アカウントもキーも保存しません。決定はあなたのパスキーで署名され、あなた自身のゲートウェイが検証します。"
+          }
         }
       }
     },
@@ -518,6 +824,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shipkey 没有相机权限。到「设置」里允许，或者粘贴审批链接。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey にカメラの使用が許可されていません。「設定」で許可するか、承認リンクをペーストしてください。"
           }
         }
       }
@@ -529,6 +841,12 @@
             "state": "translated",
             "value": "只显示这一次。把它存成这个环境的网络密钥：发给 %@ 的请求头 x-cloud-env-key。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示されるのは今回だけです。この環境のネットワークシークレットとして保存してください：%@ 宛てのヘッダ x-cloud-env-key。"
+          }
         }
       }
     },
@@ -538,6 +856,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "签名令牌，发给"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "署名付きトークンの宛先"
           }
         }
       }
@@ -549,6 +873,12 @@
             "state": "translated",
             "value": "触发人"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行者"
+          }
         }
       }
     },
@@ -558,6 +888,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tailscale key，标签"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailscale キー（タグ）"
           }
         }
       }
@@ -569,6 +905,12 @@
             "state": "translated",
             "value": "这不是 Shipkey 的审批链接。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey の承認リンクではありません。"
+          }
         }
       }
     },
@@ -578,6 +920,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "网关没有这个申请对应的清单。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この申請に対応するマニフェストがゲートウェイにありません。"
           }
         }
       }
@@ -589,6 +937,12 @@
             "state": "translated",
             "value": "申请之后清单变了，要重新申请才能批准。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "申請後にマニフェストが変更されました。承認するには、もう一度申請が必要です。"
+          }
         }
       }
     },
@@ -598,6 +952,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "申请之后规则变了。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "申請後にルールが変更されました。"
           }
         }
       }
@@ -609,6 +969,12 @@
             "state": "translated",
             "value": "申请之后规则变了，要重新跑一次部署才能批准。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "申請後にルールが変更されました。承認するには、デプロイをもう一度実行する必要があります。"
+          }
         }
       }
     },
@@ -618,6 +984,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "系统没法在这里使用 passkey。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここではパスキーを使用できませんでした。"
           }
         }
       }
@@ -629,6 +1001,12 @@
             "state": "translated",
             "value": "令牌有效 %lld 分钟。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トークンの有効期間は %lld 分です。"
+          }
         }
       }
     },
@@ -638,6 +1016,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "这个地址不像是 Shipkey 网关。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアドレスは Shipkey ゲートウェイとして応答しませんでした。"
           }
         }
       }
@@ -649,6 +1033,12 @@
             "state": "translated",
             "value": "这个版本只能对自带的网关使用系统 passkey，其他网关要在它们自己的页面上批准。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このビルドでシステムのパスキーを使えるのは、組み込みのゲートウェイだけです。ほかのゲートウェイは、それぞれのページで承認します。"
+          }
         }
       }
     },
@@ -658,6 +1048,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "这台设备没有相机，请粘贴或输入审批链接。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスにはカメラがありません。承認リンクをペーストするか入力してください。"
           }
         }
       }
@@ -669,6 +1065,12 @@
             "state": "translated",
             "value": "这个环境的 key"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この環境のキー"
+          }
         }
       }
     },
@@ -678,6 +1080,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "令牌有效 %1$lld 小时，%2$lld 天内自动续期。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トークンの有効期間は %1$lld 時間で、%2$lld 日間は自動更新されます。"
           }
         }
       }
@@ -689,6 +1097,12 @@
             "state": "translated",
             "value": "尝试太多次了，等一分钟再试。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試行回数が多すぎます。1 分待ってからもう一度お試しください。"
+          }
         }
       }
     },
@@ -698,6 +1112,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "试一试"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試してみる"
           }
         }
       }
@@ -709,6 +1129,12 @@
             "state": "translated",
             "value": "等待批准"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認待ち"
+          }
         }
       }
     },
@@ -718,6 +1144,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "它会得到什么"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "付与される内容"
           }
         }
       }
@@ -729,6 +1161,12 @@
             "state": "translated",
             "value": "它的令牌能做什么"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トークンでできること"
+          }
         }
       }
     },
@@ -739,6 +1177,12 @@
             "state": "translated",
             "value": "工作流"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ワークフロー"
+          }
         }
       }
     },
@@ -748,6 +1192,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的网关"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたのゲートウェイ"
           }
         }
       }
