@@ -1,0 +1,132 @@
+import SwiftUI
+import ShipkeyKit
+
+// What the grant and deploy screens share: who is asking, how a decision gets signed, and what went wrong.
+@MainActor
+@Observable
+final class ApprovalSession {
+    let link: ApprovalLink
+    private let model: AppModel
+    private let signer = PasskeySigner()
+
+    var deployment: DeploymentInfo?
+    var working = false
+    var problem: String?
+    var offerBrowser = false
+
+    init(link: ApprovalLink, model: AppModel) {
+        self.link = link
+        self.model = model
+    }
+
+    var client: IssuerClient { model.client(for: link) }
+    var known: Bool { model.demo || model.isKnown(link) }
+
+    // The relying party the passkey must belong to: the issuer's own word for it if that is its host or a parent
+    // of it, else its host.
+    var rpId: String {
+        if let claimed = deployment?.rpId.lowercased(), link.host == claimed || link.host.hasSuffix("." + claimed) { return claimed }
+        return link.host
+    }
+    var nativePasskey: Bool { model.canUsePasskey(rpId: rpId) }
+
+    func loadDeployment() async {
+        deployment = try? await IssuerClient.deployment(origin: link.origin, transport: model.transport)
+    }
+
+    // Runs one decision: the issuer's challenge, the passkey, the issuer's answer.
+    func decide<Answer>(options: () async throws -> AssertionOptions, send: (AssertionCredential) async throws -> Answer) async -> Answer? {
+        working = true
+        problem = nil
+        offerBrowser = false
+        defer { working = false }
+        do {
+            let asked = try await options()
+            guard model.canUsePasskey(rpId: asked.publicKey.rpId) else {
+                offerBrowser = true
+                return nil
+            }
+            let credential = model.demo ? Demo.credential() : try await signer.sign(asked)
+            let answer = try await send(credential)
+            model.remember(link, name: deployment?.name)
+            return answer
+        } catch SignError.cancelled {
+            return nil
+        } catch SignError.unavailable(let reason) {
+            problem = String(localized: "The system could not use a passkey here.") + " " + reason
+            offerBrowser = true
+            return nil
+        } catch {
+            problem = describe(error)
+            return nil
+        }
+    }
+}
+
+func describe(_ error: Error) -> String {
+    switch error {
+    case IssuerError.api(let status, let code, let message):
+        if status == 429 { return String(localized: "Too many attempts. Wait a minute and try again.") }
+        return message ?? code ?? "HTTP \(status)"
+    case IssuerError.unreadable, IssuerError.notAnIssuer:
+        return String(localized: "This address did not answer like a Shipkey issuer.")
+    default:
+        return error.localizedDescription
+    }
+}
+
+// The frame of an approval screen: issuer on top, the request in the middle, the decision pinned to the bottom.
+struct ApprovalScaffold<Content: View, Actions: View>: View {
+    let session: ApprovalSession
+    let title: LocalizedStringKey
+    @ViewBuilder var content: Content
+    @ViewBuilder var actions: Actions
+    @State private var browser = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                IssuerHeader(name: session.deployment?.name, host: session.link.host, known: session.known)
+                content
+                if let problem = session.problem { Notice(text: problem) }
+            }
+            .padding(16)
+        }
+        .background(Theme.background)
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 10) {
+                actions
+                if session.offerBrowser || !session.nativePasskey {
+                    Button { browser = true } label: { Label("Continue on the issuer's page", systemImage: "safari") }
+                        .buttonStyle(QuietButtonStyle(color: Theme.cyan))
+                    Text("This build can only use system passkeys for its own issuer. Other issuers are approved on their own page.")
+                        .font(.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+                }
+            }
+            .padding(16)
+            .background(.ultraThinMaterial)
+        }
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $browser) { SafariView(url: session.link.url).ignoresSafeArea() }
+    }
+}
+
+struct DecisionButtons: View {
+    let working: Bool
+    let canApprove: Bool
+    let decide: (Decision) -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button { decide(.reject) } label: { Text("Reject") }
+                .buttonStyle(QuietButtonStyle(color: Theme.danger))
+                .disabled(working)
+            Button { decide(.approve) } label: {
+                if working { ProgressView().tint(.black) } else { Label("Approve", systemImage: "faceid") }
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(working || !canApprove)
+        }
+    }
+}

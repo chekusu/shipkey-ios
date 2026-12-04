@@ -1,0 +1,135 @@
+import SwiftUI
+import ShipkeyKit
+
+struct RootView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        NavigationStack(path: $model.path) {
+            HomeView()
+                .navigationDestination(for: ApprovalLink.self) { link in
+                    switch link.kind {
+                    case .grant(let code): GrantView(link: link, code: code, model: model)
+                    case .deploy(let id): DeployView(link: link, id: id, model: model)
+                    case .pair: EmptyView()
+                    }
+                }
+        }
+        .alert("Shipkey", isPresented: Binding(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(model.problem ?? "")
+        }
+    }
+}
+
+struct HomeView: View {
+    @Environment(AppModel.self) private var model
+    @State private var scanning = false
+    @State private var typed = ""
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) {
+                        Text(verbatim: "›_").font(.title.monospaced().weight(.bold)).foregroundStyle(Theme.green)
+                        Text(verbatim: "shipkey").font(.title.monospaced().weight(.bold)).foregroundStyle(Theme.text)
+                        if model.demo { Badge(text: "Demo", color: Theme.cyan) }
+                    }
+                    Text("Approve what your agents and deploys ask for, with Face ID.")
+                        .font(.callout).foregroundStyle(Theme.muted)
+                }
+                .padding(.top, 8)
+
+                Button { scanning = true } label: { Label("Scan a QR code", systemImage: "qrcode.viewfinder") }
+                    .buttonStyle(PrimaryButtonStyle())
+
+                Card {
+                    Text("Or enter it").font(.headline).foregroundStyle(Theme.text)
+                    TextField("Approval link or check code", text: $typed)
+                        .font(.callout.monospaced())
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
+                        .submitLabel(.go)
+                        .onSubmit(submit)
+                        .padding(12)
+                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+                    HStack(spacing: 10) {
+                        PasteButton(payloadType: String.self) { strings in
+                            if let first = strings.first { Task { @MainActor in model.open(first) } }
+                        }
+                        .labelStyle(.titleAndIcon)
+                        .tint(Theme.surface)
+                        Spacer()
+                        Button("Open", action: submit)
+                            .font(.headline)
+                            .disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
+
+                if model.demo {
+                    Card {
+                        Text("Try it").font(.headline).foregroundStyle(Theme.text)
+                        Button { model.open(Demo.grantLink) } label: { row("key.horizontal", "An environment asks for credentials") }
+                        Divider().overlay(Theme.line)
+                        Button { model.open(Demo.deployLink) } label: { row("shippingbox", "A deploy waits for a yes") }
+                    }
+                }
+
+                if !model.issuers.isEmpty {
+                    Card {
+                        Text("Your issuers").font(.headline).foregroundStyle(Theme.text)
+                        ForEach(model.issuers) { issuer in
+                            HStack(spacing: 10) {
+                                Image(systemName: "checkmark.shield.fill").foregroundStyle(Theme.green)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(issuer.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                                    Text(issuer.host).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                }
+                                Spacer()
+                                Text(issuer.lastUsed.formatted(.relative(presentation: .named))).font(.caption).foregroundStyle(Theme.muted)
+                            }
+                            .contextMenu {
+                                Button("Forget this issuer", role: .destructive) { model.forget(issuer) }
+                            }
+                        }
+                        Text("A check code typed above is looked up on the issuer used last.")
+                            .font(.caption).foregroundStyle(Theme.muted)
+                    }
+                }
+
+                Text("Shipkey is open source. It keeps no account and no keys: a decision is signed by your passkey and checked by your own issuer.")
+                    .font(.caption).foregroundStyle(Theme.muted)
+            }
+            .padding(16)
+        }
+        .background(Theme.background)
+        .toolbar(.hidden, for: .navigationBar)
+        .fullScreenCover(isPresented: $scanning) {
+            ScannerView { text in
+                scanning = false
+                if let text { model.open(text) }
+            }
+        }
+    }
+
+    private func submit() {
+        let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        model.open(text)
+        if model.problem == nil { typed = "" }
+    }
+
+    private func row(_ icon: String, _ title: LocalizedStringKey) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon).foregroundStyle(Theme.green).frame(width: 24)
+            Text(title).font(.callout).foregroundStyle(Theme.text)
+            Spacer()
+            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)
+        }
+        .contentShape(Rectangle())
+    }
+}
