@@ -3256,18 +3256,18 @@
         }
       }
     },
-    "Write the name of the vault item that holds each key. Leave the ones you do not use empty.": {
+    "Write the vault item that holds each key, and its field when that is not “credential” (section/field for a field in a section). Leave the ones you do not use empty.": {
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "填写保险库里存放每把 key 的条目名称。不用的留空。"
-          }
-        },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "各キーを保存している保管庫アイテムの名前を入力します。使わないものは空欄のままにします。"
+            "value": "各キーを保管している保管庫のアイテムを入力します。フィールドが「credential」でない場合はフィールドも入力します（セクション内のフィールドは セクション/フィールド）。使わないものは空のままにします。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "填写保存每个 key 的保险库条目；字段不是“credential”时也填上字段（分区里的字段写成 分区/字段）。不用的留空。"
           }
         }
       }
@@ -3303,6 +3303,25 @@
           }
         }
       }
+    },
+    "Field": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィールド"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字段"
+          }
+        }
+      }
+    },
+    "credential": {
+      "shouldTranslate": false
     }
   }
 }
