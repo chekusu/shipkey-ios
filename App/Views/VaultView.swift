@@ -85,7 +85,7 @@ struct VaultView: View {
             if let sync = vault.lastSync {
                 Field("Last sync", when(sync.at))
                 if !sync.changed.isEmpty {
-                    Field("Written to the gateway") { Chips(items: sync.changed) }
+                    Field(label: "Written to the gateway") { Chips(items: sync.changed) }
                 }
                 ForEach(sync.failed, id: \.secret) { failure in
                     Notice(text: "\(failure.secret): \(failure.reason)", color: Theme.warn)
@@ -411,7 +411,7 @@ struct PlanSheet: View {
                         if let provider {
                             Field("Gateway secret", provider.secret, mono: true)
                             if let permissions = provider.permissions, !permissions.isEmpty {
-                                Field("The key may") { Chips(items: permissions) }
+                                Field(label: "The key may") { Chips(items: permissions) }
                             }
                         }
                     }
