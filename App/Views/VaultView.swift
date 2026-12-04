@@ -264,7 +264,9 @@ struct VaultSetup: View {
     private var mapped: [VaultItem] {
         state.providers.compactMap { provider in
             let item = (items[provider.secret] ?? "").trimmingCharacters(in: .whitespaces)
-            return item.isEmpty ? nil : VaultItem(item: item, secret: provider.secret)
+            // An item mapped before keeps the field it was mapped with.
+            let field = current?.items.first { $0.secret == provider.secret }?.field ?? "credential"
+            return item.isEmpty ? nil : VaultItem(item: item, field: field, secret: provider.secret)
         }
     }
 
@@ -494,6 +496,8 @@ struct PlanSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
             .onAppear { if providerId.isEmpty { providerId = state.providers.first?.id ?? "" } }
+            // A key pasted for one provider is not another provider's.
+            .onChange(of: providerId) { value = "" }
             .sheet(item: $page) { SafariView(url: $0.url).ignoresSafeArea() }
         }
         .preferredColorScheme(.dark)
