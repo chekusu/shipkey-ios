@@ -104,13 +104,18 @@ app: "add OpenAI"  -- signed plan --> provisioner
                                         | sign-in, 2FA, CAPTCHA: handed to the owner's phone
                                         v
                                    value captured by the runtime, sealed to the provisioner
-provisioner: writes the vault item (service account, write access)
-             writes the gateway secret, makes one test call through the gateway
+provisioner: writes the new key into the vault with the service account (write access)
+             the scheduled sync then carries it from the vault into the gateway, as for any changed item
+             makes one test call through the gateway
              on rotation: has the old key deleted at the provider once the new one works
 issuer:      the manifest names the provider -> environments ask again -> owner approves in the app
 agents:      get gateway tokens (hours), never the provider key
 ```
 
+- **One way into the gateway.** A key the agent created is stored in the vault first; the gateway gets it from the
+  vault through the same sync as a key the owner changed by hand. The vault stays the only original.
+- **The service account is never created by an agent.** Its token reads and writes the whole vault, so the owner
+  creates it (above). The browser agent only creates keys at providers.
 - **The plan is what is signed**: provider, key name, permissions asked for, vault item, gateway secret name,
   rotation interval. Rotations under the same plan need no new signature; each one is reported.
 - **Recipes** come from shipkey's provider registry (what to create, which permissions the project needs). Where a
