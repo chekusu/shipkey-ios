@@ -4,8 +4,9 @@ import LocalAuthentication
 import Security
 import ShipkeyKit
 
-// A P-256 key kept by the system. On a phone it is made in the Secure Enclave and never leaves it; the simulator has
-// no enclave, so there the key lives in the keychain (for trying the app, not for approving anything real).
+// A P-256 key kept by the system. On a phone it is made in the Secure Enclave and never leaves it. The simulator has
+// no enclave, and an unsigned simulator build has no keychain either, so there the key is kept in the app's
+// preferences (for trying the app, not for approving anything real).
 struct KeychainKey: P256Signer, @unchecked Sendable {
     enum Purpose: String {
         case device = "shipkey.device.v1"       // signs this device's inbox requests; no prompt
@@ -46,10 +47,39 @@ struct KeychainKey: P256Signer, @unchecked Sendable {
         return signature
     }
 
+    #if !targetEnvironment(simulator)
     private static func query(_ purpose: Purpose) -> [String: Any] {
         [kSecClass as String: kSecClassKey, kSecAttrApplicationTag as String: Data(purpose.rawValue.utf8), kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom]
     }
+    #endif
 
+    #if targetEnvironment(simulator)
+    private static let attributes: [String: Any] = [
+        kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom, kSecAttrKeySizeInBits as String: 256,
+        kSecAttrKeyClass as String: kSecAttrKeyClassPrivate
+    ]
+
+    static func load(_ purpose: Purpose) -> KeychainKey? {
+        guard let data = UserDefaults.standard.data(forKey: purpose.rawValue),
+              let key = SecKeyCreateWithData(data as CFData, attributes as CFDictionary, nil) else { return nil }
+        return try? KeychainKey(key: key)
+    }
+
+    static func create(_ purpose: Purpose) throws -> KeychainKey {
+        if let existing = load(purpose) { return existing }
+        var error: Unmanaged<CFError>?
+        guard let key = SecKeyCreateRandomKey(attributes as CFDictionary, &error),
+              let data = SecKeyCopyExternalRepresentation(key, nil) as Data? else {
+            throw KeyError.unavailable(error.map { CFErrorCopyDescription($0.takeRetainedValue()) as String } ?? "key")
+        }
+        UserDefaults.standard.set(data, forKey: purpose.rawValue)
+        return try KeychainKey(key: key)
+    }
+
+    static func delete(_ purpose: Purpose) {
+        UserDefaults.standard.removeObject(forKey: purpose.rawValue)
+    }
+    #else
     static func load(_ purpose: Purpose) -> KeychainKey? {
         var query = query(purpose)
         query[kSecReturnRef as String] = true
@@ -60,11 +90,6 @@ struct KeychainKey: P256Signer, @unchecked Sendable {
 
     static func create(_ purpose: Purpose) throws -> KeychainKey {
         if let existing = load(purpose) { return existing }
-        var privateAttributes: [String: Any] = [kSecAttrIsPermanent as String: true, kSecAttrApplicationTag as String: Data(purpose.rawValue.utf8)]
-        var attributes: [String: Any] = [kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom, kSecAttrKeySizeInBits as String: 256]
-        #if targetEnvironment(simulator)
-        privateAttributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        #else
         // The approver key signs only after the biometry enrolled now (a new face or finger invalidates it); the
         // device key signs in the background, once the phone was unlocked after a restart.
         let flags: SecAccessControlCreateFlags = purpose == .approver ? [.privateKeyUsage, .biometryCurrentSet] : [.privateKeyUsage]
@@ -73,11 +98,14 @@ struct KeychainKey: P256Signer, @unchecked Sendable {
         guard let access = SecAccessControlCreateWithFlags(nil, protection, flags, &error) else {
             throw KeyError.unavailable("access control")
         }
-        privateAttributes[kSecAttrAccessControl as String] = access
-        attributes[kSecAttrTokenID as String] = kSecAttrTokenIDSecureEnclave
-        #endif
-        attributes[kSecPrivateKeyAttrs as String] = privateAttributes
-        var error: Unmanaged<CFError>?
+        let attributes: [String: Any] = [
+            kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom, kSecAttrKeySizeInBits as String: 256,
+            kSecAttrTokenID as String: kSecAttrTokenIDSecureEnclave,
+            kSecPrivateKeyAttrs as String: [
+                kSecAttrIsPermanent as String: true, kSecAttrApplicationTag as String: Data(purpose.rawValue.utf8),
+                kSecAttrAccessControl as String: access
+            ] as [String: Any]
+        ]
         guard let key = SecKeyCreateRandomKey(attributes as CFDictionary, &error) else {
             throw KeyError.unavailable(error.map { CFErrorCopyDescription($0.takeRetainedValue()) as String } ?? "key")
         }
@@ -87,4 +115,5 @@ struct KeychainKey: P256Signer, @unchecked Sendable {
     static func delete(_ purpose: Purpose) {
         SecItemDelete(query(purpose) as CFDictionary)
     }
+    #endif
 }
