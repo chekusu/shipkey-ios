@@ -1,0 +1,17 @@
+name: Hygiene
+
+# Keeps deployments out of this public repository (CONTRIBUTING.md).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/check-hygiene.sh

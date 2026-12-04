@@ -1,0 +1,17 @@
+# Build configuration and signing material of a deployment: never committed.
+Config/Local.xcconfig
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+.env
+.env.*
+
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/
+.swiftpm/
+.DS_Store
