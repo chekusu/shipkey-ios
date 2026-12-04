@@ -11,16 +11,23 @@ enum Demo {
     static let paired = PairedIssuer(name: name, host: host, api: "https://\(host)", origin: "https://\(host)", rpId: host, pairedAt: .now)
 
     // -demo-screen <name>: the demo opened on one screen, for screenshots of every screen without tapping to it.
-    static func path(_ screen: String) -> [Route] {
+    @MainActor
+    static func open(_ screen: String, in model: AppModel) {
         let api = "https://\(host)"
         switch screen {
-        case "grant": return ApprovalLink(grantLink).map { [.link($0)] } ?? []
-        case "deploy": return ApprovalLink(deployLink).map { [.link($0)] } ?? []
-        case "pair": return ApprovalLink("\(api)/pair").map { [.link($0)] } ?? []
-        case "issuer": return [.issuer(api)]
-        case "vault": return [.issuer(api), .vault(api)]
-        case "key": return [.approverKey]
-        default: return []
+        case "grant": model.open(grantLink)
+        case "deploy": model.open(deployLink)
+        case "pair": model.open("\(api)/pair")
+        case "issuer": model.path = [.issuer(api)]
+        case "scan": model.scanning = true
+        case "keys": model.tab = .keys
+        case "vault":
+            model.tab = .keys
+            model.keysPath = [.vault(api)]
+        case "key":
+            model.tab = .keys
+            model.keysPath = [.approverKey]
+        default: break
         }
     }
 

@@ -46,6 +46,7 @@ struct PairView: View {
             }
         }
         .navigationTitle("Pairing")
+        .toolbar(.hidden, for: .tabBar)
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .sheet(item: $browser, onDismiss: { Task { await check() } }) { page in SafariView(url: page.url).ignoresSafeArea() }

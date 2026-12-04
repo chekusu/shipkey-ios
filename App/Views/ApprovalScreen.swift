@@ -116,6 +116,7 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
             }
         }
         .navigationTitle(title)
+        .toolbar(.hidden, for: .tabBar)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $browser) { SafariView(url: session.link.url).ignoresSafeArea() }
     }

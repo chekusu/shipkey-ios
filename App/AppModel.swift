@@ -24,6 +24,13 @@ struct PairedIssuer: Codable, Hashable, Identifiable {
     let pairedAt: Date
 }
 
+// The two halves of the app: the issuer (what waits, who holds credentials) and the keys (this phone's own, and
+// the password manager behind the gateway).
+enum HomeTab: Hashable {
+    case issuer
+    case keys
+}
+
 enum Route: Hashable {
     case link(ApprovalLink)
     case issuer(String)         // a paired issuer, by its api
@@ -36,7 +43,10 @@ enum Route: Hashable {
 final class AppModel {
     static let shared = AppModel()
 
-    var path: [Route] = []
+    var tab = HomeTab.issuer
+    var path: [Route] = []          // what is open on the issuer tab: a request, or one issuer of several
+    var keysPath: [Route] = []      // what is open on the keys tab
+    var scanning = false            // the sheet that opens a request: the camera, a photo, or its link
     var problem: String?
     private(set) var issuers: [KnownIssuer] = []
     private(set) var paired: [PairedIssuer] = []
@@ -71,7 +81,7 @@ final class AppModel {
             issuers = [KnownIssuer(name: Demo.name, host: Demo.host, api: "https://\(Demo.host)", lastUsed: .now)]
             let arguments = ProcessInfo.processInfo.arguments
             if arguments.contains("-demo-paired") { paired = [Demo.paired] }
-            if let at = arguments.firstIndex(of: "-demo-screen"), arguments.indices.contains(at + 1) { path = Demo.path(arguments[at + 1]) }
+            if let at = arguments.firstIndex(of: "-demo-screen"), arguments.indices.contains(at + 1) { Demo.open(arguments[at + 1], in: self) }
             return
         }
         issuers = load("issuers.v1") ?? []
@@ -100,15 +110,22 @@ final class AppModel {
     // A scanned, pasted, typed or opened link; or a bare check code for the issuer used last.
     func open(_ text: String) {
         if let link = ApprovalLink(text) {
-            path = [.link(link)]
+            show(link)
             return
         }
         if let code = ApprovalLink.checkCode(text), let issuer = issuers.first ?? paired.first.map({ KnownIssuer(name: $0.name, host: $0.host, api: $0.api, lastUsed: .now) }),
            let api = URL(string: issuer.api), let origin = URL(string: "https://\(issuer.host)") {
-            path = [.link(ApprovalLink(origin: origin, api: api, kind: .grant(code: code)))]
+            show(ApprovalLink(origin: origin, api: api, kind: .grant(code: code)))
             return
         }
         problem = String(localized: "That is not a Shipkey approval link.")
+    }
+
+    // A request is decided on the issuer tab, over whatever was open there.
+    func show(_ link: ApprovalLink) {
+        scanning = false
+        tab = .issuer
+        path = [.link(link)]
     }
 
     func isKnown(_ link: ApprovalLink) -> Bool {
@@ -268,6 +285,7 @@ final class AppModel {
     }
 
     func inbox(_ api: String) -> Inbox? { inboxes[api] }
+    var waiting: Int { inboxes.values.reduce(0) { $0 + $1.grants.count + $1.deploys.count } }
     func inboxProblem(_ api: String) -> String? { inboxProblems[api] }
 
     func link(for grant: InboxGrant, at issuer: PairedIssuer) -> ApprovalLink? {
@@ -286,11 +304,11 @@ final class AppModel {
         for issuer in paired {
             guard let inbox = inboxes[issuer.api] else { continue }
             if kind == "deploy", let deploy = inbox.deploys.first(where: { $0.id == id }), let link = link(for: deploy, at: issuer) {
-                path = [.link(link)]
+                show(link)
                 return
             }
             if kind == "grant", let grant = inbox.grants.first(where: { $0.id == id }), let link = link(for: grant, at: issuer) {
-                path = [.link(link)]
+                show(link)
                 return
             }
         }
