@@ -4,7 +4,7 @@ import Foundation
 //
 //   https://<host><base>#<CODE>          a grant request, by its check code (also <base>/#<CODE>)
 //   https://<host><base>/deploy#<ID>     a deploy approval
-//   https://<host><base>/pair#<CODE>     pairing this device with the issuer
+//   https://<host><base>/pair            pairing this device with the issuer (no fragment)
 //
 // The app never trusts a link beyond where it points: what is being approved is read from the issuer itself, and
 // the passkey only signs for the issuer's own relying party.
@@ -12,7 +12,7 @@ public struct ApprovalLink: Hashable, Sendable {
     public enum Kind: Hashable, Sendable {
         case grant(code: String)
         case deploy(id: String)
-        case pair(code: String)
+        case pair
     }
 
     public let origin: URL      // https://<host>[:port]
@@ -31,8 +31,8 @@ public struct ApprovalLink: Hashable, Sendable {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.count <= 2048, let parts = URLComponents(string: trimmed),
               parts.scheme?.lowercased() == "https", let host = parts.host?.lowercased(), !host.isEmpty,
-              parts.user == nil, parts.password == nil, parts.query == nil,
-              let fragment = parts.fragment?.removingPercentEncoding, !fragment.isEmpty else { return nil }
+              parts.user == nil, parts.password == nil, parts.query == nil else { return nil }
+        let fragment = parts.fragment?.removingPercentEncoding ?? ""
 
         var path = parts.path
         while path.hasSuffix("/") { path.removeLast() }
@@ -45,8 +45,8 @@ public struct ApprovalLink: Hashable, Sendable {
             kind = .deploy(id: fragment)
             path.removeLast("/deploy".count)
         } else if path.hasSuffix("/pair") {
-            guard Self.matches(fragment, "^[A-Za-z0-9_-]{8,128}$") else { return nil }
-            kind = .pair(code: fragment)
+            // The pairing page's fragment is for the page itself (a device key the app hands it), never for the app.
+            kind = .pair
             path.removeLast("/pair".count)
         } else {
             guard let code = Self.checkCode(fragment) else { return nil }
@@ -67,11 +67,11 @@ public struct ApprovalLink: Hashable, Sendable {
             switch kind {
             case .grant(let code): return ("", code)
             case .deploy(let id): return ("/deploy", id)
-            case .pair(let code): return ("/pair", code)
+            case .pair: return ("/pair", "")
             }
         }()
         let base = api.absoluteString
-        return URL(string: (path.isEmpty && base == origin.absoluteString ? base + "/" : base + path) + "#" + fragment)!
+        return URL(string: (path.isEmpty && base == origin.absoluteString ? base + "/" : base + path) + (fragment.isEmpty ? "" : "#" + fragment))!
     }
 
     // A check code as people type it: eight letters and digits, with or without the dash in the middle.

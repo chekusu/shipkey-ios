@@ -23,6 +23,28 @@
           }
         }
       }
+    },
+    "NSFaceIDUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey uses Face ID to sign an approval with this iPhone's key."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey 用 Face ID 确认后，用这台 iPhone 的密钥为审批签名。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey は Face ID で確認したうえで、この iPhone の鍵で承認に署名します。"
+          }
+        }
+      }
     }
   }
 }

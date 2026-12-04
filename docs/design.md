@@ -1,7 +1,8 @@
 # Design
 
-Status: design, nothing is built. Names of endpoints that do not exist yet are proposals for the
-[shipkey](https://github.com/chekusu/shipkey) issuer and provisioner. Every host below is an example.
+Status: phases 1 to 3 are built (approving, pairing, notifications, the inbox, environments, the Secure Enclave key),
+in this app and in the [shipkey](https://github.com/chekusu/shipkey) issuer. Phases 4 and 5 (password managers, key
+plans) are design: their endpoints are proposals for the provisioner. Every host below is an example.
 
 ## What the app talks to
 
@@ -54,29 +55,37 @@ entry to add (credential id, public key) as text and as a QR code.
 ## Pairing
 
 ```
-issuer page /pair (or `shipkey pair`)      app                               issuer
-  shows a QR: issuer URL + one-time code
-                               -- scan --> GET /.well-known/shipkey.json --> name, RP ID, gateway, public keys
-                                           creates a device key (for the inbox)
-                                           POST /devices/pair/options    --> challenge = hash(pair, code,
-                                                                              device key, device name, nonce)
-                                           signs with an approver key (Face ID)
-                                           POST /devices/pair + push token --> verifies, stores the device
+issuer page /pair (a QR of its own address)        app                              issuer
+                               -- scan or open --> GET /.well-known/shipkey.json --> name, RP ID
+                                                   creates a device key (Secure Enclave, no prompt)
+                                                   POST /devices/pair/options    --> challenge = hash(pair,
+                                                                                     device key, device name, nonce)
+                                                   signs with an approver key (passkey or this iPhone's key)
+                                                   POST /devices/pair            --> verifies, stores the device
 ```
 
-The code only keeps strangers off the pairing endpoint. What authorises a device is the approver's signature, which
-names the device's key. A paired device can receive notifications and list what is waiting; it cannot approve
-without an approver key.
+There is no pairing code: what authorises a device is the approver's signature, which names the device's key and
+name. Where the app cannot ask for the issuer's passkey (the domain is not in this build), it opens the issuer's
+`/pair#k=<device key>&n=<name>` page in the in-app system browser and the passkey signs there.
+
+A paired device signs its own requests with the device key: ECDSA over the method, path, time and body hash, sent in
+`x-shipkey-device`, `x-shipkey-time` and `x-shipkey-signature`. It can list what is waiting, register for
+notifications and unpair itself. It cannot approve: that takes an approver key every time. An approver can remove
+any device (`POST /devices/<id>/remove`, signed).
 
 ## Notifications and the inbox
 
-- The issuer sends a push where it sends a mail today (grant requests of known environments, deploy approvals,
-  alerts). A push holds what the mail holds and no check code. Deploy approvals are time sensitive: CI waits minutes.
-- `POST /app/inbox`, authenticated by the device key, lists the requests that would be mailed, with their check
-  codes. A stranger's request is never listed: the owner scans the code its own session printed, as today.
+- The issuer sends a push where it sends a mail today (grant requests of known environments, deploy approvals).
+  A push names the request and holds no check code; its text is localised on the phone. Deploy approvals are time
+  sensitive: CI waits minutes.
+- `POST /app/inbox`, signed by the device key, lists the requests that would be mailed, with their check codes, and
+  the paired devices. The same call registers the push token. A stranger's request is never listed: the owner scans
+  the code its own session printed, as today.
 - Tapping a notification opens the request. There is no approve button on the notification: the owner reads the
   request, then signs, in the foreground.
 - Links in mails and QR codes are universal links (`applinks:`), so they open the app.
+- The APNs key is the deployment's own. An issuer whose secrets its deploy pipeline cannot write takes it sealed to
+  the issuer's configuration key (`GET /config-key.json`), as an ordinary reviewed setting.
 
 ## Password manager to gateway
 
@@ -141,22 +150,22 @@ agents:      get gateway tokens (hours), never the provider key
 
 ## Server changes (in chekusu/shipkey)
 
-| Change | Where |
-|---|---|
-| `GET /.well-known/apple-app-site-association` (`webcredentials`, `applinks`), app ids from configuration | issuer |
-| `GET /.well-known/shipkey.json` | issuer |
-| `devices` table, `POST /devices/pair[/options]`, unpair | issuer |
-| Push next to mail (APNs key as a Worker secret; the provisioner asks the issuer to send) | issuer |
-| `POST /app/inbox` | issuer, provisioner |
-| Optional `kind` per approver (passkey or device key, for the audit log) | issuer, provisioner |
-| Vault connection, mapping, scheduled sync into the gateway | provisioner |
-| Key plans: create, capture, store, verify, rotate | provisioner |
+| Change | Where | State |
+|---|---|---|
+| `GET /.well-known/apple-app-site-association` (`webcredentials`, `applinks`), app ids from configuration | issuer | built |
+| `GET /.well-known/shipkey.json` | issuer | built |
+| `devices` table, `POST /devices/pair[/options]`, remove, `GET /pair` | issuer | built |
+| Push next to mail (APNs key as a secret or a sealed setting) | issuer | built |
+| `POST /app/inbox`, `POST /app/unpair` | issuer | built |
+| The same for product requests (the provisioner asks the issuer to send) | provisioner | design |
+| Vault connection, mapping, scheduled sync into the gateway | provisioner | design |
+| Key plans: create, capture, store, verify, rotate | provisioner | design |
 
-The existing approval endpoints do not change.
+The existing approval endpoints did not change.
 
 ## Not verified yet
 
-- Sending to APNs (HTTP/2) from a Worker.
+- A push delivered end to end from a deployed issuer (the code path is tested against a stand-in for APNs).
 - Running the 1Password SDK (a WASM core, documented for Node.js) in a Worker; otherwise the sync runs in a
   container next to the provisioner.
 - A third-party credential provider's assertion in a native app sets user verification and no cross-origin flag.
