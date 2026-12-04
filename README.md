@@ -30,7 +30,11 @@ Nothing here knows anyone's issuer, domains, accounts, approvers or team: not ou
 - What a build needs (bundle identifier, Apple team, associated domains) comes from `Config/Local.xcconfig`, which is
   not committed. Copy [Config/Example.xcconfig](Config/Example.xcconfig).
 - Examples in code, tests and documents use `example.com`.
-- `scripts/check-hygiene.sh` runs on every pull request and fails on host names outside its short allowlist, on
+- `scripts/check-hygiene.py` runs on every pull request and fails on host names outside its short allowlist, on
   account-shaped identifiers and on anything that looks like a key or a token.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE)
