@@ -80,7 +80,7 @@ final class DemoVault: @unchecked Sendable {
                 plans.removeAll { $0.contains(#""id":"\#(id)""#) }
             default: break
             }
-            let providers = #"[{"id":"openai","name":"OpenAI","secret":"OPENAI_API_KEY","console":"https://platform.openai.com/api-keys","permissions":["Model capabilities: write"],"automated":true},{"id":"anthropic","name":"Anthropic","secret":"ANTHROPIC_API_KEY","console":"https://console.anthropic.com/settings/keys","permissions":[],"automated":false}]"#
+            let providers = #"[{"id":"openai","name":"OpenAI","secret":"OPENAI_API_KEY","console":"https://provider.example.com/keys","permissions":["Model capabilities: write"],"automated":true},{"id":"anthropic","name":"Anthropic","secret":"ANTHROPIC_API_KEY","console":"https://other.example.com/keys","permissions":[],"automated":false}]"#
             return #"{"configKey":"0zHxZM_2vfskUhZgUnjHj6BD1Ew7Rg36jlKYK5XbOAw","providers":\#(providers),"vault":\#(vault ?? "null"),"plans":[\#(plans.joined(separator: ","))]}"#
         }
     }
