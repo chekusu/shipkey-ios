@@ -232,6 +232,9 @@ final class AppModel {
         paired.removeAll { $0.api == api }
         inboxes[api] = nil
         inboxProblems[api] = nil
+        // A screen of this issuer left open in either tab would go on showing what the device may no longer read.
+        path.removeAll { $0 == .issuer(api) || $0 == .vault(api) }
+        keysPath.removeAll { $0 == .issuer(api) || $0 == .vault(api) }
         save()
     }
 
