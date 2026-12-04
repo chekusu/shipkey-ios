@@ -113,6 +113,20 @@ struct IssuerView: View {
                     IssuerHeader(name: issuer.name, host: issuer.host, known: true)
                     waiting(issuer)
                     environmentsCard(issuer)
+                    Button { model.path.append(.vault(api)) } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "lock.rectangle.stack").foregroundStyle(Theme.cyan).frame(width: 24)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Password manager").font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+                                Text("Vault sync and key plans").font(.caption).foregroundStyle(Theme.muted)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
+                        }
+                        .padding(16)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line))
+                    }
                     devices(issuer)
                     if let problem { Notice(text: problem) }
                 }

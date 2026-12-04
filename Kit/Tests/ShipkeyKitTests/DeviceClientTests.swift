@@ -36,8 +36,8 @@ final class DeviceClientTests: XCTestCase {
 
     func testThePairingPageCarriesTheKeyInItsFragment() {
         let client = DeviceClient(api: api, signer: SoftwareSigner(), transport: StubTransport())
-        let url = client.pairPage(name: "Yu's iPhone")
-        XCTAssertEqual(url?.absoluteString, "https://issuer.example.com/keys/pair#k=\(Base64URL.encode(client.publicKey))&n=Yu%27s%20iPhone")
+        let url = client.pairPage(name: "Ada's iPhone")
+        XCTAssertEqual(url?.absoluteString, "https://issuer.example.com/keys/pair#k=\(Base64URL.encode(client.publicKey))&n=Ada%27s%20iPhone")
     }
 
     func testTheInboxIsSignedByTheDeviceKey() async throws {

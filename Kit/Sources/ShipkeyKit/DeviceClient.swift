@@ -122,12 +122,12 @@ public struct DeviceClient: Sendable {
     private struct Credential: Encodable { let credential: AssertionCredential }
     private struct Failure: Decodable { let error: String?; let message: String? }
 
-    private func segment(_ id: String) throws -> String {
+    func segment(_ id: String) throws -> String {
         guard id.range(of: "^[A-Za-z0-9_-]{1,128}$", options: .regularExpression) != nil else { throw IssuerError.unreadable }
         return id
     }
 
-    private func post<Body: Encodable, Answer: Decodable>(_ path: String, _ body: Body, signed: Bool) async throws -> Answer {
+    func post<Body: Encodable, Answer: Decodable>(_ path: String, _ body: Body, signed: Bool) async throws -> Answer {
         guard let url = URL(string: api.absoluteString + path) else { throw IssuerError.unreadable }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"

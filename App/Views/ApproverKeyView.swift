@@ -70,7 +70,7 @@ struct ApproverKeyView: View {
         .background(Theme.background)
         .navigationTitle("Device key")
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog("Delete this key?", isPresented: $deleting, titleVisibility: .visible) {
+        .alert("Delete this key?", isPresented: $deleting) {
             Button("Delete", role: .destructive) { model.deleteApproverKey() }
         } message: {
             Text("It cannot be brought back. Remove its entry from every issuer that lists it.")

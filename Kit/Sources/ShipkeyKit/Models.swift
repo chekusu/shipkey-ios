@@ -14,6 +14,7 @@ public struct DeploymentInfo: Codable, Hashable, Sendable {
     public let gatewayAudience: String?
     public let deployApprovals: Bool
     public let apps: [String]
+    public let provisioner: String?     // where its provisioner answers, if it has one
 }
 
 public struct CloudflarePolicy: Codable, Hashable, Sendable {

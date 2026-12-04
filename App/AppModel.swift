@@ -27,6 +27,7 @@ struct PairedIssuer: Codable, Hashable, Identifiable {
 enum Route: Hashable {
     case link(ApprovalLink)
     case issuer(String)         // a paired issuer, by its api
+    case vault(String)          // a paired issuer's password manager, by the issuer's api
     case approverKey
 }
 
