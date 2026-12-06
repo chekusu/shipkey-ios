@@ -15,6 +15,8 @@ public struct InboxGrant: Codable, Hashable, Sendable, Identifiable {
     public let id: String
     public let env: String
     public let note: String?
+    public let why: String?
+    public let account: String?
     public let code: String
     public let profile: String?
     public let enrolled: Bool?

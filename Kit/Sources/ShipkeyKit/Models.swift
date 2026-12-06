@@ -105,6 +105,9 @@ public struct GrantRequest: Codable, Hashable, Sendable {
     public let requestedEnv: String?
     public let status: String
     public let note: String?
+    // Why the asking agent needs this, in its own words, and the account its environment belongs to (a label).
+    public let why: String?
+    public let account: String?
     public let requestedFrom: String?
     public let createdAt: String?
     public let expiresAt: String?
