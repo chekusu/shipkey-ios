@@ -56,6 +56,8 @@ struct GrantView: View {
                 else { Badge(text: "Known environment") }
             }
             Rule()
+            why(request.why)
+            Field("Account", request.account, mono: true)
             Field("Asked as", request.requestedEnv != request.env ? request.requestedEnv : nil, mono: true)
             Field("Profile", request.profile, mono: true)
             Field("Note", request.note)
@@ -82,6 +84,26 @@ struct GrantView: View {
         if request.manifest != nil, request.manifestCurrent != true {
             Notice(text: String(localized: "The manifest changed after this was asked. It has to be asked again before it can be approved."), color: Theme.warn)
         }
+    }
+
+    // What the agent says first: why it asks, in its own words, or that it gave no reason.
+    @ViewBuilder
+    private func why(_ text: String?) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Why").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
+            if let text, !text.isEmpty {
+                Text(text)
+                    .font(.body).foregroundStyle(Theme.text)
+                    .padding(.leading, 10)
+                    .overlay(alignment: .leading) { Rectangle().fill(Theme.green).frame(width: 3) }
+                    .textSelection(.enabled)
+            } else {
+                Text("The agent gave no reason. Ask it in the session before approving.")
+                    .font(.callout).foregroundStyle(Theme.muted)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private func label(_ group: Manifest.Group) -> String {

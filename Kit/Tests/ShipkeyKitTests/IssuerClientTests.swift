@@ -27,7 +27,7 @@ final class IssuerClientTests: XCTestCase {
 
     static let grant = """
     {"id":"g-1","env":"laptop","profile":null,"enrolled":true,"anonymous":true,"requestedEnv":"laptop","status":"pending",
-     "note":"first run","requestedFrom":"Tokyo, JP","createdAt":"2026-01-02T03:04:05.678Z","expiresAt":null,"manifestHash":"h",
+     "note":"first run","why":"new product: DNS for its domain","account":"dev@example.com","requestedFrom":"Tokyo, JP","createdAt":"2026-01-02T03:04:05.678Z","expiresAt":null,"manifestHash":"h",
      "somethingNew":{"a":1},
      "manifest":{"version":1,"tokenHours":12,"renewDays":30,"read":{"keys":{"web":["API_KEY"],"api":["DB_URL","TOKEN"]}},
        "cloudflare":[{"scope":"account","permissions":["Workers Scripts Write"]},{"scope":"r2-bucket","bucket":"assets","permissions":["Workers R2 Storage Bucket Item Read"]}],
@@ -45,6 +45,8 @@ final class IssuerClientTests: XCTestCase {
         XCTAssertEqual(transport.requests[0].httpMethod, "POST")
         XCTAssertEqual(transport.body(0)["code"] as? String, "ABCD1234")
         XCTAssertEqual(request.env, "laptop")
+        XCTAssertEqual(request.why, "new product: DNS for its domain")
+        XCTAssertEqual(request.account, "dev@example.com")
         XCTAssertEqual(request.manifestCurrent, true)
         XCTAssertFalse(request.isGranted)
         XCTAssertNotNil(Timestamp.date(request.createdAt))

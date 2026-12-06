@@ -64,7 +64,7 @@ struct WaitingList: View {
             }
             ForEach(inbox.grants) { grant in
                 if !inbox.deploys.isEmpty || grant.id != inbox.grants.first?.id { Rule() }
-                row(icon: "key.horizontal.fill", title: grant.env, detail: grant.note ?? "", at: grant.createdAt) {
+                row(icon: "key.horizontal.fill", title: grant.env, detail: grant.why ?? grant.note ?? "", at: grant.createdAt) {
                     if let link = model.link(for: grant, at: issuer) { model.show(link) }
                 }
             }
