@@ -51,28 +51,29 @@ struct GrantView: View {
 
     @ViewBuilder
     private func details(_ request: GrantRequest) -> some View {
+        // Who asks, why, and what it would get, as icons, first: the rest is below for whoever wants to check.
         Card {
-            Hero(icon: "key.horizontal.fill", title: Text(request.env), mono: true) {
-                if request.enrolled == true { Badge(text: "Enrolled by code") }
-                else if request.anonymous == true { Badge(text: "New environment", color: Theme.warn) }
-                else { Badge(text: "Known environment") }
+            HStack(alignment: .center, spacing: 14) {
+                AgentAvatar(name: request.env, size: 46)
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(request.env).font(.title3.monospaced().weight(.semibold)).foregroundStyle(Theme.text)
+                        .lineLimit(2).minimumScaleFactor(0.8)
+                    Group {
+                        if request.enrolled == true { Badge(text: "Enrolled by code") }
+                        else if request.anonymous == true { Badge(text: "New environment", color: Theme.warn) }
+                        else { Badge(text: "Known environment") }
+                    }
+                    .font(.footnote)
+                }
+                Spacer(minLength: 0)
             }
             Rule()
             why(request.why)
-            Field("Account", request.account, mono: true)
-            Field("Asked as", request.requestedEnv != request.env ? request.requestedEnv : nil, mono: true)
-            Field("Profile", request.profile, mono: true)
-            Field("Note", request.note)
-            Field("From", request.requestedFrom)
-            Field("Asked", when(request.createdAt))
-            Field("Check code", code, mono: true)
-        }
-        Block(title: "What it gets") {
+            Rule()
             if let manifest = request.manifest {
                 ForEach(Array(Permissions.of(manifest).enumerated()), id: \.offset) { _, entry in
                     Stacked(label: Text(label(entry.group))) { PermissionTiles(items: entry.items, size: 40, showSub: entry.items.contains { $0.sub != nil }) }
                 }
-                Rule()
                 Label {
                     Text("Tokens last \(Int(manifest.tokenHours)) hours and renew by themselves for \(Int(manifest.renewDays)) days.")
                 } icon: {
@@ -82,6 +83,15 @@ struct GrantView: View {
             } else {
                 Text("The issuer has no manifest for this request.").font(.callout).foregroundStyle(Theme.muted)
             }
+        }
+        Block(title: "Details") {
+            Field("Account", request.account, mono: true)
+            Field("Asked as", request.requestedEnv != request.env ? request.requestedEnv : nil, mono: true)
+            Field("Profile", request.profile, mono: true)
+            Field("Note", request.note)
+            Field("From", request.requestedFrom)
+            Field("Asked", when(request.createdAt))
+            Field("Check code", code, mono: true)
         }
         if request.manifest != nil, request.manifestCurrent != true {
             Notice(text: String(localized: "The manifest changed after this was asked. It has to be asked again before it can be approved."), color: Theme.warn)
