@@ -137,7 +137,7 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
                 content
                 if let problem = session.problem { Notice(text: problem) }
             }
-            .padding(.top, 6)
+            .padding(.top, 18)
             .screen()
         }
         .background(Theme.background)
