@@ -86,7 +86,10 @@ enum Permissions {
         case .jwt:
             if item.contains("npm") { return Permission(icon: "brand.npm", label: String(localized: "npm packages"), sub: item) }
             return Permission(icon: "checkmark.seal", symbol: true, label: String(localized: "Signed token"), sub: item)
-        case .seal: return Permission(icon: "lock", symbol: true, label: String(item.split(separator: "@").first ?? Substring(item)))
+        case .seal:
+            // "profile@3 +@2 · env": the name under the icon, the versions and scope in full under it.
+            let name = String(item.split(separator: "@").first ?? Substring(item))
+            return Permission(icon: "lock", symbol: true, label: name, sub: name == item ? nil : item)
         case .reads: return Permission(icon: "key", symbol: true, label: shortKey(item), sub: item)
         }
     }

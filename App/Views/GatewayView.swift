@@ -276,7 +276,10 @@ private struct PendingGrant: View {
                 Text("“\(why)”").font(.footnote).foregroundStyle(Theme.text.opacity(0.7)).lineLimit(2)
             }
             if let link = model.link(for: grant, at: issuer) {
-                InlineDecision(link: link, canApprove: request?.manifestCurrent ?? false) { session, decision in
+                // A new environment's approval answers with its key, once: that is shown on the whole request, so
+                // approving one opens it rather than deciding here.
+                let enrolls = request?.anonymous == true || request?.enrolled == true
+                InlineDecision(link: link, canApprove: request?.manifestCurrent ?? false, approveInFull: enrolls) { session, decision in
                     guard let request else { return false }
                     let answer = await session.decide(
                         decision,
@@ -325,6 +328,7 @@ private struct PendingDeploy: View {
 private struct InlineDecision: View {
     let link: ApprovalLink
     let canApprove: Bool
+    var approveInFull = false        // Approve opens the whole request instead (it has something to show after)
     let decide: (ApprovalSession, Decision) async -> Bool
     @Environment(AppModel.self) private var model
     @State private var session: ApprovalSession?
@@ -350,7 +354,7 @@ private struct InlineDecision: View {
     }
 
     private func run(_ session: ApprovalSession, _ decision: Decision) async {
-        guard session.nativePasskey else {
+        guard session.nativePasskey, !(approveInFull && decision == .approve) else {
             model.show(link)
             return
         }
