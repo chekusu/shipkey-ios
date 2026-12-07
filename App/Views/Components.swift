@@ -94,13 +94,35 @@ extension Row where Trailing == EmptyView {
 }
 
 // A label and its value on one line. Nothing is drawn for a value that is not there.
+// Each label has its icon on the left, from one set, so a row reads at a glance (as in the approval email).
 struct Field<Content: View>: View {
-    let label: LocalizedStringKey
+    let label: String
     @ViewBuilder var content: Content
+
+    static var icons: [String: String] {
+        [
+            "Repository": "folder", "Branch": "arrow.triangle.branch", "Commit": "smallcircle.filled.circle",
+            "Changes": "plusminus", "Workflow": "gearshape.2", "Run": "play.circle", "Started by": "person",
+            "Asked": "clock", "Account": "person.crop.circle", "Asked as": "person.text.rectangle",
+            "Profile": "slider.horizontal.3", "Note": "note.text", "From": "mappin.and.ellipse",
+            "Renews": "arrow.clockwise", "Key fingerprint": "touchid", "Key name": "key", "Name": "tag",
+            "Password manager": "lock.shield", "Service account": "person.badge.key", "Vault name": "archivebox",
+            "Last sync": "arrow.triangle.2.circlepath", "Gateway secret": "key.horizontal",
+            "Approval link or check code": "link", "credential": "key",
+        ]
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 16) {
-            Text(label).font(.subheadline).foregroundStyle(Theme.muted).fixedSize()
+            Label {
+                Text(LocalizedStringKey(label))
+            } icon: {
+                Image(systemName: Self.icons[label] ?? "circle.fill")
+                    .frame(width: 20)
+                    .opacity(Self.icons[label] == nil ? 0 : 1)
+            }
+            .labelStyle(TightLabel())
+            .font(.subheadline).foregroundStyle(Theme.muted).fixedSize()
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 4) { content }
                 .font(.subheadline).foregroundStyle(Theme.text)
@@ -111,7 +133,7 @@ struct Field<Content: View>: View {
 }
 
 extension Field where Content == FieldValue {
-    init?(_ label: LocalizedStringKey, _ value: String?, mono: Bool = false, oneLine: Bool = false) {
+    init?(_ label: String, _ value: String?, mono: Bool = false, oneLine: Bool = false) {
         guard let value, !value.isEmpty else { return nil }
         self.label = label
         self.content = FieldValue(text: value, mono: mono, oneLine: oneLine)
