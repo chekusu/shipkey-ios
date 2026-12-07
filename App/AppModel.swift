@@ -43,6 +43,10 @@ struct Activity: Codable, Hashable, Identifiable {
     let permissions: [Permission]
     let approved: Bool
     let at: Date
+    // What the request said, kept so the decision can be read again later (missing on entries from before).
+    var why: String? = nil
+    var from: String? = nil         // where the agent asked from, or the deploy's branch
+    var code: String? = nil         // a grant's check code, a deploy's commit
 }
 
 enum Route: Hashable {
@@ -50,6 +54,7 @@ enum Route: Hashable {
     case issuer(String)         // a paired issuer, by its api
     case vault(String)          // a paired issuer's password manager, by the issuer's api
     case approverKey
+    case activity(Activity)     // a decision already made, to read again
 }
 
 @MainActor

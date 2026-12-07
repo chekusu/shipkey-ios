@@ -16,6 +16,7 @@ struct RootView: View {
         case .issuer(let api): AgentsView(api: api)
         case .vault(let api): VaultView(api: api)
         case .approverKey: ApproverKeyView()
+        case .activity(let entry): ActivityView(entry: entry)
         }
     }
 

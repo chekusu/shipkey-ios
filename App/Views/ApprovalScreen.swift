@@ -84,7 +84,9 @@ extension ApprovalSession {
         let permissions = grant.manifest.map(Permissions.all) ?? []
         model.record(Activity(
             id: grant.id, api: link.api.absoluteString, kind: .grant, who: grant.env,
-            title: Activity.summary(permissions), permissions: permissions, approved: grant.isGranted, at: .now
+            title: Activity.summary(permissions), permissions: permissions, approved: grant.isGranted, at: .now,
+            why: grant.why ?? grant.note, from: grant.requestedFrom,
+            code: { if case .grant(let code) = link.kind { return code } else { return nil } }()
         ))
     }
 
@@ -93,7 +95,8 @@ extension ApprovalSession {
         model.record(Activity(
             id: deploy.id, api: link.api.absoluteString, kind: .deploy, who: deploy.rule,
             title: "\(deploy.repository) · \(String(deploy.sha.prefix(7)))", permissions: Permissions.of(deploy.cloudflare ?? []),
-            approved: deploy.status == "approved" || deploy.status == "used", at: .now
+            approved: deploy.status == "approved" || deploy.status == "used", at: .now,
+            from: deploy.ref.replacingOccurrences(of: "refs/heads/", with: ""), code: String(deploy.sha.prefix(7))
         ))
     }
 }

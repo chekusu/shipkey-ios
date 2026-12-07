@@ -18,13 +18,17 @@ enum Demo {
         return [
             Activity(id: "g-old-1", api: api, kind: .grant, who: "claude-8qdnakme", title: "STRIPE and DATABASE",
                      permissions: [Permission(icon: "key", symbol: true, label: "STRIPE", sub: "STRIPE_KEY"), Permission(icon: "key", symbol: true, label: "DATABASE", sub: "DATABASE_URL")],
-                     approved: true, at: Date().addingTimeInterval(-day - 3_600)),
+                     approved: true, at: Date().addingTimeInterval(-day - 3_600),
+                     why: "Run the billing tests against staging", from: "Tokyo, JP", code: "DEMO-0007"),
             Activity(id: "g-old-2", api: api, kind: .grant, who: "gemini-77b0e1", title: "Anthropic and OpenAI",
                      permissions: [Permissions.provider("anthropic"), Permissions.provider("openai")],
                      approved: false, at: Date().addingTimeInterval(-day + 1_800)),
             Activity(id: "g-old-3", api: api, kind: .grant, who: "codex-3f9a1c2e", title: "Workers",
                      permissions: [Permissions.cloudflare("Workers Scripts Write")],
                      approved: true, at: Date().addingTimeInterval(-5 * 3_600)),
+            Activity(id: "ca-old-1", api: api, kind: .deploy, who: "site-production", title: "example/site · 7c41d0e",
+                     permissions: [Permissions.cloudflare("Workers Scripts Write"), Permissions.cloudflare("Zone DNS Edit")],
+                     approved: true, at: Date().addingTimeInterval(-3 * 3_600), from: "main", code: "7c41d0e"),
         ]
     }
 
