@@ -70,9 +70,13 @@ struct GatewayHeader: View {
         .padding(.bottom, 34)
         // The chat scrolls on up under the mark and fades out before it reaches the name.
         .background {
-            LinearGradient(stops: [.init(color: Theme.background, location: 0.72), .init(color: Theme.background.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea(edges: .top)
-                .allowsHitTesting(false)
+            VStack(spacing: 0) {
+                Theme.background
+                LinearGradient(colors: [Theme.background, Theme.background.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 30)
+            }
+            .ignoresSafeArea(edges: .top)
+            .allowsHitTesting(false)
         }
         .overlay(alignment: .topTrailing) {
             Button { model.scanning = true } label: {
