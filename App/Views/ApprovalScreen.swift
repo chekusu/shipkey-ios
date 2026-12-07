@@ -132,25 +132,16 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.gap) {
-                // The brand on every request: the mark moves while the signature is asked for and when it is done.
-                HStack(spacing: 8) {
-                    SigningMark(phase: session.phase, size: 22, ring: false)
-                    HStack(spacing: 0) {
-                        Text(verbatim: "SHIPKEY · ")
-                        Text(title)
-                    }
-                    .font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, 4)
                 // The gateway is already named behind the sheet; one that is not paired says so here.
                 if !session.known { IssuerHeader(name: session.deployment?.name, host: session.link.host, known: false) }
                 content
                 if let problem = session.problem { Notice(text: problem) }
             }
+            .padding(.top, 18)
             .screen()
         }
         .background(Theme.background)
+        .navigationTitle(title)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             let browserOffered = session.offerBrowser || !session.nativePasskey
             if deciding || browserOffered {
@@ -186,22 +177,43 @@ struct Loading: View {
     }
 }
 
+// Reject and Approve as the system draws them: glass on iOS 26 and later, bordered before.
 struct DecisionButtons: View {
     let working: Bool
     let canApprove: Bool
     let decide: (Decision) -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
-            Button { decide(.reject) } label: { Text("Reject") }
-                .buttonStyle(QuietButtonStyle(color: Theme.danger))
-                .disabled(working)
-                .frame(maxWidth: 132)
-            Button { decide(.approve) } label: {
-                if working { ProgressView().tint(.black) } else { Label("Approve", systemImage: Biometry.symbol) }
+        HStack(spacing: 12) {
+            Button(role: .destructive) { decide(.reject) } label: {
+                Text("Reject").frame(maxWidth: .infinity)
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .nativeButton(prominent: false)
+            .foregroundStyle(.red)
+            .disabled(working)
+            Button { decide(.approve) } label: {
+                Group {
+                    if working { ProgressView() } else { Label("Approve", systemImage: Biometry.symbol) }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .nativeButton(prominent: true)
+            .tint(.green)
             .disabled(working || !canApprove)
+        }
+        .controlSize(.large)
+        .buttonBorderShape(.capsule)
+        .fontWeight(.semibold)
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func nativeButton(prominent: Bool) -> some View {
+        if #available(iOS 26, *) {
+            if prominent { self.buttonStyle(.glassProminent) } else { self.buttonStyle(.glass) }
+        } else {
+            if prominent { self.buttonStyle(.borderedProminent) } else { self.buttonStyle(.bordered) }
         }
     }
 }
