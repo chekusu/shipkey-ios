@@ -19,7 +19,6 @@ struct GatewayTab: View {
         }
         .background(Theme.background)
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $model.gatewayMenu) { GatewayMenu() }
     }
 }
 
