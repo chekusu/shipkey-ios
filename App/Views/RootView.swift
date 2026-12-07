@@ -16,6 +16,7 @@ struct RootView: View {
         case .issuer(let api): AgentsView(api: api)
         case .vault(let api): VaultView(api: api)
         case .approverKey: ApproverKeyView()
+        case .activity(let entry): ActivityView(entry: entry)
         }
     }
 
@@ -42,6 +43,9 @@ struct RootView: View {
             .tag(HomeTab.keys)
         }
         .sheet(isPresented: $model.scanning) { ScanSheet() }
+        // The gateway menu opens from the header on both tabs, so it hangs here, not on one tab: a sheet on a tab
+        // that is not showing waits until that tab is shown again.
+        .sheet(isPresented: $model.gatewayMenu) { GatewayMenu() }
         // A request, from a notification, a link or the chat: most of the screen, over the chat, not a page of its own.
         .sheet(item: $model.presented) { route in
             NavigationStack { destination(route) }

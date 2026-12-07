@@ -19,7 +19,6 @@ struct GatewayTab: View {
         }
         .background(Theme.background)
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $model.gatewayMenu) { GatewayMenu() }
     }
 }
 
@@ -241,11 +240,12 @@ private struct Eyebrow: View {
 // A decision made before: what was asked, and one line for how it ended.
 private struct HistoryMessage: View {
     let entry: Activity
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         Message(who: entry.who, deploy: entry.kind == .deploy) {
             Eyebrow(text: entry.kind == .deploy ? Text("Deploy") : Text("Credentials"))
-            Text(entry.title).font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+            Text(entry.headline).font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
             if !entry.permissions.isEmpty { PermissionTiles(items: entry.permissions, size: 30) }
             Label {
                 Text(entry.approved ? "You approved · \(entry.at.formatted(date: .omitted, time: .shortened))" : "You rejected · \(entry.at.formatted(date: .omitted, time: .shortened))")
@@ -254,6 +254,8 @@ private struct HistoryMessage: View {
             }
             .font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
         }
+        .contentShape(Rectangle())
+        .onTapGesture { model.presented = .activity(entry) }
     }
 }
 

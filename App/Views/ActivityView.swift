@@ -1,0 +1,71 @@
+import SwiftUI
+import ShipkeyKit
+
+// A decision already made, read again from the chat: the same sheet as when it was asked, without the buttons.
+// It is drawn from what this iPhone kept when it decided, so it opens at once and without the network.
+struct ActivityView: View {
+    let entry: Activity
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.gap) {
+                HStack(alignment: .center, spacing: 14) {
+                    AgentAvatar(name: entry.who, size: 56, deploy: entry.kind == .deploy)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(entry.who).font(.title2.monospaced().weight(.semibold)).foregroundStyle(Theme.text)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                        Text(entry.kind == .deploy ? "Deploy" : "Credentials").font(.subheadline).foregroundStyle(Theme.muted)
+                    }
+                    Spacer(minLength: 0)
+                }
+                Label {
+                    Text(entry.approved
+                         ? "You approved · \(entry.at.formatted(date: .abbreviated, time: .shortened))"
+                         : "You rejected · \(entry.at.formatted(date: .abbreviated, time: .shortened))")
+                } icon: {
+                    Image(systemName: entry.approved ? "checkmark.circle.fill" : "xmark.circle.fill")
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(entry.approved ? Theme.green : Theme.danger)
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .background((entry.approved ? Theme.green : Theme.danger).opacity(0.12), in: Capsule())
+                if let why = entry.why, !why.isEmpty {
+                    Text("“\(why)”")
+                        .font(.body).foregroundStyle(Theme.text)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16).padding(.vertical, 12)
+                        .background(Theme.raised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .textSelection(.enabled)
+                }
+                Text(entry.headline).font(.headline).foregroundStyle(Theme.text)
+                if entry.from != nil || entry.code != nil {
+                    HStack(spacing: 16) {
+                        if let from = entry.from?.split(separator: ",").first {
+                            Label(String(from), systemImage: entry.kind == .deploy ? "arrow.triangle.branch" : "mappin.and.ellipse")
+                        }
+                        if let code = entry.code { Text(code).font(.subheadline.monospaced()) }
+                    }
+                    .font(.subheadline).foregroundStyle(Theme.muted)
+                    .labelStyle(TightLabel())
+                }
+                if !entry.permissions.isEmpty {
+                    PermissionTiles(items: entry.permissions, size: 48, showSub: true).padding(.leading, 4)
+                }
+            }
+            .padding(.top, 18)
+            .screen()
+        }
+        .background(Theme.background)
+        .navigationTitle(entry.kind == .deploy ? Text("Deploy") : Text("Credentials"))
+        .toolbar(.hidden, for: .navigationBar)
+        .overlay(alignment: .topTrailing) {
+            Button { dismiss() } label: {
+                Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(Theme.muted)
+                    .frame(width: 30, height: 30).background(Theme.raised, in: Circle())
+            }
+            .accessibilityLabel(Text("Close"))
+            .padding(.trailing, Theme.margin).padding(.top, 12)
+        }
+    }
+}

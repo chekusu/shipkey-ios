@@ -84,7 +84,9 @@ extension ApprovalSession {
         let permissions = grant.manifest.map(Permissions.all) ?? []
         model.record(Activity(
             id: grant.id, api: link.api.absoluteString, kind: .grant, who: grant.env,
-            title: Activity.summary(permissions), permissions: permissions, approved: grant.isGranted, at: .now
+            title: Activity.summary(permissions), permissions: permissions, approved: grant.isGranted, at: .now,
+            why: grant.why ?? grant.note, from: grant.requestedFrom,
+            code: { if case .grant(let code) = link.kind { return code } else { return nil } }()
         ))
     }
 
@@ -93,12 +95,16 @@ extension ApprovalSession {
         model.record(Activity(
             id: deploy.id, api: link.api.absoluteString, kind: .deploy, who: deploy.rule,
             title: "\(deploy.repository) · \(String(deploy.sha.prefix(7)))", permissions: Permissions.of(deploy.cloudflare ?? []),
-            approved: deploy.status == "approved" || deploy.status == "used", at: .now
+            approved: deploy.status == "approved" || deploy.status == "used", at: .now,
+            from: deploy.ref.replacingOccurrences(of: "refs/heads/", with: ""), code: String(deploy.sha.prefix(7))
         ))
     }
 }
 
 extension Activity {
+    // The line a decision shows, in today's language: a grant's is made again from what it gave.
+    var headline: String { kind == .grant && !permissions.isEmpty ? Activity.summary(permissions) : title }
+
     // "OpenAI, Workers and 2 more": what a request asks for, in a line.
     static func summary(_ permissions: [Permission]) -> String {
         let names = permissions.map(\.label).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
