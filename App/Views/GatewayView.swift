@@ -411,6 +411,15 @@ struct GatewayWelcome: View {
                             .buttonStyle(PrimaryButtonStyle())
                     }
                 }
+                if !model.demo && !model.demoHost.isEmpty {
+                    Card {
+                        Hero(icon: "play.circle.fill", title: Text("No gateway yet?"))
+                        Text("Pair with a demo gateway to see what the app does. Its requests are made up: nothing is sent to anyone's agents and nothing is signed.")
+                            .font(.footnote).foregroundStyle(Theme.muted)
+                        Button { model.open("https://\(model.demoHost)/pair") } label: { Label("Try the demo gateway", systemImage: "play.fill") }
+                            .buttonStyle(QuietButtonStyle())
+                    }
+                }
                 if model.demo {
                     Block(title: "Try it", spacing: 10) {
                         Button { model.open(Demo.grantLink) } label: {

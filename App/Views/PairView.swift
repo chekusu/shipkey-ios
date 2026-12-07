@@ -30,6 +30,9 @@ struct PairView: View {
                     Field("Name", name)
                     Field("Key fingerprint", fingerprint, mono: true, oneLine: true)
                 }
+                if model.isDemoGateway(link.host) {
+                    Notice(text: String(localized: "This is a demo gateway. Its requests are made up: nothing is sent to anyone's agents and nothing is signed."), color: Theme.green)
+                }
                 if already { Notice(text: String(localized: "This iPhone is already paired with this issuer."), color: Theme.green) }
                 if let problem { Notice(text: problem) }
             }
@@ -39,7 +42,7 @@ struct PairView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             ActionBar {
                 Button { Task { await pair() } } label: {
-                    if working { ProgressView().tint(.black) } else { Label(already ? String(localized: "Pair again") : String(localized: "Pair with passkey"), systemImage: Biometry.symbol) }
+                    if working { ProgressView().tint(.black) } else { Label(already ? String(localized: "Pair again") : model.isDemoGateway(link.host) ? String(localized: "Pair with the demo") : String(localized: "Pair with passkey"), systemImage: model.isDemoGateway(link.host) ? "play.fill" : Biometry.symbol) }
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(working || !loaded)

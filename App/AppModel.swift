@@ -96,6 +96,21 @@ final class AppModel {
         didSet { store.set(preferApproverKey, forKey: "approver.prefer") }
     }
 
+    // A demo gateway this build offers on its first screen (Config/Shipkey.xcconfig, SHIPKEY_DEMO): a host that runs
+    // the shipkey demo issuer. Its requests are made up and it checks no signature, so the app asks for none there:
+    // no passkey, no Face ID, and never this phone's own key. Empty in a build that offers no demo.
+    let demoHost = (Bundle.main.object(forInfoDictionaryKey: "ShipkeyDemo") as? String ?? "").lowercased()
+
+    func isDemoGateway(_ host: String?) -> Bool {
+        guard let host = host?.lowercased(), !demoHost.isEmpty else { return false }
+        return host == demoHost
+    }
+
+    // Options that say they are a demo's, from the demo host this build names and for that host only.
+    private func isDemo(_ options: AssertionOptions) -> Bool {
+        options.demo == true && isDemoGateway(options.publicKey.rpId)
+    }
+
     private let store = UserDefaults.standard
     private let passkeys = PasskeySigner()
     private var deviceKey: P256Signer?
@@ -243,7 +258,7 @@ final class AppModel {
 
     // Whether this phone can sign what an issuer asks without leaving the app.
     func canSign(_ options: AssertionOptions) -> Bool {
-        approver(for: options) != nil || canUsePasskey(rpId: options.publicKey.rpId)
+        isDemo(options) || approver(for: options) != nil || canUsePasskey(rpId: options.publicKey.rpId)
     }
 
     // An approver's signature over the issuer's challenge: this phone's own key where the issuer lists it, else a
@@ -254,6 +269,11 @@ final class AppModel {
     // issuer's RP ID and challenge would otherwise get a signature the other one accepts.
     func sign(_ options: AssertionOptions, at host: String?) async throws -> AssertionCredential {
         if demo { return Demo.credential() }
+        if isDemo(options) {
+            // Nothing is signed for a demo gateway: a placeholder no real issuer would take.
+            guard isDemoGateway(host) else { throw SignError.notHere }
+            return Demo.credential()
+        }
         if let key = approver(for: options) {
             // WebAuthn's own rule: the RP ID is the host asked, or a parent domain of it.
             let rpId = options.publicKey.rpId.lowercased()

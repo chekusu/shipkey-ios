@@ -10,6 +10,10 @@ DEVELOPMENT_TEAM =
 // is set). Issuers on any other domain are approved on their own page, in the in-app browser.
 SHIPKEY_DOMAIN = issuer.example.com
 
+// Optional: the host of a shipkey demo issuer (packages/demo in the shipkey repository). When set, an unpaired app
+// offers "Try the demo gateway", and asks for no passkey there: its requests are made up. Empty: no demo offered.
+SHIPKEY_DEMO =
+
 // Push notifications: Apple's sandbox for builds run from Xcode, production for archives.
 APS_ENVIRONMENT = development
 APS_ENVIRONMENT[config=Release] = production

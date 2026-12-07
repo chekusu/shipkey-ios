@@ -15,6 +15,7 @@ public struct DeploymentInfo: Codable, Hashable, Sendable {
     public let deployApprovals: Bool
     public let apps: [String]
     public let provisioner: String?     // where its provisioner answers, if it has one
+    public let demo: Bool?              // a demo issuer: made-up requests, nothing issued
 }
 
 public struct CloudflarePolicy: Codable, Hashable, Sendable {
@@ -177,6 +178,9 @@ public struct AssertionOptions: Codable, Hashable, Sendable {
         public let allowCredentials: [Credential]
     }
     public let publicKey: PublicKey
+    // Set by a demo issuer (packages/demo in the shipkey repository): its requests are made up and it checks no
+    // signature. The app honours it only for the one demo host its build names.
+    public let demo: Bool?
 }
 
 // A passkey's answer, in the shape the approval page posts.

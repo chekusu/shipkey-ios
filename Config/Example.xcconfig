@@ -10,3 +10,7 @@ DEVELOPMENT_TEAM = ABCDE12345
 // For an issuer on any other domain the app opens the issuer's approval page in the in-app browser instead
 // (docs/design.md, "Passkeys and domains").
 SHIPKEY_DOMAIN = issuer.example.com
+
+// Optional: the host of a shipkey demo issuer you run (packages/demo in the shipkey repository), offered on the
+// first screen of an unpaired app. Leave it out to offer none.
+// SHIPKEY_DEMO = demo.example.com
