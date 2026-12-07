@@ -198,6 +198,7 @@ struct DecisionButtons: View {
                 Text("Reject").frame(maxWidth: .infinity)
             }
             .nativeButton(prominent: false)
+            .foregroundStyle(.red)
             .disabled(working)
             Button { decide(.approve) } label: {
                 Group {
