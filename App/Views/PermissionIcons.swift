@@ -153,12 +153,15 @@ struct PermissionTile: View {
                             .offset(x: size * 0.12, y: size * 0.12)
                     }
                 }
-            Text(permission.label).font(.system(size: 10.5, weight: .medium)).foregroundStyle(Theme.text.opacity(0.85)).lineLimit(1)
+            // Where there is room (a whole request), a name that must be read exactly is shown in full in its place.
             if showSub, let sub = permission.sub {
-                Text(sub).font(.system(size: 9, design: .monospaced)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.middle)
+                Text(sub).font(.system(size: 10.5, weight: .medium, design: .monospaced)).foregroundStyle(Theme.text.opacity(0.85))
+                    .lineLimit(1).minimumScaleFactor(0.75).truncationMode(.middle)
+            } else {
+                Text(permission.label).font(.system(size: 10.5, weight: .medium)).foregroundStyle(Theme.text.opacity(0.85)).lineLimit(1)
             }
         }
-        .frame(width: showSub ? 74 : max(52, size + 14))
+        .frame(width: showSub ? 84 : max(52, size + 14))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(permission.write ? "\(permission.sub ?? permission.label), \(String(localized: "may write"))" : (permission.sub ?? permission.label)))
     }

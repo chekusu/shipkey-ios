@@ -90,10 +90,11 @@ struct GrantView: View {
         .labelStyle(TightLabel())
         if let manifest = request.manifest {
             ForEach(Array(Permissions.of(manifest).enumerated()), id: \.offset) { _, entry in
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 10) {
                     Label(label(entry.group), systemImage: symbol(entry.group))
                         .font(.subheadline).foregroundStyle(Theme.muted).labelStyle(TightLabel())
-                    PermissionTiles(items: entry.items, size: 48, showSub: entry.items.contains { $0.sub != nil })
+                    PermissionTiles(items: entry.items, size: 48, showSub: true)
+                        .padding(.leading, 4)
                 }
             }
         } else {
