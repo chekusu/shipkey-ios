@@ -45,7 +45,7 @@ struct AgentAvatar: View {
             if deploy {
                 BrandIcon(name: "shippingbox.fill", symbol: true, size: size * 0.5, color: Theme.muted)
             } else if let asset = kind.asset {
-                BrandIcon(name: asset, size: size * 0.56)
+                BrandIcon(name: asset, size: size * 0.64)
             } else {
                 BrandIcon(name: "terminal.fill", symbol: true, size: size * 0.5, color: Theme.muted)
             }

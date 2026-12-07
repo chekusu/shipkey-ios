@@ -67,9 +67,10 @@ struct GatewayHeader: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 2)
-        .padding(.bottom, 22)
-        .background(alignment: .top) {
-            LinearGradient(stops: [.init(color: Theme.background, location: 0.6), .init(color: Theme.background.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+        .padding(.bottom, 34)
+        // The chat scrolls on up under the mark and fades out before it reaches the name.
+        .background {
+            LinearGradient(stops: [.init(color: Theme.background, location: 0.72), .init(color: Theme.background.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea(edges: .top)
                 .allowsHitTesting(false)
         }
@@ -127,7 +128,7 @@ struct GatewayChat: View {
         let items = items
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
-                Color.clear.frame(height: 118)
+                Color.clear.frame(height: 128)
                 if items.isEmpty {
                     quiet
                 }
