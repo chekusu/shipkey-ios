@@ -357,3 +357,13 @@ func when(_ iso: String?) -> String? {
     let day = thisYear ? date.formatted(.dateTime.month(.abbreviated).day().hour().minute()) : date.formatted(date: .abbreviated, time: .shortened)
     return date.formatted(.relative(presentation: .named)) + " · " + day
 }
+
+// An icon and its words, closer together than the system's own label.
+struct TightLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 5) {
+            configuration.icon
+            configuration.title
+        }
+    }
+}

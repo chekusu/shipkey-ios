@@ -135,13 +135,16 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
                 // The brand on every request: the mark moves while the signature is asked for and when it is done.
                 HStack(spacing: 8) {
                     SigningMark(phase: session.phase, size: 22, ring: false)
-                    Text(verbatim: "shipkey").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
-                    Text(verbatim: "·").foregroundStyle(Theme.muted)
-                    Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
+                    HStack(spacing: 0) {
+                        Text(verbatim: "SHIPKEY · ")
+                        Text(title)
+                    }
+                    .font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 4)
-                IssuerHeader(name: session.deployment?.name, host: session.link.host, known: session.known)
+                // The gateway is already named behind the sheet; one that is not paired says so here.
+                if !session.known { IssuerHeader(name: session.deployment?.name, host: session.link.host, known: false) }
                 content
                 if let problem = session.problem { Notice(text: problem) }
             }

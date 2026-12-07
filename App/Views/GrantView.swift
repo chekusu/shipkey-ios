@@ -51,48 +51,71 @@ struct GrantView: View {
 
     @ViewBuilder
     private func details(_ request: GrantRequest) -> some View {
-        // Who asks, why, and what it would get, as icons, first: the rest is below for whoever wants to check.
-        Card {
-            HStack(alignment: .center, spacing: 14) {
-                AgentAvatar(name: request.env, size: 46)
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(request.env).font(.title3.monospaced().weight(.semibold)).foregroundStyle(Theme.text)
-                        .lineLimit(2).minimumScaleFactor(0.8)
-                    Group {
-                        if request.enrolled == true { Badge(text: "Enrolled by code") }
-                        else if request.anonymous == true { Badge(text: "New environment", color: Theme.warn) }
-                        else { Badge(text: "Known environment") }
-                    }
-                    .font(.footnote)
-                }
-                Spacer(minLength: 0)
+        // Who asks and why, one line of where and how long, then what it would get as icons. The rest is folded away.
+        let kind = AgentKind(name: request.env)
+        let standing: String = request.enrolled == true ? String(localized: "Enrolled by code")
+            : request.anonymous == true ? String(localized: "New agent") : String(localized: "Known agent")
+        HStack(alignment: .center, spacing: 14) {
+            AgentAvatar(name: request.env, size: 56)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(request.env).font(.title2.monospaced().weight(.semibold)).foregroundStyle(Theme.text)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Text(kind.title.map { String(localized: "\($0) session") + " · " + standing } ?? standing)
+                    .font(.subheadline)
+                    .foregroundStyle(request.anonymous == true ? Theme.warn : Theme.muted)
             }
-            Rule()
-            why(request.why)
-            Rule()
+            Spacer(minLength: 0)
+        }
+        if let why = request.why, !why.isEmpty {
+            Text("“\(why)”")
+                .font(.body).foregroundStyle(Theme.text)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16).padding(.vertical, 12)
+                .background(Theme.raised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .textSelection(.enabled)
+        } else {
+            Text("The agent gave no reason. Ask it in the session before approving.")
+                .font(.callout).foregroundStyle(Theme.muted)
+        }
+        HStack(spacing: 16) {
+            if let from = request.requestedFrom?.split(separator: ",").first {
+                Label(String(from), systemImage: "mappin.and.ellipse")
+            }
             if let manifest = request.manifest {
-                ForEach(Array(Permissions.of(manifest).enumerated()), id: \.offset) { _, entry in
-                    Stacked(label: Text(label(entry.group))) { PermissionTiles(items: entry.items, size: 40, showSub: entry.items.contains { $0.sub != nil }) }
-                }
-                Label {
-                    Text("Tokens last \(Int(manifest.tokenHours)) hours and renew by themselves for \(Int(manifest.renewDays)) days.")
-                } icon: {
-                    Image(systemName: "clock")
-                }
-                .font(.footnote).foregroundStyle(Theme.muted)
-            } else {
-                Text("The issuer has no manifest for this request.").font(.callout).foregroundStyle(Theme.muted)
+                Label(String(localized: "\(Int(manifest.tokenHours)) hours"), systemImage: "clock")
             }
+            Text(code).font(.subheadline.monospaced())
         }
-        Block(title: "Details") {
-            Field("Account", request.account, mono: true)
-            Field("Asked as", request.requestedEnv != request.env ? request.requestedEnv : nil, mono: true)
-            Field("Profile", request.profile, mono: true)
-            Field("Note", request.note)
-            Field("From", request.requestedFrom)
-            Field("Asked", when(request.createdAt))
-            Field("Check code", code, mono: true)
+        .font(.subheadline).foregroundStyle(Theme.muted)
+        .labelStyle(TightLabel())
+        if let manifest = request.manifest {
+            ForEach(Array(Permissions.of(manifest).enumerated()), id: \.offset) { _, entry in
+                VStack(alignment: .leading, spacing: 8) {
+                    Label(label(entry.group), systemImage: symbol(entry.group))
+                        .font(.subheadline).foregroundStyle(Theme.muted).labelStyle(TightLabel())
+                    PermissionTiles(items: entry.items, size: 48, showSub: entry.items.contains { $0.sub != nil })
+                }
+            }
+        } else {
+            Text("The issuer has no manifest for this request.").font(.callout).foregroundStyle(Theme.muted)
         }
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: 10) {
+                Field("Account", request.account, mono: true)
+                Field("Asked as", request.requestedEnv != request.env ? request.requestedEnv : nil, mono: true)
+                Field("Profile", request.profile, mono: true)
+                Field("Note", request.note)
+                Field("From", request.requestedFrom)
+                Field("Asked", when(request.createdAt))
+                if let manifest = request.manifest {
+                    Field("Renews", String(localized: "for \(Int(manifest.renewDays)) days"))
+                }
+            }
+            .padding(.top, 8)
+        } label: {
+            Text("More details").font(.subheadline).foregroundStyle(Theme.muted)
+        }
+        .tint(Theme.muted)
         if request.manifest != nil, request.manifestCurrent != true {
             Notice(text: String(localized: "The manifest changed after this was asked. It has to be asked again before it can be approved."), color: Theme.warn)
         }
@@ -122,10 +145,21 @@ struct GrantView: View {
         switch group.kind {
         case .gateway: return String(localized: "Model gateway")
         case .jwt: return String(localized: "Signed tokens for")
-        case .cloudflare: return "Cloudflare · " + (group.detail ?? "")
+        case .cloudflare: return group.detail.map { "Cloudflare · " + $0 } ?? "Cloudflare"
         case .tailscale: return "Tailscale"
         case .seal: return String(localized: "Encryption keys")
-        case .reads: return String(localized: "Reads keys of") + " " + (group.detail ?? "")
+        case .reads: return String(localized: "Reads keys") + (group.detail.map { " · " + $0 } ?? "")
+        }
+    }
+
+    private func symbol(_ group: Manifest.Group) -> String {
+        switch group.kind {
+        case .gateway: "sparkles"
+        case .jwt: "checkmark.seal"
+        case .cloudflare: "cloud"
+        case .tailscale: "network"
+        case .seal: "lock"
+        case .reads: "key"
         }
     }
 
