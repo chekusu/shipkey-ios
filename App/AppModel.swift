@@ -31,6 +31,20 @@ enum HomeTab: Hashable {
     case keys
 }
 
+// Something that happened at a gateway, kept on this phone for the group chat: who asked, for what, and what the
+// owner decided here. The issuer keeps no such history for a device, so a decision made elsewhere is not in it.
+struct Activity: Codable, Hashable, Identifiable {
+    enum Kind: String, Codable { case grant, deploy }
+    let id: String              // the request's id
+    let api: String             // the gateway it was at
+    let kind: Kind
+    let who: String             // the environment (an agent) or the deploy rule
+    let title: String           // what it asked for, in a few words
+    let permissions: [Permission]
+    let approved: Bool
+    let at: Date
+}
+
 enum Route: Hashable {
     case link(ApprovalLink)
     case issuer(String)         // a paired issuer, by its api
@@ -46,6 +60,17 @@ final class AppModel {
     var tab = HomeTab.issuer
     var path: [Route] = []          // what is open on the issuer tab: a request, or one issuer of several
     var keysPath: [Route] = []      // what is open on the keys tab
+    var presented: Route?           // a request, over the gateway's chat (most of the screen, not a page of its own)
+    var gatewayMenu = false         // the sheet that switches and disconnects gateways
+    private(set) var activity: [Activity] = []
+    private(set) var details: [String: GrantRequest] = [:]     // a waiting grant's request, by its check code
+    // The gateway the chat shows: the one chosen last, else the first paired.
+    var gatewayAPI: String? {
+        get { paired.first { $0.api == chosenGateway }?.api ?? paired.first?.api }
+        set { chosenGateway = newValue; store.set(newValue, forKey: "gateway.current") }
+    }
+    private var chosenGateway: String?
+    var gateway: PairedIssuer? { gatewayAPI.flatMap(pairedIssuer) }
     var scanning = false            // the sheet that opens a request: the camera, a photo, or its link
     var problem: String?
     private(set) var issuers: [KnownIssuer] = []
@@ -80,12 +105,15 @@ final class AppModel {
         if demo {
             issuers = [KnownIssuer(name: Demo.name, host: Demo.host, api: "https://\(Demo.host)", lastUsed: .now)]
             let arguments = ProcessInfo.processInfo.arguments
-            if arguments.contains("-demo-paired") { paired = [Demo.paired] }
+            if arguments.contains("-demo-paired") { paired = [Demo.paired]; activity = Demo.activity }
+            if arguments.contains("-demo-gateways") { paired = [Demo.paired, Demo.second]; activity = Demo.activity }
             if let at = arguments.firstIndex(of: "-demo-screen"), arguments.indices.contains(at + 1) { Demo.open(arguments[at + 1], in: self) }
             return
         }
         issuers = load("issuers.v1") ?? []
         paired = load("paired.v1") ?? []
+        activity = load("activity.v1") ?? []
+        chosenGateway = store.string(forKey: "gateway.current")
         approverKey = KeychainKey.load(.approver)
     }
 
@@ -97,6 +125,7 @@ final class AppModel {
         guard !demo else { return }
         if let data = try? JSONEncoder().encode(issuers) { store.set(data, forKey: "issuers.v1") }
         if let data = try? JSONEncoder().encode(paired) { store.set(data, forKey: "paired.v1") }
+        if let data = try? JSONEncoder().encode(activity) { store.set(data, forKey: "activity.v1") }
     }
 
     var transport: Transport { demo ? DemoTransport() : URLSessionTransport() }
@@ -121,12 +150,66 @@ final class AppModel {
         problem = String(localized: "That is not a Shipkey approval link.")
     }
 
-    // A request is decided on the issuer tab, over whatever was open there.
+    // A request is decided over the gateway's chat, on a sheet that leaves the chat in sight above it.
     func show(_ link: ApprovalLink) {
+        let covered = scanning || gatewayMenu || presented != nil
         scanning = false
+        gatewayMenu = false
+        presented = nil
         tab = .issuer
-        path = [.link(link)]
+        // One sheet at a time: the one that was up goes down first.
+        if covered {
+            Task {
+                try? await Task.sleep(for: .milliseconds(650))
+                presented = .link(link)
+            }
+        } else {
+            presented = .link(link)
+        }
     }
+
+    // A decision made on this phone, for the chat. The newest last; a few hundred are kept.
+    func record(_ entry: Activity) {
+        activity.removeAll { $0.id == entry.id }
+        activity.append(entry)
+        if activity.count > 300 { activity.removeFirst(activity.count - 300) }
+        save()
+    }
+
+    func activity(at api: String) -> [Activity] { activity.filter { $0.api == api } }
+
+    // A waiting grant's request, for what it asks to show as icons in the chat.
+    func detail(of grant: InboxGrant, at issuer: PairedIssuer) async {
+        guard details[grant.code] == nil, let link = link(for: grant, at: issuer) else { return }
+        details[grant.code] = try? await client(for: link).find(code: grant.code)
+    }
+
+    func detail(_ code: String) -> GrantRequest? { details[code] }
+
+    // MARK: The password manager behind a gateway
+
+    private(set) var vaults: [String: VaultState] = [:]     // by the gateway's api, as last read or changed
+    private var provisioners: [String: DeviceClient] = [:]
+
+    // The gateway's provisioner, where it says it has one on its own host.
+    func provisioner(_ api: String) async throws -> DeviceClient? {
+        if let client = provisioners[api] { return client }
+        guard let issuer = pairedIssuer(api), let origin = URL(string: issuer.origin) else { return nil }
+        guard let address = try await IssuerClient.deployment(origin: origin, transport: transport)?.provisioner,
+              let url = URL(string: address), url.scheme == "https", url.host == origin.host else { return nil }
+        let client = try deviceClient(api: url)
+        provisioners[api] = client
+        return client
+    }
+
+    func loadVault(_ api: String) async throws -> VaultState? {
+        guard let client = try await provisioner(api) else { return nil }
+        let state = try await client.vault()
+        vaults[api] = state
+        return state
+    }
+
+    func setVault(_ api: String, _ state: VaultState?) { vaults[api] = state }
 
     func isKnown(_ link: ApprovalLink) -> Bool {
         let api = link.api.absoluteString
@@ -234,8 +317,24 @@ final class AppModel {
         inboxProblems[api] = nil
         // A screen of this issuer left open in either tab would go on showing what the device may no longer read.
         path.removeAll { $0 == .issuer(api) || $0 == .vault(api) }
+        if chosenGateway == api { chosenGateway = nil }
         keysPath.removeAll { $0 == .issuer(api) || $0 == .vault(api) }
         save()
+    }
+
+    // Tells the issuer this phone no longer wants its list or its notifications. Answers what went wrong, if anything.
+    func unpair(_ api: String) async -> String? {
+        guard let url = URL(string: api) else { return nil }
+        do {
+            try await deviceClient(api: url).unpair()
+        } catch IssuerError.api(_, let code, _) where code == "device_unauthorized" {
+            // Already removed on the issuer's side.
+        } catch {
+            // The issuer still has this device and would keep notifying it: stay paired so it can be tried again.
+            return describe(error)
+        }
+        didUnpair(api)
+        return nil
     }
 
     private var pushRegistration: PushRegistration? {
@@ -283,12 +382,16 @@ final class AppModel {
                 inboxProblems[issuer.api] = describe(error)
             }
         }
+        for issuer in paired {
+            for grant in inboxes[issuer.api]?.grants ?? [] { await detail(of: grant, at: issuer) }
+        }
         let waiting = inboxes.values.reduce(0) { $0 + $1.grants.count + $1.deploys.count }
         if !demo { try? await UNUserNotificationCenter.current().setBadgeCount(waiting) }
     }
 
     func inbox(_ api: String) -> Inbox? { inboxes[api] }
     var waiting: Int { inboxes.values.reduce(0) { $0 + $1.grants.count + $1.deploys.count } }
+    func waiting(at api: String) -> Int { inboxes[api].map { $0.grants.count + $0.deploys.count } ?? 0 }
     func inboxProblem(_ api: String) -> String? { inboxProblems[api] }
 
     func link(for grant: InboxGrant, at issuer: PairedIssuer) -> ApprovalLink? {
@@ -315,6 +418,10 @@ final class AppModel {
                 return
             }
         }
-        path = []
+        presented = nil
     }
+}
+
+extension Route: Identifiable {
+    var id: Self { self }
 }

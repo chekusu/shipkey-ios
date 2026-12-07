@@ -38,10 +38,14 @@ struct DeployView: View {
 
     private func decide(_ decision: Decision) async {
         let answer = await session.decide(
+            decision,
             options: { try await session.client.options(deploy: id, decision) },
             send: { try await session.client.decide(deploy: id, decision, credential: $0) }
         )
-        if let answer { deploy = answer }
+        if let answer {
+            deploy = answer
+            session.record(answer)
+        }
     }
 
     private func state(_ status: String) -> (LocalizedStringKey, Color) {
@@ -87,7 +91,7 @@ struct DeployView: View {
         Block(title: "What its token may do") {
             if let policies = deploy.cloudflare {
                 ForEach(policies, id: \.self) { policy in
-                    Stacked(label: Text(policy.scopeText)) { Chips(items: policy.permissions) }
+                    Stacked(label: Text(verbatim: "Cloudflare · " + policy.scopeText)) { PermissionTiles(items: Permissions.of([policy]), size: 40) }
                 }
                 if let minutes = deploy.minutes {
                     Rule()
