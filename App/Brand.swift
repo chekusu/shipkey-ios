@@ -99,7 +99,7 @@ struct SigningMark: View {
     private struct Look {
         var keyX: CGFloat = 0
         var keyTurn: CGFloat = 1          // the key's height as it turns: 1 flat, 0 edge-on, -1 turned over
-        var keyShade = 1.0
+        var keyShade: Double = 1
         var scale: CGFloat = 1
         var shake: CGFloat = 0
         var color = Theme.text
@@ -107,7 +107,7 @@ struct SigningMark: View {
     }
 
     // Where everything is `t` seconds into the phase. The numbers match the preview in the design thread
-    // (signing-animation.mp4): the key probes the loop, then is pushed home and turned, or bounces back.
+    // (signing-animation.mp4): the key probes the loop, then is pushed home and turned, or will not turn.
     private func look(at t: Double) -> Look {
         var look = Look()
         func ease(_ x: Double) -> CGFloat { CGFloat(x < 0 ? 0 : x > 1 ? 1 : (1 - cos(x * .pi)) / 2) }
@@ -138,6 +138,7 @@ struct SigningMark: View {
             if t > 0.15 && t < 0.6 { look.shake = 6 * CGFloat(sin((t - 0.15) / 0.1 * .pi)) * CGFloat(1 - (t - 0.15) / 0.45) }
             look.color = t > 0.2 && t < 0.75 ? Theme.danger : Theme.text
             if t > 1.4 { look.keyX = 0 }
+        }
         return look
     }
 }
