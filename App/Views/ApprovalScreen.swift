@@ -132,25 +132,16 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.gap) {
-                // The brand on every request: the mark moves while the signature is asked for and when it is done.
-                HStack(spacing: 8) {
-                    SigningMark(phase: session.phase, size: 22, ring: false)
-                    HStack(spacing: 0) {
-                        Text(verbatim: "SHIPKEY · ")
-                        Text(title)
-                    }
-                    .font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, 4)
                 // The gateway is already named behind the sheet; one that is not paired says so here.
                 if !session.known { IssuerHeader(name: session.deployment?.name, host: session.link.host, known: false) }
                 content
                 if let problem = session.problem { Notice(text: problem) }
             }
+            .padding(.top, 6)
             .screen()
         }
         .background(Theme.background)
+        .navigationTitle(title)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             let browserOffered = session.offerBrowser || !session.nativePasskey
             if deciding || browserOffered {
