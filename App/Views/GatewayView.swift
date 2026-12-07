@@ -245,7 +245,7 @@ private struct HistoryMessage: View {
     var body: some View {
         Message(who: entry.who, deploy: entry.kind == .deploy) {
             Eyebrow(text: entry.kind == .deploy ? Text("Deploy") : Text("Credentials"))
-            Text(entry.title).font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+            Text(entry.headline).font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
             if !entry.permissions.isEmpty { PermissionTiles(items: entry.permissions, size: 30) }
             Label {
                 Text(entry.approved ? "You approved · \(entry.at.formatted(date: .omitted, time: .shortened))" : "You rejected · \(entry.at.formatted(date: .omitted, time: .shortened))")

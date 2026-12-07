@@ -38,7 +38,7 @@ struct ActivityView: View {
                         .background(Theme.raised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .textSelection(.enabled)
                 }
-                Text(entry.title).font(.headline).foregroundStyle(Theme.text)
+                Text(entry.headline).font(.headline).foregroundStyle(Theme.text)
                 if entry.from != nil || entry.code != nil {
                     HStack(spacing: 16) {
                         if let from = entry.from?.split(separator: ",").first {
