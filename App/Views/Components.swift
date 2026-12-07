@@ -205,19 +205,24 @@ extension Hero where Below == EmptyView {
 // How something ended: one large mark, what happened, and what it means.
 struct Outcome: View {
     let icon: String
+    var mark = false            // the shipkey mark, unlocked, instead of the icon
     var color = Theme.green
     let title: String
     let detail: String
 
     var body: some View {
         VStack(spacing: 10) {
-            Image(systemName: icon)
-                .font(.system(size: 34, weight: .semibold))
-                .foregroundStyle(color)
-                .frame(width: 76, height: 76)
-                .background(color.opacity(0.13), in: Circle())
-                .padding(.bottom, 6)
-                .accessibilityHidden(true)
+            if mark {
+                SigningMark(phase: .done, size: 64).padding(.bottom, 2)
+            } else {
+                Image(systemName: icon)
+                    .font(.system(size: 34, weight: .semibold))
+                    .foregroundStyle(color)
+                    .frame(width: 76, height: 76)
+                    .background(color.opacity(0.13), in: Circle())
+                    .padding(.bottom, 6)
+                    .accessibilityHidden(true)
+            }
             Text(title).font(.title2.weight(.semibold)).foregroundStyle(Theme.text)
             Text(detail).font(.callout).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
         }

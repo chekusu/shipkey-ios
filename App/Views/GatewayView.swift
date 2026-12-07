@@ -1,0 +1,532 @@
+import SwiftUI
+import ShipkeyKit
+
+// The first tab: the gateway as a group chat. The shipkey mark sits on top with the gateway's name under it; the agents
+// that hold credentials from it are the members, each saying what it asks for and what was decided before. Nobody
+// talks here: there is no agent behind the chat, only requests and decisions.
+struct GatewayTab: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        ZStack(alignment: .top) {
+            if let gateway = model.gateway {
+                GatewayChat(issuer: gateway).id(gateway.api)
+            } else {
+                GatewayWelcome()
+            }
+            GatewayHeader()
+        }
+        .background(Theme.background)
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $model.gatewayMenu) { GatewayMenu() }
+    }
+}
+
+// The top: the mark, and under it the gateway's name, which turns into a notice while something waits. A tap on it
+// opens the gateways; the scanner is at the right.
+struct GatewayHeader: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let waiting = model.gatewayAPI.map(model.waiting(at:)) ?? 0
+        VStack(spacing: 0) {
+            SigningMark(size: 52, ring: false)
+                .overlay(alignment: .topTrailing) {
+                    if waiting > 0 {
+                        Circle().fill(Color.red).frame(width: 12, height: 12)
+                            .overlay(Circle().stroke(Theme.background, lineWidth: 2))
+                            .offset(x: -8, y: 8)
+                    }
+                }
+                .zIndex(1)
+            Button { if model.gateway != nil { model.gatewayMenu = true } else { model.scanning = true } } label: {
+                HStack(spacing: 6) {
+                    if waiting > 0 {
+                        Circle().fill(Theme.warn).frame(width: 7, height: 7)
+                        Text("\(waiting) waiting for you")
+                    } else if let gateway = model.gateway {
+                        Text(gateway.name).lineLimit(1)
+                    } else {
+                        Text("Pair a gateway")
+                    }
+                    Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).opacity(0.6)
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(waiting > 0 ? Color(red: 0.99, green: 0.9, blue: 0.54) : Theme.text)
+                .padding(.horizontal, 13).padding(.vertical, 6)
+                .background(waiting > 0 ? AnyShapeStyle(Theme.warn.opacity(0.16)) : AnyShapeStyle(.ultraThinMaterial), in: Capsule())
+                .overlay(Capsule().stroke(waiting > 0 ? Theme.warn.opacity(0.45) : Theme.line))
+            }
+            .buttonStyle(.plain)
+            .padding(.top, -6)
+            .accessibilityHint(Text("Switches or disconnects gateways"))
+            if let gateway = model.gateway {
+                Text(gateway.host).font(.caption2.monospaced()).foregroundStyle(Theme.muted).lineLimit(1).padding(.top, 3)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 2)
+        .padding(.bottom, 22)
+        .background(alignment: .top) {
+            LinearGradient(stops: [.init(color: Theme.background, location: 0.6), .init(color: Theme.background.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea(edges: .top)
+                .allowsHitTesting(false)
+        }
+        .overlay(alignment: .topTrailing) {
+            Button { model.scanning = true } label: {
+                Image(systemName: "qrcode.viewfinder").font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.green)
+                    .frame(width: 40, height: 40)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .overlay(Circle().stroke(Theme.line))
+            }
+            .accessibilityLabel(Text("Scan a QR code"))
+            .padding(.trailing, Theme.margin)
+            .padding(.top, 8)
+        }
+    }
+}
+
+// One line of the chat: a decision made before, or a request that waits.
+private enum FeedItem: Identifiable {
+    case done(Activity)
+    case grant(InboxGrant)
+    case deploy(InboxDeploy)
+
+    var id: String {
+        switch self {
+        case .done(let entry): "a-" + entry.id
+        case .grant(let grant): "g-" + grant.id
+        case .deploy(let deploy): "d-" + deploy.id
+        }
+    }
+
+    var date: Date {
+        switch self {
+        case .done(let entry): entry.at
+        case .grant(let grant): Timestamp.date(grant.createdAt) ?? .now
+        case .deploy(let deploy): Timestamp.date(deploy.createdAt) ?? .now
+        }
+    }
+}
+
+struct GatewayChat: View {
+    let issuer: PairedIssuer
+    @Environment(AppModel.self) private var model
+
+    private var items: [FeedItem] {
+        let inbox = model.inbox(issuer.api)
+        let waiting = Set((inbox?.grants.map(\.id) ?? []) + (inbox?.deploys.map(\.id) ?? []))
+        var items = model.activity(at: issuer.api).filter { !waiting.contains($0.id) }.map(FeedItem.done)
+        items += (inbox?.grants ?? []).map(FeedItem.grant)
+        items += (inbox?.deploys ?? []).map(FeedItem.deploy)
+        return items.sorted { $0.date < $1.date }
+    }
+
+    var body: some View {
+        let items = items
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 12) {
+                Color.clear.frame(height: 118)
+                if items.isEmpty {
+                    quiet
+                }
+                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                    if index == 0 || !Calendar.current.isDate(items[index - 1].date, inSameDayAs: item.date) {
+                        DaySeparator(date: item.date)
+                    }
+                    switch item {
+                    case .done(let entry): HistoryMessage(entry: entry)
+                    case .grant(let grant): PendingGrant(grant: grant, issuer: issuer)
+                    case .deploy(let deploy): PendingDeploy(deploy: deploy, issuer: issuer)
+                    }
+                }
+                if let problem = model.inboxProblem(issuer.api) {
+                    Notice(text: problem, color: Theme.warn)
+                } else if let note = pushNote {
+                    Text(note).font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity).multilineTextAlignment(.center)
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.bottom, 16)
+        }
+        .defaultScrollAnchor(.bottom)
+        .refreshable { await model.refresh() }
+    }
+
+    private var quiet: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "bubble.left.and.bubble.right").font(.title2).foregroundStyle(Theme.muted)
+            Text("Nothing here yet").font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+            Text("When an agent asks this gateway for credentials, it says so here and you approve in the chat.")
+                .font(.footnote).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 120)
+        .padding(.horizontal, 24)
+    }
+
+    // Why no notification comes, when none does.
+    private var pushNote: LocalizedStringKey? {
+        guard let inbox = model.inbox(issuer.api) else { return nil }
+        if inbox.pushConfigured == false { return "This issuer has no push key, so it sends no notifications. Pull down to refresh." }
+        if inbox.device.push != true { return "Notifications are off for this iPhone. Turn them on in Settings to be told when a request arrives." }
+        return nil
+    }
+}
+
+private struct DaySeparator: View {
+    let date: Date
+
+    var body: some View {
+        Group {
+            if Calendar.current.isDateInToday(date) {
+                Text("Today \(date.formatted(date: .omitted, time: .shortened))")
+            } else if Calendar.current.isDateInYesterday(date) {
+                Text("Yesterday")
+            } else {
+                Text(date.formatted(.dateTime.month(.abbreviated).day()))
+            }
+        }
+        .font(.caption).foregroundStyle(Theme.muted)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 6)
+    }
+}
+
+// An agent's message: its face, its name, and a card under it.
+private struct Message<Content: View>: View {
+    let who: String
+    var deploy = false
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            AgentAvatar(name: who, deploy: deploy)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 4) {
+                    Text(who).font(.caption.monospaced()).foregroundStyle(Theme.text.opacity(0.8)).lineLimit(1)
+                    if deploy {
+                        Text(verbatim: "·").foregroundStyle(Theme.muted)
+                        Text("Deploy").font(.caption).foregroundStyle(Theme.muted)
+                    } else if let title = AgentKind(name: who).title {
+                        Text(verbatim: "· \(title)").font(.caption).foregroundStyle(Theme.muted)
+                    }
+                }
+                .padding(.leading, 4)
+                VStack(alignment: .leading, spacing: 8) { content }
+                    .padding(.horizontal, 14).padding(.vertical, 12)
+                    .frame(maxWidth: 300, alignment: .leading)
+                    .background(Color(white: 0.11), in: UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 18, bottomTrailingRadius: 18, topTrailingRadius: 18, style: .continuous))
+                    .overlay(UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 18, bottomTrailingRadius: 18, topTrailingRadius: 18, style: .continuous).stroke(Theme.line))
+            }
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+// The small grey line on top of a card: what it is.
+private struct Eyebrow: View {
+    let text: Text
+    var color = Theme.muted
+
+    var body: some View { text.font(.caption).foregroundStyle(color) }
+}
+
+// A decision made before: what was asked, and one line for how it ended.
+private struct HistoryMessage: View {
+    let entry: Activity
+
+    var body: some View {
+        Message(who: entry.who, deploy: entry.kind == .deploy) {
+            Eyebrow(text: entry.kind == .deploy ? Text("Deploy") : Text("Credentials"))
+            Text(entry.title).font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+            if !entry.permissions.isEmpty { PermissionTiles(items: entry.permissions, size: 30) }
+            Label {
+                Text(entry.approved ? "You approved · \(entry.at.formatted(date: .omitted, time: .shortened))" : "You rejected · \(entry.at.formatted(date: .omitted, time: .shortened))")
+            } icon: {
+                Image(systemName: entry.approved ? "checkmark.circle.fill" : "xmark.circle.fill")
+            }
+            .font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
+        }
+    }
+}
+
+// A grant that waits: what it asks for as icons, and the decision right in the chat. A tap on the card opens the
+// whole request.
+private struct PendingGrant: View {
+    let grant: InboxGrant
+    let issuer: PairedIssuer
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let request = model.detail(grant.code)
+        let permissions = request?.manifest.map(Permissions.all) ?? []
+        Message(who: grant.env) {
+            Eyebrow(text: Text("Waiting for you · \(Timestamp.date(grant.createdAt)?.formatted(.relative(presentation: .named)) ?? "")"), color: Theme.warn)
+            Text(permissions.isEmpty ? String(localized: "Asks for credentials") : Activity.summary(permissions))
+                .font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+            if !permissions.isEmpty { PermissionTiles(items: permissions, size: 32) }
+            if let why = grant.why ?? grant.note, !why.isEmpty {
+                Text("“\(why)”").font(.footnote).foregroundStyle(Theme.text.opacity(0.7)).lineLimit(2)
+            }
+            if let link = model.link(for: grant, at: issuer) {
+                InlineDecision(link: link, canApprove: request?.manifestCurrent ?? false) { session, decision in
+                    guard let request else { return false }
+                    let answer = await session.decide(
+                        decision,
+                        options: { try await session.client.options(grant: request.id, decision, code: grant.code) },
+                        send: { try await session.client.decide(grant: request.id, decision, code: grant.code, credential: $0) }
+                    )
+                    if let answer { session.record(answer) }
+                    return answer != nil
+                }
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { if let link = model.link(for: grant, at: issuer) { model.show(link) } }
+    }
+}
+
+private struct PendingDeploy: View {
+    let deploy: InboxDeploy
+    let issuer: PairedIssuer
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Message(who: deploy.rule, deploy: true) {
+            Eyebrow(text: Text("Waiting for you · \(Timestamp.date(deploy.createdAt)?.formatted(.relative(presentation: .named)) ?? "")"), color: Theme.warn)
+            Text("Deploy \(deploy.repository)").font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+            Chips(items: [String(deploy.sha.prefix(7))] + (deploy.ref.map { [$0.replacingOccurrences(of: "refs/heads/", with: "")] } ?? []))
+            if let link = model.link(for: deploy, at: issuer) {
+                InlineDecision(link: link, canApprove: true) { session, decision in
+                    let answer = await session.decide(
+                        decision,
+                        options: { try await session.client.options(deploy: deploy.id, decision) },
+                        send: { try await session.client.decide(deploy: deploy.id, decision, credential: $0) }
+                    )
+                    if let answer { session.record(answer) }
+                    return answer != nil
+                }
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { if let link = model.link(for: deploy, at: issuer) { model.show(link) } }
+    }
+}
+
+// Reject and Approve on a card, short capsules. While the signature is asked for, the mark takes their place and
+// moves; once it went through, it unlocks. Where this phone cannot sign, Approve opens the request instead.
+private struct InlineDecision: View {
+    let link: ApprovalLink
+    let canApprove: Bool
+    let decide: (ApprovalSession, Decision) async -> Bool
+    @Environment(AppModel.self) private var model
+    @State private var session: ApprovalSession?
+
+    var body: some View {
+        let session = session ?? ApprovalSession(link: link, model: model)
+        HStack(spacing: 8) {
+            if session.phase == .still {
+                Button { Task { await run(session, .reject) } } label: { Text("Reject") }
+                    .buttonStyle(CapsuleButtonStyle())
+                Button { Task { await run(session, .approve) } } label: { Label("Approve", systemImage: Biometry.symbol) }
+                    .buttonStyle(CapsuleButtonStyle(primary: true))
+                    .disabled(!canApprove)
+            } else {
+                SigningMark(phase: session.phase, size: 26)
+                Text(session.phase == .done ? "Approved" : session.phase == .failed ? "Not signed" : "Waiting for your signature")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(session.phase == .done ? Theme.green : session.phase == .failed ? Theme.danger : Theme.muted)
+            }
+        }
+        .padding(.top, 2)
+        .onAppear { if self.session == nil { self.session = session } }
+    }
+
+    private func run(_ session: ApprovalSession, _ decision: Decision) async {
+        guard session.nativePasskey else {
+            model.show(link)
+            return
+        }
+        let ok = await decide(session, decision)
+        if !ok {
+            if session.offerBrowser || session.problem != nil { model.show(link) }
+            try? await Task.sleep(for: .seconds(1))
+            session.phase = .still
+        }
+    }
+}
+
+// A short capsule on a card: the way out first, the primary last.
+struct CapsuleButtonStyle: ButtonStyle {
+    var primary = false
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, 15)
+            .frame(height: 34)
+            .foregroundStyle(primary ? Color.black : Theme.text)
+            .background(primary ? Theme.green : Color.white.opacity(0.1), in: Capsule())
+            .opacity(enabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+    }
+}
+
+// Not paired yet: one thing to do, and the two ways to do it.
+struct GatewayWelcome: View {
+    @Environment(AppModel.self) private var model
+
+    private var canPairHere: Bool {
+        !model.passkeyDomain.isEmpty && (model.passkeyDomain != "issuer.example.com" || model.demo)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.gap) {
+                Color.clear.frame(height: 110)
+                Card {
+                    Hero(icon: "bell.badge.fill", title: Text("Get told when something waits"))
+                    Text("Pair this iPhone with your gateway: agents' requests show up here as a chat, and a notification tells you. Approving still takes your passkey.")
+                        .font(.footnote).foregroundStyle(Theme.muted)
+                    if canPairHere {
+                        Button { model.open("https://\(model.demo ? Demo.host : model.passkeyDomain)/pair") } label: {
+                            Label("Pair this iPhone", systemImage: "link")
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                        Button { model.scanning = true } label: { Label("Scan a QR code", systemImage: "qrcode.viewfinder") }
+                            .buttonStyle(QuietButtonStyle())
+                    } else {
+                        Button { model.scanning = true } label: { Label("Scan a QR code", systemImage: "qrcode.viewfinder") }
+                            .buttonStyle(PrimaryButtonStyle())
+                    }
+                }
+                if model.demo {
+                    Block(title: "Try it", spacing: 10) {
+                        Button { model.open(Demo.grantLink) } label: {
+                            Row(icon: "key.horizontal.fill", title: Text("An agent asks for credentials"), chevron: true)
+                        }
+                        Rule()
+                        Button { model.open(Demo.deployLink) } label: {
+                            Row(icon: "shippingbox.fill", title: Text("A deploy waits for a yes"), chevron: true)
+                        }
+                    }
+                    .buttonStyle(RowButtonStyle())
+                }
+                Text("Shipkey is open source. It keeps no account and no keys: a decision is signed by your passkey and checked by your own issuer.")
+                    .font(.caption).foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 10)
+            }
+            .screen()
+        }
+    }
+}
+
+// The gateways, from the bottom: a tap switches (when there is more than one), the icon at the end disconnects.
+struct GatewayMenu: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var disconnecting: PairedIssuer?
+    @State private var working = false
+    @State private var problem: String?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(model.paired) { issuer in
+                        HStack(spacing: 12) {
+                            SigningMark(size: 30, ring: false).frame(width: 36, height: 36)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(issuer.name).font(.body.weight(.medium)).foregroundStyle(Theme.text)
+                                Text(issuer.host).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            }
+                            Spacer(minLength: 8)
+                            if model.paired.count > 1, issuer.api == model.gatewayAPI {
+                                Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Theme.green)
+                                    .accessibilityLabel(Text("Shown"))
+                            }
+                            Button { disconnecting = issuer } label: {
+                                Image(systemName: "rectangle.portrait.and.arrow.right")
+                                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.danger)
+                                    .frame(width: 34, height: 34)
+                                    .background(Theme.danger.opacity(0.14), in: Circle())
+                            }
+                            .buttonStyle(.borderless)
+                            .disabled(working)
+                            .accessibilityLabel(Text("Disconnect \(issuer.name)"))
+                        }
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            guard model.paired.count > 1 else { return }
+                            model.gatewayAPI = issuer.api
+                            dismiss()
+                        }
+                    }
+                } footer: {
+                    Text(model.paired.count > 1
+                         ? "Tap a gateway to show it. The icon at the end disconnects this iPhone from it."
+                         : "The icon at the end disconnects this iPhone from the gateway. To add another, scan its QR code.")
+                }
+                Section {
+                    if let api = model.gatewayAPI {
+                        NavigationLink { AgentsView(api: api) } label: {
+                            Label("Agents holding credentials", systemImage: "person.2.fill")
+                        }
+                    }
+                    Button {
+                        dismiss()
+                        model.scanning = true
+                    } label: { Label("Pair another gateway", systemImage: "qrcode.viewfinder") }
+                }
+                let unpaired = model.issuers.filter { known in !model.paired.contains { $0.api == known.api } }
+                if !unpaired.isEmpty {
+                    Section("Used before") {
+                        ForEach(unpaired) { issuer in
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(issuer.name).foregroundStyle(Theme.text)
+                                    Text(issuer.host).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                }
+                                Spacer()
+                                Button("Pair") {
+                                    dismiss()
+                                    model.open("\(issuer.api)/pair")
+                                }
+                                .buttonStyle(PillButtonStyle())
+                            }
+                            .swipeActions { Button("Forget", role: .destructive) { model.forget(issuer) } }
+                        }
+                    }
+                }
+                if let problem { Section { Text(problem).foregroundStyle(Theme.danger) } }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Color(white: 0.11))
+            .navigationTitle(model.paired.count > 1 ? "Gateways" : "Gateway")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+            }
+            .alert("Disconnect this gateway?", isPresented: Binding(get: { disconnecting != nil }, set: { if !$0 { disconnecting = nil } }), presenting: disconnecting) { issuer in
+                Button("Disconnect", role: .destructive) {
+                    Task {
+                        working = true
+                        problem = await model.unpair(issuer.api)
+                        working = false
+                        if problem == nil, model.paired.isEmpty { dismiss() }
+                    }
+                }
+            } message: { _ in
+                Text("This iPhone will no longer list what waits there or get its notifications. Approval links keep working.")
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationBackground(Color(white: 0.11))
+        .preferredColorScheme(.dark)
+    }
+}

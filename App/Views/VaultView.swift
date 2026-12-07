@@ -1,6 +1,7 @@
 import SwiftUI
 import ShipkeyKit
 import UIKit
+import WebKit
 
 // The password manager behind a gateway (docs/design.md, "Password manager to gateway"). The provisioner reads the
 // owner's vault with a service account and writes what changed into the gateway. This screen connects the vault,
@@ -8,6 +9,7 @@ import UIKit
 // signed; a pasted token or key leaves the phone only sealed to the provisioner and is not kept here.
 struct VaultView: View {
     let api: String                     // the paired issuer
+    var kind: VaultKind?                // the password manager tapped on the keys tab, when it is not the one connected
     @Environment(AppModel.self) private var model
     @State private var client: DeviceClient?
     @State private var state: VaultState?
@@ -19,12 +21,27 @@ struct VaultView: View {
     @State private var disconnecting = false
     @State private var removing: KeyPlan?
     @State private var page: BrowserPage?
+    @State private var phase = SigningMark.Phase.still
+    @Environment(\.dismiss) private var dismiss
+
+    // Another password manager than the connected one was tapped: connecting it replaces that one.
+    private var switching: Bool {
+        guard let kind, let vault = state?.vault else { return false }
+        return vault.kind != kind.rawValue
+    }
 
     var body: some View {
         Group {
-            if let state, state.vault == nil || editing {
-                // One step to a screen, with what moves it on at the bottom.
-                VaultSetup(state: state, current: state.vault, working: working, demo: model.demo, outside: problem, cancel: state.vault == nil ? nil : { editing = false }) { request in
+            if let page {
+                InlineBrowser(url: page.url, title: Text("Sign in for the agent"), demo: model.demo) { self.page = nil }
+            } else if let state, state.vault == nil || editing || switching {
+                // One step at a time, in this sheet, with what moves it on at the bottom.
+                VaultSetup(
+                    state: state, kind: switching ? kind! : (state.vault.flatMap { VaultKind(rawValue: $0.kind) } ?? kind ?? .onePassword),
+                    current: switching ? nil : state.vault, replacing: switching ? state.vault : nil,
+                    working: working, phase: phase, demo: model.demo, outside: problem,
+                    cancel: state.vault == nil || switching ? nil : { editing = false }
+                ) { request in
                     Task { await connect(request) }
                 }
             } else {
@@ -51,8 +68,10 @@ struct VaultView: View {
             }
         }
         .background(Theme.background)
-        .navigationTitle("Password manager")
+        .navigationTitle(page != nil ? "" : (state?.vault == nil || switching ? String(localized: "Connect \((switching ? kind : nil)?.short ?? (kind ?? .onePassword).short)") : String(localized: "Password manager")))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(page != nil ? .hidden : .visible, for: .navigationBar)
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         .task { await load() }
         .sheet(isPresented: $planning) {
             if let state, let vault = state.vault {
@@ -61,7 +80,6 @@ struct VaultView: View {
                 }
             }
         }
-        .sheet(item: $page) { SafariView(url: $0.url).ignoresSafeArea() }
         .alert("Disconnect the vault?", isPresented: $disconnecting) {
             Button("Disconnect", role: .destructive) { Task { await disconnect() } }
         } message: {
@@ -166,13 +184,8 @@ struct VaultView: View {
         problem = nil
         defer { loaded = true }
         do {
-            if client == nil {
-                guard let issuer = model.pairedIssuer(api), let origin = URL(string: issuer.origin) else { return }
-                guard let address = try await IssuerClient.deployment(origin: origin, transport: model.transport)?.provisioner,
-                      let url = URL(string: address), url.scheme == "https", url.host == origin.host else { return }
-                client = try model.deviceClient(api: url)
-            }
-            state = try await client?.vault()
+            if client == nil { client = try await model.provisioner(api) }
+            state = try await model.loadVault(api)
         } catch {
             problem = describe(error)
         }
@@ -181,27 +194,39 @@ struct VaultView: View {
     private func signed(_ options: () async throws -> AssertionOptions, then send: (AssertionCredential) async throws -> VaultState) async -> Bool {
         working = true
         problem = nil
+        phase = .waiting
         defer { working = false }
         do {
             let asked = try await options()
             guard model.canSign(asked) else {
                 problem = String(localized: "This build cannot sign for this issuer. Use the issuer's own page.")
+                phase = .still
                 return false
             }
             state = try await send(try await model.sign(asked, at: client?.api.host))
+            model.setVault(api, state)
+            phase = .done
             return true
         } catch SignError.cancelled {
+            phase = .failed
         } catch SignError.unavailable(let reason) {
             problem = String(localized: "The system could not use a passkey here.") + " " + reason
+            phase = .failed
         } catch {
             problem = describe(error)
+            phase = .failed
         }
         return false
     }
 
     private func connect(_ request: VaultRequest) async {
         guard let client else { return }
-        if await signed({ try await client.connectOptions(request) }, then: { try await client.connect(request, credential: $0) }) { editing = false }
+        if await signed({ try await client.connectOptions(request) }, then: { try await client.connect(request, credential: $0) }) {
+            editing = false
+            // Connected: the sheet closes by itself once the mark has unlocked.
+            try? await Task.sleep(for: .seconds(1.6))
+            if state?.vault != nil { dismiss() }
+        }
     }
 
     private func disconnect() async {
@@ -253,17 +278,19 @@ struct PlanBadge: View {
 // browser: the app cannot read that page, and no agent ever makes this account.
 struct VaultSetup: View {
     let state: VaultState
+    let kind: VaultKind
     let current: VaultConnection?
+    var replacing: VaultConnection?     // the vault connected now, which connecting this one replaces
     let working: Bool
+    var phase = SigningMark.Phase.still
     var demo = false
     var outside: String?                // what went wrong with the signature or at the provisioner
     let cancel: (() -> Void)?
     let send: (VaultRequest) -> Void
 
-    enum Step: Int, CaseIterable { case start, account, vault, token, mapping }
+    enum Step: Int, CaseIterable { case account, token, vault, mapping }
 
-    @State private var step = Step.start
-    @State private var kind = VaultKind.onePassword
+    @State private var step = Step.account
     @State private var name = ""
     @State private var token = ""
     @State private var items: [String: String] = [:]        // gateway secret -> item in the vault
@@ -293,8 +320,25 @@ struct VaultSetup: View {
     }
 
     var body: some View {
+        if let page {
+            // The password manager's page opens in this same sheet, not over it: the step stays named on top, and the
+            // token copied there is pasted at the bottom, which takes the walk on to the next step.
+            InlineBrowser(url: page.url, title: Text("Step \(Step.account.rawValue + 1) · Create a service account"), detail: Text(kind.short), demo: demo, paste: { pasted in
+                token = pasted
+                self.page = nil
+                withAnimation(.easeOut(duration: 0.2)) { step = .vault }
+            }) { self.page = nil }
+        } else {
+            steps
+        }
+    }
+
+    private var steps: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.gap) {
+                if let replacing {
+                    Notice(text: String(localized: "Connecting \(kind.short) replaces \(VaultKind(rawValue: replacing.kind)?.short ?? replacing.kind) (\(replacing.name)) for this gateway."), color: Theme.warn)
+                }
                 if current == nil { StepBar(done: step.rawValue + 1, of: Step.allCases.count) }
                 Card {
                     if current == nil { content(step) } else { change }
@@ -309,7 +353,7 @@ struct VaultSetup: View {
         .safeAreaInset(edge: .bottom) {
             ActionBar {
                 HStack(spacing: 10) {
-                    if current == nil, step != .start {
+                    if current == nil, step != .account {
                         Button("Back") { move(-1) }
                             .buttonStyle(QuietButtonStyle())
                             .frame(maxWidth: 120)
@@ -322,7 +366,7 @@ struct VaultSetup: View {
                     }
                     if last {
                         Button { submit() } label: {
-                            if working { ProgressView().tint(.black) } else { Label(current == nil ? String(localized: "Connect with your signature") : String(localized: "Sign the new mapping"), systemImage: Biometry.symbol) }
+                            if working { SigningMark(phase: phase, size: 24, ring: false) } else { Label(current == nil ? String(localized: "Connect with your signature") : String(localized: "Sign the new mapping"), systemImage: Biometry.symbol) }
                         }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!ready)
@@ -334,10 +378,8 @@ struct VaultSetup: View {
                 }
             }
         }
-        .toolbar(.hidden, for: .tabBar)
         .onAppear {
             guard let current else { return }
-            kind = VaultKind(rawValue: current.kind) ?? .onePassword
             name = current.name
             items = Dictionary(current.items.map { ($0.secret, $0.item) }, uniquingKeysWith: { first, _ in first })
             fields = Dictionary(current.items.filter { $0.field != "credential" }.map { ($0.secret, $0.field) }, uniquingKeysWith: { first, _ in first })
@@ -346,28 +388,21 @@ struct VaultSetup: View {
         .onChange(of: working) {
             if !working, current == nil, token.isEmpty, step == .mapping { withAnimation(.easeOut(duration: 0.2)) { step = .token } }
         }
-        .sheet(item: $page) { SafariView(url: $0.url).ignoresSafeArea() }
     }
 
     @ViewBuilder
     private func content(_ step: Step) -> some View {
         switch step {
-        case .start:
-            Hero(icon: "lock.rectangle.stack.fill", tint: Theme.cyan, title: Text("Connect your password manager"))
-            Text("Provider keys stay in your vault. The provisioner reads them with a service account you create and writes them into the gateway; nothing else gets them.")
-                .font(.footnote).foregroundStyle(Theme.muted)
-            Picker("Password manager", selection: $kind) {
-                ForEach(VaultKind.allCases) { Text($0.short).tag($0) }
-            }
-            .pickerStyle(.segmented)
         case .account:
             Hero(icon: "person.badge.key.fill", tint: Theme.cyan, title: Text("Create a service account"))
+            Text("Provider keys stay in your vault. The provisioner reads them with a service account you create and writes them into the gateway; nothing else gets them.")
+                .font(.footnote).foregroundStyle(Theme.muted)
             VStack(alignment: .leading, spacing: 9) {
                 Bullet("Make a vault only for the gateway. A service account cannot be given your personal vault.")
                 Bullet("Create a service account that can read it. Let it write too if keys should be created for you.")
                 Bullet("Copy the token it shows once.")
             }
-            Button { page = BrowserPage(url: kind.page) } label: { Label("Open \(kind.title)", systemImage: "safari") }
+            Button { page = BrowserPage(url: kind.page) } label: { Label("Open \(kind.short)", systemImage: "safari") }
                 .buttonStyle(QuietButtonStyle(color: Theme.green))
         case .vault:
             Hero(icon: "archivebox.fill", tint: Theme.cyan, title: Text("Name the vault"))
@@ -471,6 +506,7 @@ private struct SecretPaste: View {
                 Task { @MainActor in take(pasted) }
             }
             .tint(Theme.green)
+            .buttonBorderShape(.capsule)
         }
     }
 }
@@ -612,7 +648,16 @@ struct PlanSheet: View {
             .onAppear { if providerId.isEmpty { providerId = state.providers.first?.id ?? "" } }
             // A key pasted for one provider is not another provider's.
             .onChange(of: providerId) { value = "" }
-            .sheet(item: $page) { SafariView(url: $0.url).ignoresSafeArea() }
+            // The console opens in this sheet, with the paste at its bottom: no second sheet over this one.
+            .overlay {
+                if let page {
+                    InlineBrowser(url: page.url, title: Text("Create the key"), detail: Text(provider?.name ?? ""), demo: demo, paste: { pasted in
+                        value = pasted
+                        self.page = nil
+                    }) { self.page = nil }
+                    .toolbar(.hidden, for: .navigationBar)
+                }
+            }
         }
         .preferredColorScheme(.dark)
     }
@@ -632,4 +677,78 @@ struct PlanSheet: View {
             problem = String(localized: "This provisioner's key cannot be used to seal the key.")
         }
     }
+}
+
+// A web page inside the sheet that asked for it, never a second sheet over it: what to do there is named on top, with
+// a way back, and when something is to be copied from the page the system's paste button waits at the bottom. It
+// reads the clipboard only when tapped, so no permission prompt comes up. A page that needs the system's own browser
+// (a passkey sign-in, say) opens there from the button at the top right.
+struct InlineBrowser: View {
+    let url: URL
+    let title: Text
+    var detail: Text?
+    var demo = false
+    var paste: ((String) -> Void)?
+    let close: () -> Void
+    @State private var safari = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Button(action: close) {
+                    Image(systemName: "chevron.left").font(.body.weight(.semibold)).foregroundStyle(Theme.text)
+                        .frame(width: 34, height: 34).background(Theme.raised, in: Circle())
+                }
+                .accessibilityLabel(Text("Back to the steps"))
+                VStack(spacing: 1) {
+                    title.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
+                    HStack(spacing: 4) {
+                        Image(systemName: "lock.fill").font(.system(size: 9))
+                        Text(verbatim: url.host ?? "")
+                        if let detail { Text(verbatim: "·"); detail }
+                    }
+                    .font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
+                }
+                .frame(maxWidth: .infinity)
+                Button { safari = true } label: {
+                    Image(systemName: "safari").font(.body.weight(.semibold)).foregroundStyle(Theme.text)
+                        .frame(width: 34, height: 34).background(Theme.raised, in: Circle())
+                }
+                .accessibilityLabel(Text("Open in Safari"))
+            }
+            .padding(.horizontal, Theme.margin)
+            .padding(.top, 12).padding(.bottom, 10)
+            WebPage(url: url)
+            if let paste {
+                VStack(spacing: 8) {
+                    Label("Copy it on the page, then paste it here", systemImage: "doc.on.clipboard")
+                        .font(.footnote).foregroundStyle(Theme.muted)
+                    SecretPaste(demo: demo, take: paste)
+                        .controlSize(.large)
+                }
+                .padding(.horizontal, Theme.margin).padding(.top, 12).padding(.bottom, 10)
+                .frame(maxWidth: .infinity)
+                .background(alignment: .top) { Rule() }
+                .background(.bar)
+            }
+        }
+        .background(Theme.background)
+        .fullScreenCover(isPresented: $safari) { SafariView(url: url).ignoresSafeArea() }
+    }
+}
+
+// The page itself. It keeps its sign-in between visits like a browser; the app does not script it or read it.
+private struct WebPage: UIViewRepresentable {
+    let url: URL
+
+    func makeUIView(context: Context) -> WKWebView {
+        let view = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
+        view.allowsBackForwardNavigationGestures = true
+        view.isOpaque = false
+        view.backgroundColor = .black
+        view.load(URLRequest(url: url))
+        return view
+    }
+
+    func updateUIView(_ view: WKWebView, context: Context) {}
 }

@@ -42,9 +42,11 @@ struct GrantView: View {
 
     private func decide(_ decision: Decision, _ request: GrantRequest) async {
         done = await session.decide(
+            decision,
             options: { try await session.client.options(grant: request.id, decision, code: code) },
             send: { try await session.client.decide(grant: request.id, decision, code: code, credential: $0) }
         )
+        if let done { session.record(done) }
     }
 
     @ViewBuilder
@@ -67,8 +69,8 @@ struct GrantView: View {
         }
         Block(title: "What it gets") {
             if let manifest = request.manifest {
-                ForEach(manifest.groups, id: \.self) { group in
-                    Stacked(label: Text(label(group))) { Chips(items: group.items) }
+                ForEach(Array(Permissions.of(manifest).enumerated()), id: \.offset) { _, entry in
+                    Stacked(label: Text(label(entry.group))) { PermissionTiles(items: entry.items, size: 40, showSub: entry.items.contains { $0.sub != nil }) }
                 }
                 Rule()
                 Label {
@@ -108,10 +110,10 @@ struct GrantView: View {
 
     private func label(_ group: Manifest.Group) -> String {
         switch group.kind {
-        case .gateway: return String(localized: "Model gateway, as these providers")
+        case .gateway: return String(localized: "Model gateway")
         case .jwt: return String(localized: "Signed tokens for")
-        case .cloudflare: return String(localized: "Cloudflare token") + " · " + (group.detail ?? "")
-        case .tailscale: return String(localized: "Tailscale key with tags")
+        case .cloudflare: return "Cloudflare · " + (group.detail ?? "")
+        case .tailscale: return "Tailscale"
         case .seal: return String(localized: "Encryption keys")
         case .reads: return String(localized: "Reads keys of") + " " + (group.detail ?? "")
         }
@@ -121,6 +123,7 @@ struct GrantView: View {
     private func result(_ done: GrantRequest) -> some View {
         Outcome(
             icon: done.isGranted ? "checkmark" : "xmark",
+            mark: done.isGranted,
             color: done.isGranted ? Theme.green : Theme.danger,
             title: done.isGranted ? String(localized: "Approved") : String(localized: "Rejected"),
             detail: done.isGranted ? String(localized: "\(done.env) can pick up its credentials now.") : String(localized: "\(done.env) gets nothing.")
