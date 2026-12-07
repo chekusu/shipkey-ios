@@ -34,6 +34,8 @@
 	<string>Shipkey uses the camera to scan the QR code of an approval link.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Shipkey uses Face ID to sign an approval with this iPhone's key.</string>
+	<key>ShipkeyDemo</key>
+	<string>$(SHIPKEY_DEMO)</string>
 	<key>ShipkeyDomain</key>
 	<string>$(SHIPKEY_DOMAIN)</string>
 	<key>UILaunchScreen</key>

@@ -411,12 +411,12 @@ struct GatewayWelcome: View {
                             .buttonStyle(PrimaryButtonStyle())
                     }
                 }
-                if !model.demo {
+                if !model.demo && !model.demoHost.isEmpty {
                     Card {
                         Hero(icon: "play.circle.fill", title: Text("No gateway yet?"))
-                        Text("See what the app does with made-up requests from a gateway that does not exist. Nothing is sent and nothing is signed.")
+                        Text("Pair with a demo gateway to see what the app does. Its requests are made up: nothing is sent to anyone's agents and nothing is signed.")
                             .font(.footnote).foregroundStyle(Theme.muted)
-                        Button { model.startDemo() } label: { Label("See a demo", systemImage: "play.fill") }
+                        Button { model.open("https://\(model.demoHost)/pair") } label: { Label("Try the demo gateway", systemImage: "play.fill") }
                             .buttonStyle(QuietButtonStyle())
                     }
                 }
@@ -428,10 +428,6 @@ struct GatewayWelcome: View {
                         Rule()
                         Button { model.open(Demo.deployLink) } label: {
                             Row(icon: "shippingbox.fill", title: Text("A deploy waits for a yes"), chevron: true)
-                        }
-                        Rule()
-                        Button { model.endDemo() } label: {
-                            Row(icon: "stop.circle", title: Text("Leave the demo"), chevron: false)
                         }
                     }
                     .buttonStyle(RowButtonStyle())
@@ -504,16 +500,6 @@ struct GatewayMenu: View {
                         dismiss()
                         model.scanning = true
                     } label: { Label("Pair another gateway", systemImage: "qrcode.viewfinder") }
-                }
-                if model.demo {
-                    Section {
-                        Button {
-                            dismiss()
-                            model.endDemo()
-                        } label: { Label("Leave the demo", systemImage: "stop.circle") }
-                    } footer: {
-                        Text("This is a demo: the requests are made up, nothing is sent and nothing is signed.")
-                    }
                 }
                 let unpaired = model.issuers.filter { known in !model.paired.contains { $0.api == known.api } }
                 if !unpaired.isEmpty {

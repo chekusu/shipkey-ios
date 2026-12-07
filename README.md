@@ -34,8 +34,9 @@ open Shipkey.xcodeproj        # run the Shipkey scheme in a simulator
 ```
 
 It builds as it is. To see every screen without an issuer, add the launch argument `-demo`: made-up requests from an
-issuer that does not exist, nothing sent, nothing signed. The first screen of an unpaired app offers the same demo
-("See a demo"), and the gateway's menu leaves it.
+issuer that does not exist, nothing sent, nothing signed. A build that sets `SHIPKEY_DEMO` to the host of a
+[demo issuer](https://github.com/chekusu/shipkey/tree/main/packages/demo) offers "Try the demo gateway" on its first
+screen instead: the app pairs with it like with any gateway, and asks for no passkey there.
 
 For your own issuer, copy [Config/Example.xcconfig](Config/Example.xcconfig) to `Config/Local.xcconfig`, set your
 team, a bundle identifier and your issuer's domain, and set `APPLE_APP_IDS` on the issuer to

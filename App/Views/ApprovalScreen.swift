@@ -31,7 +31,7 @@ final class ApprovalSession {
     }
     // Whether a decision can be signed in the app: a system passkey for this build's own issuer, or this phone's key
     // (which the issuer says only when asked for a challenge, so it is tried when there is one).
-    var nativePasskey: Bool { model.canUsePasskey(rpId: rpId) || (model.approverKey != nil && model.preferApproverKey) }
+    var nativePasskey: Bool { model.isDemoGateway(link.host) || model.canUsePasskey(rpId: rpId) || (model.approverKey != nil && model.preferApproverKey) }
 
     func loadDeployment() async {
         deployment = try? await IssuerClient.deployment(origin: link.origin, transport: model.transport)
