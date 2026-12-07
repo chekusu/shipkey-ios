@@ -21,6 +21,126 @@
             "state": "translated",
             "value": "Shipkey は承認リンクの QR コードを読み取るためにカメラを使用します。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey 會使用相機來掃描核准連結的 QR Code。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey는 승인 링크의 QR 코드를 스캔하기 위해 카메라를 사용합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم Shipkey الكاميرا لمسح رمز QR لرابط الموافقة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey অনুমোদন লিঙ্কের QR কোড স্ক্যান করতে ক্যামেরা ব্যবহার করে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey verwendet die Kamera, um den QR-Code eines Genehmigungslinks zu scannen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey usa la cámara para escanear el código QR de un enlace de aprobación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey utilise l’appareil photo pour scanner le code QR d’un lien d’approbation."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey अनुमोदन लिंक का QR कोड स्कैन करने के लिए कैमरा इस्तेमाल करता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey menggunakan kamera untuk memindai kode QR tautan persetujuan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey usa la fotocamera per scansionare il codice QR di un link di approvazione."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey menggunakan kamera untuk mengimbas kod QR pautan kelulusan."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey gebruikt de camera om de QR-code van een goedkeuringslink te scannen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey używa aparatu do skanowania kodu QR z linkiem do zatwierdzenia."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey usa a câmera para escanear o código QR de um link de aprovação."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey использует камеру, чтобы сканировать QR‑код ссылки для подтверждения."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey använder kameran för att skanna QR-koden i en godkännandelänk."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey ใช้กล้องเพื่อสแกนรหัส QR ของลิงก์อนุมัติ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey, onay bağlantısının QR kodunu taramak için kamerayı kullanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey використовує камеру, щоб сканувати QR-код посилання на схвалення."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey sử dụng camera để quét mã QR của liên kết phê duyệt."
+          }
         }
       }
     },
@@ -42,6 +162,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shipkey は Face ID で確認したうえで、この iPhone の鍵で承認に署名します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey 會使用 Face ID 驗證，並以這部 iPhone 的金鑰簽署核准。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey는 Face ID로 확인한 후 이 iPhone의 키로 승인에 서명합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم Shipkey ‏Face ID لتوقيع الموافقة بمفتاح هذا الـ iPhone."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey Face ID দিয়ে নিশ্চিত করার পর, এই iPhone-এর কী দিয়ে অনুমোদনে স্বাক্ষর করে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey verwendet Face ID, um eine Genehmigung mit dem Schlüssel dieses iPhones zu signieren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey usa Face ID para firmar una aprobación con la clave de este iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey utilise Face ID pour signer une approbation avec la clé de cet iPhone."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey Face ID से पुष्टि के बाद, इस iPhone की कुंजी से अनुमोदन पर हस्ताक्षर करता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey menggunakan Face ID untuk menandatangani persetujuan dengan kunci iPhone ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey usa Face ID per firmare un’approvazione con la chiave di questo iPhone."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey menggunakan Face ID untuk menandatangani kelulusan dengan kunci iPhone ini."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey gebruikt Face ID om een goedkeuring te ondertekenen met de sleutel van deze iPhone."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey używa Face ID do podpisania zatwierdzenia kluczem tego iPhone’a."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey usa o Face ID para assinar uma aprovação com a chave deste iPhone."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey использует Face ID, чтобы подписать подтверждение ключом этого iPhone."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey använder Face ID för att signera ett godkännande med den här iPhonens nyckel."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey ใช้ Face ID เพื่อเซ็นการอนุมัติด้วยคีย์ของ iPhone เครื่องนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey, bu iPhone’un anahtarıyla bir onayı imzalamak için Face ID’yi kullanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey використовує Face ID для підтвердження, щоб підписати схвалення ключем цього iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shipkey sử dụng Face ID để ký phê duyệt bằng khóa của iPhone này."
           }
         }
       }
