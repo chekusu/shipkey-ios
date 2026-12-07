@@ -85,7 +85,40 @@ final class AppModel {
 
     // -demo: the screens with made-up requests from an issuer that does not exist, for trying the app and for
     // screenshots. Nothing is sent anywhere and nothing is signed.
-    let demo = ProcessInfo.processInfo.arguments.contains("-demo")
+    // "See a demo" on the first screen turns it on in a build nobody passes arguments to, and the gateway's menu
+    // turns it off again: what the app kept for real gateways is left as it is and comes back.
+    private(set) var demo = ProcessInfo.processInfo.arguments.contains("-demo")
+
+    func startDemo() {
+        guard !demo else { return }
+        demo = true
+        deviceKey = nil
+        issuers = [KnownIssuer(name: Demo.name, host: Demo.host, api: "https://\(Demo.host)", lastUsed: .now)]
+        paired = [Demo.paired]
+        activity = Demo.activity
+        inboxes = [:]
+        inboxProblems = [:]
+        details = [:]
+        Task { await refresh() }
+    }
+
+    func endDemo() {
+        guard demo else { return }
+        demo = false
+        deviceKey = nil
+        presented = nil
+        gatewayMenu = false
+        path = []
+        keysPath = []
+        tab = .issuer
+        inboxes = [:]
+        inboxProblems = [:]
+        details = [:]
+        issuers = load("issuers.v1") ?? []
+        paired = load("paired.v1") ?? []
+        activity = load("activity.v1") ?? []
+        Task { await refresh() }
+    }
 
     // The one domain this build may use system passkeys for (Config/Shipkey.xcconfig). For any other issuer the
     // app signs with its own key if the issuer lists it, or opens the issuer's own page (docs/design.md).

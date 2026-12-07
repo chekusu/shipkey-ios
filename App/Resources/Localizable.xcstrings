@@ -4424,6 +4424,86 @@
           }
         }
       }
+    },
+    "Leave the demo": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デモを終了"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出演示"
+          }
+        }
+      }
+    },
+    "No gateway yet?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲートウェイがまだありませんか？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有网关？"
+          }
+        }
+      }
+    },
+    "See a demo": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デモを見る"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看演示"
+          }
+        }
+      }
+    },
+    "See what the app does with made-up requests from a gateway that does not exist. Nothing is sent and nothing is signed.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実在しないゲートウェイからの架空の申請で、アプリの動きを確かめられます。何も送信されず、何も署名されません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用一个并不存在的网关发来的虚构申请，看看这个 App 能做什么。不会发送任何东西，也不会签名。"
+          }
+        }
+      }
+    },
+    "This is a demo: the requests are made up, nothing is sent and nothing is signed.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これはデモです。申請は架空のもので、何も送信されず、何も署名されません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是演示：申请都是虚构的，不会发送任何东西，也不会签名。"
+          }
+        }
+      }
     }
   }
 }
