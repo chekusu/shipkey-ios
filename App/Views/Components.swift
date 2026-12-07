@@ -242,8 +242,6 @@ struct ActionBar<Content: View>: View {
             .padding(.top, 12)
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
-            .background(alignment: .top) { Rule() }
-            .background(.ultraThinMaterial)
     }
 }
 

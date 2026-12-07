@@ -186,22 +186,42 @@ struct Loading: View {
     }
 }
 
+// Reject and Approve as the system draws them: glass on iOS 26 and later, bordered before.
 struct DecisionButtons: View {
     let working: Bool
     let canApprove: Bool
     let decide: (Decision) -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
-            Button { decide(.reject) } label: { Text("Reject") }
-                .buttonStyle(QuietButtonStyle(color: Theme.danger))
-                .disabled(working)
-                .frame(maxWidth: 132)
-            Button { decide(.approve) } label: {
-                if working { ProgressView().tint(.black) } else { Label("Approve", systemImage: Biometry.symbol) }
+        HStack(spacing: 12) {
+            Button(role: .destructive) { decide(.reject) } label: {
+                Text("Reject").frame(maxWidth: .infinity)
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .nativeButton(prominent: false)
+            .disabled(working)
+            Button { decide(.approve) } label: {
+                Group {
+                    if working { ProgressView() } else { Label("Approve", systemImage: Biometry.symbol) }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .nativeButton(prominent: true)
+            .tint(.green)
             .disabled(working || !canApprove)
+        }
+        .controlSize(.large)
+        .buttonBorderShape(.capsule)
+        .fontWeight(.semibold)
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func nativeButton(prominent: Bool) -> some View {
+        if #available(iOS 26, *) {
+            if prominent { self.buttonStyle(.glassProminent) } else { self.buttonStyle(.glass) }
+        } else {
+            if prominent { self.buttonStyle(.borderedProminent) } else { self.buttonStyle(.bordered) }
         }
     }
 }
