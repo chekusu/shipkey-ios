@@ -67,6 +67,7 @@ final class AppModel {
     var keysPath: [Route] = []      // what is open on the keys tab
     var presented: Route?           // a request, over the gateway's chat (most of the screen, not a page of its own)
     var gatewayMenu = false         // the sheet that switches and disconnects gateways
+    var jumpToWaiting = false       // "N waiting for you" was tapped: the chat scrolls to what waits, then sets it back
     private(set) var activity: [Activity] = []
     private(set) var details: [String: GrantRequest] = [:]     // a waiting grant's request, by its check code
     // The gateway the chat shows: the one chosen last, else the first paired.

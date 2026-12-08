@@ -133,14 +133,21 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
     @ViewBuilder var content: Content
     @ViewBuilder var actions: Actions
     @State private var browser = false
+    @State private var unlocked = true     // the lock has opened: what was decided shows under it
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        // From the moment a signature is asked for, the request gives way to the lock, as on a card in the chat: the
+        // key probes it while the passkey is asked for, turns it once the issuer took the signature, or will not turn.
+        let signing = session.phase != .still
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.gap) {
                 // The gateway is already named behind the sheet; one that is not paired says so here.
-                if !session.known { IssuerHeader(name: session.deployment?.name, host: session.link.host, known: false) }
-                content
+                if !session.known && !signing { IssuerHeader(name: session.deployment?.name, host: session.link.host, known: false) }
+                if signing { SigningStage(phase: session.phase) }
+                if !signing || (session.phase == .done && unlocked) {
+                    content.transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
                 if let problem = session.problem { Notice(text: problem) }
             }
             .padding(.top, 18)
@@ -148,9 +155,26 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
         }
         .background(Theme.background)
         .navigationTitle(title)
+        .onChange(of: session.phase) { _, phase in
+            unlocked = phase != .done
+            Task {
+                switch phase {
+                case .done:
+                    // What was decided comes up once the key has turned and the ring has gone out.
+                    try? await Task.sleep(for: .seconds(1.6))
+                    withAnimation(.easeOut(duration: 0.35)) { unlocked = true }
+                case .failed:
+                    // The key comes back out; then the request is there again to decide.
+                    try? await Task.sleep(for: .seconds(1.5))
+                    if session.phase == .failed { withAnimation(.easeOut(duration: 0.25)) { session.phase = .still } }
+                default:
+                    break
+                }
+            }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             let browserOffered = session.offerBrowser || !session.nativePasskey
-            if deciding || browserOffered {
+            if (deciding && !signing) || browserOffered {
                 ActionBar {
                     if deciding { actions }
                     if browserOffered {
@@ -173,6 +197,31 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
             .padding(.trailing, Theme.margin).padding(.top, 12)
         }
         .sheet(isPresented: $browser) { SafariView(url: session.link.url).ignoresSafeArea() }
+    }
+}
+
+// The lock, large, in the middle of an approval sheet while a decision is signed, and what it is doing under it.
+struct SigningStage: View {
+    let phase: SigningMark.Phase
+
+    var body: some View {
+        VStack(spacing: 18) {
+            SigningMark(phase: phase, size: 96)
+            Group {
+                switch phase {
+                case .done: Text("Approved").foregroundStyle(Theme.green)
+                case .failed: Text("Not signed").foregroundStyle(Theme.danger)
+                default: Text("Waiting for your signature").foregroundStyle(Theme.muted)
+                }
+            }
+            .font(.headline)
+            .contentTransition(.opacity)
+            .animation(.easeOut(duration: 0.25), value: phase)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 36)
+        .padding(.bottom, 12)
+        .accessibilityElement(children: .combine)
     }
 }
 

@@ -166,6 +166,19 @@ struct GrantView: View {
 
     @ViewBuilder
     private func result(_ done: GrantRequest) -> some View {
+        if session.phase == .done {
+            // Approved here: the lock above has just opened, and says so. What it means goes under it.
+            Text("\(done.env) can pick up its credentials now.")
+                .font(.callout).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 12)
+        } else {
+            outcome(done)
+        }
+        key(done)
+    }
+
+    private func outcome(_ done: GrantRequest) -> some View {
         Outcome(
             icon: done.isGranted ? "checkmark" : "xmark",
             mark: done.isGranted,
@@ -173,6 +186,10 @@ struct GrantView: View {
             title: done.isGranted ? String(localized: "Approved") : String(localized: "Rejected"),
             detail: done.isGranted ? String(localized: "\(done.env) can pick up its credentials now.") : String(localized: "\(done.env) gets nothing.")
         )
+    }
+
+    @ViewBuilder
+    private func key(_ done: GrantRequest) -> some View {
         if let key = done.envKeyValue {
             // Shown once: the issuer does not keep it, and neither does the app.
             Block(title: "This environment's key") {

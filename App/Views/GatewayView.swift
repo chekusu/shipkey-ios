@@ -22,8 +22,8 @@ struct GatewayTab: View {
     }
 }
 
-// The top: the mark, and under it the gateway's name, which turns into a notice while something waits. A tap on it
-// opens the gateways; the scanner is at the right.
+// The top: the mark, and under it the gateway's name, which turns into a notice while something waits. A tap on the
+// notice goes to what waits, in the chat; a tap on the name opens the gateways. The scanner is at the right.
 struct GatewayHeader: View {
     @Environment(AppModel.self) private var model
 
@@ -39,7 +39,17 @@ struct GatewayHeader: View {
                     }
                 }
                 .zIndex(1)
-            Button { if model.gateway != nil { model.gatewayMenu = true } else { model.scanning = true } } label: {
+            Button {
+                if waiting > 0 {
+                    model.tab = .issuer
+                    model.path = []
+                    model.jumpToWaiting = true
+                } else if model.gateway != nil {
+                    model.gatewayMenu = true
+                } else {
+                    model.scanning = true
+                }
+            } label: {
                 HStack(spacing: 6) {
                     if waiting > 0 {
                         Circle().fill(Theme.warn).frame(width: 7, height: 7)
@@ -49,7 +59,9 @@ struct GatewayHeader: View {
                     } else {
                         Text("Pair a gateway")
                     }
-                    Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).opacity(0.6)
+                    if waiting == 0 {
+                        Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).opacity(0.6)
+                    }
                 }
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(waiting > 0 ? Color(red: 0.99, green: 0.9, blue: 0.54) : Theme.text)
@@ -59,7 +71,7 @@ struct GatewayHeader: View {
             }
             .buttonStyle(.plain)
             .padding(.top, -6)
-            .accessibilityHint(Text("Switches or disconnects gateways"))
+            .accessibilityHint(waiting > 0 ? Text("Shows what waits for you") : Text("Switches or disconnects gateways"))
             if let gateway = model.gateway {
                 Text(gateway.host).font(.caption2.monospaced()).foregroundStyle(Theme.muted).lineLimit(1).padding(.top, 3)
             }
@@ -107,6 +119,11 @@ private enum FeedItem: Identifiable {
         }
     }
 
+    var waits: Bool {
+        if case .done = self { return false }
+        return true
+    }
+
     var date: Date {
         switch self {
         case .done(let entry): entry.at
@@ -133,34 +150,46 @@ struct GatewayChat: View {
 
     var body: some View {
         let items = items
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 12) {
-                Color.clear.frame(height: 128)
-                if items.isEmpty {
-                    quiet
-                }
-                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                    if index == 0 || !Calendar.current.isDate(items[index - 1].date, inSameDayAs: item.date) {
-                        DaySeparator(date: item.date)
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    Color.clear.frame(height: 128)
+                    if items.isEmpty {
+                        quiet
                     }
-                    switch item {
-                    case .done(let entry): HistoryMessage(entry: entry)
-                    case .grant(let grant): PendingGrant(grant: grant, issuer: issuer)
-                    case .deploy(let deploy): PendingDeploy(deploy: deploy, issuer: issuer)
-                    case .product(let waiting): PendingProduct(waiting: waiting, issuer: issuer)
+                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                        if index == 0 || !Calendar.current.isDate(items[index - 1].date, inSameDayAs: item.date) {
+                            DaySeparator(date: item.date)
+                        }
+                        switch item {
+                        case .done(let entry): HistoryMessage(entry: entry)
+                        case .grant(let grant): PendingGrant(grant: grant, issuer: issuer)
+                        case .deploy(let deploy): PendingDeploy(deploy: deploy, issuer: issuer)
+                        case .product(let waiting): PendingProduct(waiting: waiting, issuer: issuer)
+                        }
+                    }
+                    if let problem = model.inboxProblem(issuer.api) {
+                        Notice(text: problem, color: Theme.warn)
+                    } else if let note = pushNote {
+                        Text(note).font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity).multilineTextAlignment(.center)
                     }
                 }
-                if let problem = model.inboxProblem(issuer.api) {
-                    Notice(text: problem, color: Theme.warn)
-                } else if let note = pushNote {
-                    Text(note).font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity).multilineTextAlignment(.center)
-                }
+                .padding(.horizontal, 14)
+                .padding(.bottom, 16)
             }
-            .padding(.horizontal, 14)
-            .padding(.bottom, 16)
+            .defaultScrollAnchor(.bottom)
+            .refreshable { await model.refresh() }
+            // "N waiting for you" was tapped, here or on the Keys tab: the oldest request that waits comes into
+            // view, under the header.
+            .task(id: model.jumpToWaiting) {
+                guard model.jumpToWaiting else { return }
+                try? await Task.sleep(for: .milliseconds(150))
+                if let first = items.first(where: \.waits) {
+                    withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(first.id, anchor: UnitPoint(x: 0.5, y: 0.3)) }
+                }
+                model.jumpToWaiting = false
+            }
         }
-        .defaultScrollAnchor(.bottom)
-        .refreshable { await model.refresh() }
     }
 
     private var quiet: some View {
