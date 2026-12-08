@@ -158,6 +158,17 @@ final class AppModel {
 
     // A scanned, pasted, typed or opened link; or a bare check code for the issuer used last.
     func open(_ text: String) {
+        // shipkey://open?link=<an approval link>: what an approval page offers in browsers that keep universal links
+        // to themselves (Gmail's, for one). The link inside is read like any other.
+        if let parts = URLComponents(string: text), parts.scheme?.lowercased() == "shipkey" {
+            guard parts.host == "open", let inner = parts.queryItems?.first(where: { $0.name == "link" })?.value,
+                  URLComponents(string: inner)?.scheme?.lowercased() == "https" else {
+                problem = String(localized: "That is not a Shipkey approval link.")
+                return
+            }
+            open(inner)
+            return
+        }
         if let link = ApprovalLink(text) {
             show(link)
             return
