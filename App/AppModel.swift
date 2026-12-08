@@ -82,6 +82,7 @@ final class AppModel {
     private(set) var paired: [PairedIssuer] = []
     private(set) var inboxes: [String: Inbox] = [:]
     private(set) var inboxProblems: [String: String] = [:]
+    private(set) var productInboxes: [String: [WaitingProductRequest]] = [:]   // by the gateway's api: its provisioner's waiting requests
     private(set) var approverKey: KeychainKey?
     var pushToken: String?
     var pushProblem: String?
@@ -351,6 +352,7 @@ final class AppModel {
         paired.removeAll { $0.api == api }
         inboxes[api] = nil
         inboxProblems[api] = nil
+        productInboxes[api] = nil
         // A screen of this issuer left open in either tab would go on showing what the device may no longer read.
         path.removeAll { $0 == .issuer(api) || $0 == .vault(api) }
         if chosenGateway == api { chosenGateway = nil }
@@ -421,13 +423,33 @@ final class AppModel {
         for issuer in paired {
             for grant in inboxes[issuer.api]?.grants ?? [] { await detail(of: grant, at: issuer) }
         }
-        let waiting = inboxes.values.reduce(0) { $0 + $1.grants.count + $1.deploys.count }
+        // Product token requests wait at the gateway's provisioner, where it has one; one that cannot say keeps none.
+        for issuer in paired where !demo {
+            do {
+                productInboxes[issuer.api] = try await provisioner(issuer.api)?.productRequests().requests
+            } catch {
+                productInboxes[issuer.api] = nil
+            }
+        }
+        let waiting = self.waiting
         if !demo { try? await UNUserNotificationCenter.current().setBadgeCount(waiting) }
     }
 
     func inbox(_ api: String) -> Inbox? { inboxes[api] }
-    var waiting: Int { inboxes.values.reduce(0) { $0 + $1.grants.count + $1.deploys.count } }
-    func waiting(at api: String) -> Int { inboxes[api].map { $0.grants.count + $0.deploys.count } ?? 0 }
+    var waiting: Int { inboxes.values.reduce(0) { $0 + $1.grants.count + $1.deploys.count } + productInboxes.values.reduce(0) { $0 + $1.count } }
+    func waiting(at api: String) -> Int { (inboxes[api].map { $0.grants.count + $0.deploys.count } ?? 0) + (productInboxes[api]?.count ?? 0) }
+    func productRequests(_ api: String) -> [WaitingProductRequest] { productInboxes[api] ?? [] }
+
+    // Approve or reject a product token request with a passkey, at the gateway's provisioner. Answers the request
+    // as it stands after, and reads the inboxes again.
+    func decideProduct(_ waiting: WaitingProductRequest, _ decision: Decision, at api: String) async throws -> ProductRequest {
+        guard let client = try await provisioner(api) else { throw IssuerError.notAnIssuer }
+        let options = try await client.productOptions(decision, code: waiting.code)
+        let credential = try await sign(options, at: client.api.host)
+        let answer = try await client.decideProduct(decision, code: waiting.code, credential: credential)
+        await refresh()
+        return answer
+    }
     func inboxProblem(_ api: String) -> String? { inboxProblems[api] }
 
     func link(for grant: InboxGrant, at issuer: PairedIssuer) -> ApprovalLink? {

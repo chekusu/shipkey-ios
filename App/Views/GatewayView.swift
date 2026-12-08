@@ -96,12 +96,14 @@ private enum FeedItem: Identifiable {
     case done(Activity)
     case grant(InboxGrant)
     case deploy(InboxDeploy)
+    case product(WaitingProductRequest)
 
     var id: String {
         switch self {
         case .done(let entry): "a-" + entry.id
         case .grant(let grant): "g-" + grant.id
         case .deploy(let deploy): "d-" + deploy.id
+        case .product(let waiting): "p-" + waiting.id
         }
     }
 
@@ -110,6 +112,7 @@ private enum FeedItem: Identifiable {
         case .done(let entry): entry.at
         case .grant(let grant): Timestamp.date(grant.createdAt) ?? .now
         case .deploy(let deploy): Timestamp.date(deploy.createdAt) ?? .now
+        case .product(let waiting): waiting.request.createdAt.flatMap(Timestamp.date) ?? .now
         }
     }
 }
@@ -124,6 +127,7 @@ struct GatewayChat: View {
         var items = model.activity(at: issuer.api).filter { !waiting.contains($0.id) }.map(FeedItem.done)
         items += (inbox?.grants ?? []).map(FeedItem.grant)
         items += (inbox?.deploys ?? []).map(FeedItem.deploy)
+        items += model.productRequests(issuer.api).map(FeedItem.product)
         return items.sorted { $0.date < $1.date }
     }
 
@@ -143,6 +147,7 @@ struct GatewayChat: View {
                     case .done(let entry): HistoryMessage(entry: entry)
                     case .grant(let grant): PendingGrant(grant: grant, issuer: issuer)
                     case .deploy(let deploy): PendingDeploy(deploy: deploy, issuer: issuer)
+                    case .product(let waiting): PendingProduct(waiting: waiting, issuer: issuer)
                     }
                 }
                 if let problem = model.inboxProblem(issuer.api) {
@@ -322,6 +327,74 @@ private struct PendingDeploy: View {
         }
         .contentShape(Rectangle())
         .onTapGesture { if let link = model.link(for: deploy, at: issuer) { model.show(link) } }
+    }
+}
+
+// A product token request: who asked, for which product, what the plan holds, and Reject and Approve. Decided with
+// a passkey at the gateway's provisioner; where this phone cannot sign, Approve opens the provisioner's page.
+private struct PendingProduct: View {
+    let waiting: WaitingProductRequest
+    let issuer: PairedIssuer
+    @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
+    @State private var phase: SigningMark.Phase = .still
+    @State private var problem: String?
+
+    private var request: ProductRequest { waiting.request }
+
+    var body: some View {
+        Message(who: request.requestedBy ?? request.product) {
+            Eyebrow(text: Text("Product token request · \(request.createdAt.flatMap(Timestamp.date)?.formatted(.relative(presentation: .named)) ?? "")"), color: Theme.warn)
+            Text(verbatim: request.product).font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+            if let note = request.note, !note.isEmpty {
+                Text(verbatim: note).font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
+            }
+            Chips(items: lines)
+            if let problem { Text(problem).font(.caption).foregroundStyle(Theme.danger) }
+            HStack(spacing: 8) {
+                if phase == .still {
+                    Button { Task { await run(.reject) } } label: { Text("Reject") }
+                        .buttonStyle(CapsuleButtonStyle())
+                    Button { Task { await run(.approve) } } label: { Label("Approve", systemImage: Biometry.symbol) }
+                        .buttonStyle(CapsuleButtonStyle(primary: true))
+                } else {
+                    SigningMark(phase: phase, size: 26)
+                    Text(phase == .done ? "Approved" : phase == .failed ? "Not signed" : "Waiting for your signature")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(phase == .done ? Theme.green : phase == .failed ? Theme.danger : Theme.muted)
+                }
+            }
+            .padding(.top, 2)
+        }
+    }
+
+    // What the plan holds, short: where the token goes, which providers, for how long, and what else it sets up.
+    private var lines: [String] {
+        var out: [String] = []
+        if let worker = request.worker { out.append(request.secretName.map { "\(worker) → \($0)" } ?? worker) }
+        if let providers = request.providers, !providers.isEmpty { out.append(providers.joined(separator: ", ")) }
+        if let days = request.days { out.append(String(localized: "\(days) days")) }
+        if let app = request.apple?.name ?? request.apple?.bundleId { out.append("iOS · \(app)") }
+        if let domain = request.domain?.name { out.append([domain, request.domain?.total.map { "\($0) \(request.domain?.currency ?? "")" }].compactMap { $0 }.joined(separator: " · ")) }
+        if let email = request.email?.name { out.append("✉︎ \(email)") }
+        return out
+    }
+
+    private func run(_ decision: Decision) async {
+        problem = nil
+        phase = .waiting
+        do {
+            _ = try await model.decideProduct(waiting, decision, at: issuer.api)
+            phase = .done
+        } catch SignError.notHere {
+            phase = .still
+            if let link = waiting.approveUrl.flatMap(URL.init(string:)) { openURL(link) }
+        } catch {
+            phase = .failed
+            problem = describe(error)
+            try? await Task.sleep(for: .seconds(1))
+            phase = .still
+        }
     }
 }
 
