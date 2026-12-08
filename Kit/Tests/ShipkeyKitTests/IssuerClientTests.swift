@@ -90,10 +90,17 @@ final class IssuerClientTests: XCTestCase {
         XCTAssertEqual(transport.requests[0].url?.path, "/keys/ci/approvals/ca-0123456789abcdef01234567")
         XCTAssertTrue(deploy.isPending)
         XCTAssertEqual(deploy.cloudflare?[0].scopeText, "worker 01234567")
-        XCTAssertEqual(deploy.cloudflare?[1].scopeText, "custom com.cloudflare.api.account.x")
+        XCTAssertEqual(deploy.cloudflare?[1].scopeText, "account x")
         XCTAssertEqual(deploy.commitURL?.absoluteString, "https://github.com/example/site/commit/0123456789abcdef0123456789abcdef01234567")
         XCTAssertEqual(deploy.compareURL?.absoluteString, "https://github.com/example/site/compare/89abcdef0123456789abcdef0123456789abcdef..0123456789abcdef0123456789abcdef01234567")
         XCTAssertEqual(deploy.runURL?.absoluteString, "https://github.com/example/site/actions/runs/42")
+    }
+
+    func testCustomPolicyResourcesAreShort() throws {
+        let policy = try JSONDecoder().decode(CloudflarePolicy.self, from: Data(#"{"scope":"custom","permissions":["Workers Scripts Write"],"resources":{"com.cloudflare.api.account.zone.abcdef01zone":"*","com.cloudflare.api.account.01234567account":"*"}}"#.utf8))
+        XCTAssertEqual(policy.scopeText, "account 01234567, zone abcdef01")
+        XCTAssertEqual(CloudflarePolicy.shortResource("com.cloudflare.api.account.zone.*"), "all zones")
+        XCTAssertEqual(CloudflarePolicy.shortResource("com.cloudflare.edge.r2.bucket.01234567_default_photos"), "bucket photos")
     }
 
     func testLinksAreOnlyBuiltFromWhatLooksLikeGitHub() throws {

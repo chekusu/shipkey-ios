@@ -25,13 +25,37 @@ public struct CloudflarePolicy: Codable, Hashable, Sendable {
     public let workers: [String]?
     public let resources: [String: Unread]?
 
-    // "account", "r2-bucket <name>", "worker <ids>": the words the approval page uses.
+    // "account", "r2-bucket <name>", "worker <ids>": the words the approval page uses. A custom policy says what its
+    // resources are, short: "account 01234567", "zone abcdef01", "all zones", not the whole resource name.
     public var scopeText: String {
         if scope == "worker", let workers { return "worker " + workers.map { String($0.prefix(8)) }.joined(separator: ", ") }
+        if scope == "custom", let resources, !resources.isEmpty {
+            return resources.keys.sorted().map(CloudflarePolicy.shortResource).joined(separator: ", ")
+        }
         var text = scope
         if let bucket { text += " " + bucket }
-        if let resources, !resources.isEmpty { text += " " + resources.keys.sorted().joined(separator: ", ") }
+        if let resources, !resources.isEmpty { text += " " + resources.keys.sorted().map(CloudflarePolicy.shortResource).joined(separator: ", ") }
         return text
+    }
+
+    // com.cloudflare.api.account.<id> → "account <8>", com.cloudflare.api.account.zone.<id> → "zone <8>",
+    // com.cloudflare.edge.r2.bucket.<account>_<jurisdiction>_<name> → "bucket <name>"; a "*" for the id reads "all".
+    static func shortResource(_ resource: String) -> String {
+        let kinds: [(prefix: String, one: String, all: String)] = [
+            ("com.cloudflare.api.account.zone.", "zone", "all zones"),
+            ("com.cloudflare.api.account.", "account", "all accounts"),
+            ("com.cloudflare.api.user.", "user", "all users"),
+        ]
+        for kind in kinds where resource.hasPrefix(kind.prefix) {
+            let id = String(resource.dropFirst(kind.prefix.count))
+            if id == "*" { return kind.all }
+            if id.contains(".") { break }
+            return kind.one + " " + id.prefix(8)
+        }
+        if resource.hasPrefix("com.cloudflare.edge.r2.bucket."), let name = resource.split(separator: "_").last {
+            return "bucket " + name
+        }
+        return resource.count > 24 ? String(resource.prefix(12)) + "…" + String(resource.suffix(8)) : resource
     }
 }
 
