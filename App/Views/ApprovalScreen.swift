@@ -150,7 +150,7 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
                 }
                 if let problem = session.problem { Notice(text: problem) }
             }
-            .padding(.top, 18)
+            .padding(.top, 2)
             .screen()
         }
         .background(Theme.background)
@@ -188,13 +188,17 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .overlay(alignment: .topTrailing) {
-            Button { dismiss() } label: {
-                Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(Theme.muted)
-                    .frame(width: 30, height: 30).background(Theme.raised, in: Circle())
+        // Close sits in a row of its own above the request, so a card that starts at the top is not under it.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HStack {
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(Theme.muted)
+                        .frame(width: 30, height: 30).background(Theme.raised, in: Circle())
+                }
+                .accessibilityLabel(Text("Close"))
             }
-            .accessibilityLabel(Text("Close"))
-            .padding(.trailing, Theme.margin).padding(.top, 12)
+            .padding(.trailing, Theme.margin).padding(.top, 12).padding(.bottom, 4)
         }
         .sheet(isPresented: $browser) { SafariView(url: session.link.url).ignoresSafeArea() }
     }

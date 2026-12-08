@@ -161,7 +161,7 @@ struct Stacked<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            label.font(.caption).foregroundStyle(Theme.muted)
+            label.font(.caption).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.middle)
             content
         }
     }

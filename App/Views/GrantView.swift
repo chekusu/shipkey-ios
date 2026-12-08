@@ -93,6 +93,7 @@ struct GrantView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(label(entry.group), systemImage: symbol(entry.group))
                         .font(.subheadline).foregroundStyle(Theme.muted).labelStyle(TightLabel())
+                        .lineLimit(1).truncationMode(.middle)
                     PermissionTiles(items: entry.items, size: 48, showSub: true)
                         .padding(.leading, 4)
                 }
