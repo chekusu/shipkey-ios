@@ -161,24 +161,3 @@ struct AgentSidebar: View {
         }
     }
 }
-
-// Under the header while the chat shows one agent: whose, and an x to show everything again.
-struct FilterChip: View {
-    let who: String
-    let clear: () -> Void
-
-    var body: some View {
-        Button(action: clear) {
-            HStack(spacing: 7) {
-                AgentAvatar(name: who, size: 20)
-                Text(who).font(.caption.monospaced().weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
-                Image(systemName: "xmark").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.muted)
-            }
-            .padding(.leading, 4).padding(.trailing, 10).padding(.vertical, 4)
-            .shipkeyGlass(in: Capsule(), interactive: true)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Showing \(who) only"))
-        .accessibilityHint(Text("Shows everything again"))
-    }
-}

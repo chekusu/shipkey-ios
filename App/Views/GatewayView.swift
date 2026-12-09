@@ -55,24 +55,27 @@ struct GatewayHeader: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint(waiting > 0 ? Text("Shows what waits for you") : Text("Switches or disconnects gateways"))
-            if let who = model.agentFilter, model.tab == .issuer {
-                FilterChip(who: who) { withAnimation(.snappy) { model.agentFilter = nil } }
-                    .padding(.top, 8)
-                    .transition(.opacity.combined(with: .scale(scale: 0.9)))
-            }
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 2)
         .padding(.bottom, 34)
         .overlay(alignment: .topLeading) {
             if model.gateway != nil && model.tab == .issuer {
+                // While the chat shows one agent, the button wears its face: the list says which, and "Everything" undoes it.
                 Button { withAnimation(.snappy(duration: 0.3)) { model.agentsOpen = true } } label: {
-                    Image(systemName: "sidebar.left").font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.text)
-                        .frame(width: 40, height: 40)
-                        .shipkeyGlass(in: Circle(), interactive: true)
+                    Group {
+                        if let who = model.agentFilter {
+                            AgentAvatar(name: who, size: 40, deploy: FeedItem.all(model, at: model.gatewayAPI ?? "").contains { $0.who == who && $0.isDeploy })
+                        } else {
+                            Image(systemName: "sidebar.left").font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.text)
+                                .frame(width: 40, height: 40)
+                                .shipkeyGlass(in: Circle(), interactive: true)
+                        }
+                    }
+                    .contentTransition(.opacity)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text("Agents"))
+                .accessibilityLabel(model.agentFilter.map { Text("Agents, showing \($0) only") } ?? Text("Agents"))
                 .padding(.leading, Theme.margin)
                 .padding(.top, 12)
             }
@@ -228,7 +231,7 @@ struct GatewayChat: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
-                    Color.clear.frame(height: model.agentFilter == nil ? 128 : 168)
+                    Color.clear.frame(height: 128)
                     if items.isEmpty {
                         quiet
                     }
