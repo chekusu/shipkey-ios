@@ -82,21 +82,54 @@ extension ApprovalSession {
     func record(_ grant: GrantRequest) {
         guard grant.status != "pending" else { return }
         let permissions = grant.manifest.map(Permissions.all) ?? []
+        let code: String? = { if case .grant(let code) = link.kind { return code } else { return nil } }()
+        let standing: String = grant.enrolled == true ? String(localized: "Enrolled by code")
+            : grant.anonymous == true ? String(localized: "New agent") : String(localized: "Known agent")
+        var lines: [Activity.Line] = []
+        func add(_ label: String, _ value: String?, mono: Bool = false) {
+            if let value, !value.isEmpty { lines.append(Activity.Line(label: label, value: value, mono: mono)) }
+        }
+        add("Account", grant.account, mono: true)
+        add("Asked as", grant.requestedEnv != grant.env ? grant.requestedEnv : nil, mono: true)
+        add("Profile", grant.profile, mono: true)
+        add("Note", grant.note)
+        add("From", grant.requestedFrom)
+        add("Asked", when(grant.createdAt))
+        if let manifest = grant.manifest { add("Renews", String(localized: "for \(Int(manifest.renewDays)) days")) }
         model.record(Activity(
             id: grant.id, api: link.api.absoluteString, kind: .grant, who: grant.env,
             title: Activity.summary(permissions), permissions: permissions, approved: grant.isGranted, at: .now,
-            why: grant.why ?? grant.note, from: grant.requestedFrom,
-            code: { if case .grant(let code) = link.kind { return code } else { return nil } }()
+            why: grant.why ?? grant.note, from: grant.requestedFrom, code: code,
+            subtitle: AgentKind(name: grant.env).title.map { String(localized: "\($0) session") + " · " + standing } ?? standing,
+            groups: grant.manifest.map { manifest in
+                Permissions.of(manifest).map { Activity.Group(title: $0.group.title, symbol: $0.group.symbol, items: $0.items) }
+            },
+            fields: lines,
+            lasts: grant.manifest.map { String(localized: "\(Int($0.tokenHours)) hours") }
         ))
     }
 
     func record(_ deploy: DeployApproval) {
         guard !deploy.isPending else { return }
+        var lines: [Activity.Line] = [Activity.Line(label: "Repository", value: deploy.repository, mono: true),
+                                      Activity.Line(label: "Branch", value: deploy.ref, mono: true),
+                                      Activity.Line(label: "Commit", value: String(deploy.sha.prefix(12)), mono: true, link: deploy.commitURL?.absoluteString)]
+        if let previous = deploy.previousSha {
+            lines.append(Activity.Line(label: "Changes", value: String(localized: "Since \(String(previous.prefix(7)))"), link: deploy.compareURL?.absoluteString))
+        }
+        if let workflow = deploy.workflow { lines.append(Activity.Line(label: "Workflow", value: workflow, mono: true)) }
+        if let run = deploy.runId { lines.append(Activity.Line(label: "Run", value: run, mono: true, link: deploy.runURL?.absoluteString)) }
+        if let actor = deploy.actor { lines.append(Activity.Line(label: "Started by", value: actor)) }
+        if let asked = when(deploy.createdAt) { lines.append(Activity.Line(label: "Asked", value: asked)) }
         model.record(Activity(
             id: deploy.id, api: link.api.absoluteString, kind: .deploy, who: deploy.rule,
             title: "\(deploy.repository) · \(String(deploy.sha.prefix(7)))", permissions: Permissions.of(deploy.cloudflare ?? []),
             approved: deploy.status == "approved" || deploy.status == "used", at: .now,
-            from: deploy.ref.replacingOccurrences(of: "refs/heads/", with: ""), code: String(deploy.sha.prefix(7))
+            from: deploy.ref.replacingOccurrences(of: "refs/heads/", with: ""), code: String(deploy.sha.prefix(7)),
+            subtitle: deploy.repository,
+            groups: (deploy.cloudflare ?? []).map { Activity.Group(title: "Cloudflare · " + $0.scopeText, symbol: "cloud", items: Permissions.of([$0])) },
+            fields: lines,
+            lasts: deploy.minutes.map { String(localized: "\(Int($0)) minutes") }
         ))
     }
 }

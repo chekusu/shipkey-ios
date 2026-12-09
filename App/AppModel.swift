@@ -47,6 +47,24 @@ struct Activity: Codable, Hashable, Identifiable {
     var why: String? = nil
     var from: String? = nil         // where the agent asked from, or the deploy's branch
     var code: String? = nil         // a grant's check code, a deploy's commit
+    // The rest of what the approval sheet showed, kept so the record reads like the sheet did (missing on older entries).
+    var subtitle: String? = nil         // "Claude session · Known agent", or the deploy's repository
+    var groups: [Group]? = nil          // what it gave, by where it comes from, as the sheet grouped it
+    var fields: [Line]? = nil           // the sheet's details: account, profile, commit, workflow…
+    var lasts: String? = nil            // how long its credentials last: "12 hours", "10 minutes"
+
+    struct Group: Codable, Hashable {
+        let title: String
+        let symbol: String
+        let items: [Permission]
+    }
+
+    struct Line: Codable, Hashable {
+        let label: String
+        let value: String
+        var mono = false
+        var link: String? = nil
+    }
 }
 
 enum Route: Hashable {

@@ -91,7 +91,7 @@ struct GrantView: View {
         if let manifest = request.manifest {
             ForEach(Array(Permissions.of(manifest).enumerated()), id: \.offset) { _, entry in
                 VStack(alignment: .leading, spacing: 10) {
-                    Label(label(entry.group), systemImage: symbol(entry.group))
+                    Label(entry.group.title, systemImage: entry.group.symbol)
                         .font(.subheadline).foregroundStyle(Theme.muted).labelStyle(TightLabel())
                         .lineLimit(1).truncationMode(.middle)
                     PermissionTiles(items: entry.items, size: 48, showSub: true)
@@ -143,27 +143,6 @@ struct GrantView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func label(_ group: Manifest.Group) -> String {
-        switch group.kind {
-        case .gateway: return String(localized: "Model gateway")
-        case .jwt: return String(localized: "Signed tokens for")
-        case .cloudflare: return group.detail.map { "Cloudflare · " + $0 } ?? "Cloudflare"
-        case .tailscale: return "Tailscale"
-        case .seal: return String(localized: "Encryption keys")
-        case .reads: return String(localized: "Reads keys") + (group.detail.map { " · " + $0 } ?? "")
-        }
-    }
-
-    private func symbol(_ group: Manifest.Group) -> String {
-        switch group.kind {
-        case .gateway: "sparkles"
-        case .jwt: "checkmark.seal"
-        case .cloudflare: "cloud"
-        case .tailscale: "network"
-        case .seal: "lock"
-        case .reads: "key"
-        }
-    }
 
     @ViewBuilder
     private func result(_ done: GrantRequest) -> some View {
@@ -207,6 +186,31 @@ struct GrantView: View {
                 } label: { Label(copied ? String(localized: "Copied") : String(localized: "Copy"), systemImage: copied ? "checkmark" : "doc.on.doc") }
                     .buttonStyle(QuietButtonStyle(color: Theme.green))
             }
+        }
+    }
+}
+
+// How the approval sheet heads each group of what a grant gives; the record of a decision keeps the same heads.
+extension Manifest.Group {
+    var title: String {
+        switch kind {
+        case .gateway: return String(localized: "Model gateway")
+        case .jwt: return String(localized: "Signed tokens for")
+        case .cloudflare: return detail.map { "Cloudflare · " + $0 } ?? "Cloudflare"
+        case .tailscale: return "Tailscale"
+        case .seal: return String(localized: "Encryption keys")
+        case .reads: return String(localized: "Reads keys") + (detail.map { " · " + $0 } ?? "")
+        }
+    }
+
+    var symbol: String {
+        switch kind {
+        case .gateway: "sparkles"
+        case .jwt: "checkmark.seal"
+        case .cloudflare: "cloud"
+        case .tailscale: "network"
+        case .seal: "lock"
+        case .reads: "key"
         }
     }
 }

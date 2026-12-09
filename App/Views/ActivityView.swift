@@ -15,7 +15,8 @@ struct ActivityView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(entry.who).font(.title2.monospaced().weight(.semibold)).foregroundStyle(Theme.text)
                             .lineLimit(1).minimumScaleFactor(0.7)
-                        Text(entry.kind == .deploy ? "Deploy" : "Credentials").font(.subheadline).foregroundStyle(Theme.muted)
+                        Text(entry.subtitle ?? (entry.kind == .deploy ? String(localized: "Deploy") : String(localized: "Credentials")))
+                            .font(.subheadline).foregroundStyle(Theme.muted).lineLimit(1)
                     }
                     Spacer(minLength: 0)
                 }
@@ -38,19 +39,48 @@ struct ActivityView: View {
                         .background(Theme.raised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .textSelection(.enabled)
                 }
-                Text(entry.headline).font(.headline).foregroundStyle(Theme.text)
-                if entry.from != nil || entry.code != nil {
-                    HStack(spacing: 16) {
-                        if let from = entry.from?.split(separator: ",").first {
-                            Label(String(from), systemImage: entry.kind == .deploy ? "arrow.triangle.branch" : "mappin.and.ellipse")
-                        }
-                        if let code = entry.code { Text(code).font(.subheadline.monospaced()) }
+                // One line of where, how long and which code, as the sheet had it.
+                HStack(spacing: 16) {
+                    if let from = entry.from?.split(separator: ",").first {
+                        Label(String(from), systemImage: entry.kind == .deploy ? "arrow.triangle.branch" : "mappin.and.ellipse")
                     }
-                    .font(.subheadline).foregroundStyle(Theme.muted)
-                    .labelStyle(TightLabel())
+                    if let lasts = entry.lasts { Label(lasts, systemImage: "clock") }
+                    if let code = entry.code { Text(code).font(.subheadline.monospaced()) }
                 }
-                if !entry.permissions.isEmpty {
-                    PermissionTiles(items: entry.permissions, size: 48, showSub: true).padding(.leading, 4)
+                .font(.subheadline).foregroundStyle(Theme.muted)
+                .labelStyle(TightLabel())
+                if let groups = entry.groups, !groups.isEmpty {
+                    ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
+                        VStack(alignment: .leading, spacing: 10) {
+                            Label(group.title, systemImage: group.symbol)
+                                .font(.subheadline).foregroundStyle(Theme.muted).labelStyle(TightLabel())
+                                .lineLimit(1).truncationMode(.middle)
+                            PermissionTiles(items: group.items, size: 48, showSub: true).padding(.leading, 4)
+                        }
+                    }
+                } else {
+                    Text(entry.headline).font(.headline).foregroundStyle(Theme.text)
+                    if !entry.permissions.isEmpty {
+                        PermissionTiles(items: entry.permissions, size: 48, showSub: true).padding(.leading, 4)
+                    }
+                }
+                if let fields = entry.fields, !fields.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(fields, id: \.self) { line in
+                            Field(label: line.label) {
+                                if let link = line.link.flatMap(URL.init(string:)) {
+                                    Link(line.value, destination: link).font(line.mono ? .subheadline.monospaced() : .subheadline)
+                                } else {
+                                    FieldValue(text: line.value, mono: line.mono, oneLine: false)
+                                }
+                            }
+                        }
+                    }
+                    .padding(16)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+                } else {
+                    Text("This was decided before the app kept every detail. Newer decisions keep all of what the request showed.")
+                        .font(.footnote).foregroundStyle(Theme.muted)
                 }
             }
             .padding(.top, 18)
