@@ -20,6 +20,8 @@ struct GatewayTab: View {
         }
         .background(Theme.background)
         .toolbar(.hidden, for: .navigationBar)
+        // The agents' list takes the whole height: the tab bar steps aside while it is open.
+        .toolbar(model.agentsOpen ? .hidden : .visible, for: .tabBar)
     }
 }
 
