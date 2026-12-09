@@ -19,7 +19,17 @@ enum Demo {
             Activity(id: "g-old-1", api: api, kind: .grant, who: "claude-8qdnakme", title: "STRIPE and DATABASE",
                      permissions: [Permission(icon: "key", symbol: true, label: "STRIPE", sub: "STRIPE_KEY"), Permission(icon: "key", symbol: true, label: "DATABASE", sub: "DATABASE_URL")],
                      approved: true, at: Date().addingTimeInterval(-day - 3_600),
-                     why: "Run the billing tests against staging", from: "Tokyo, JP", code: "DEMO-0007"),
+                     why: "Run the billing tests against staging", from: "Tokyo, JP", code: "DEMO-0007",
+                     subtitle: "Claude session · Known agent",
+                     groups: [Activity.Group(title: "Reads keys · 1Password", symbol: "key",
+                                             items: [Permission(icon: "key", symbol: true, label: "STRIPE", sub: "STRIPE_KEY"), Permission(icon: "key", symbol: true, label: "DATABASE", sub: "DATABASE_URL")])],
+                     fields: [Activity.Line(label: "Account", value: "dev@example.com", mono: true),
+                              Activity.Line(label: "Profile", value: "agent", mono: true),
+                              Activity.Line(label: "Note", value: "Nightly build agent"),
+                              Activity.Line(label: "From", value: "Tokyo, JP"),
+                              Activity.Line(label: "Asked", value: "yesterday"),
+                              Activity.Line(label: "Renews", value: "for 7 days")],
+                     lasts: "12 hours"),
             Activity(id: "g-old-2", api: api, kind: .grant, who: "gemini-77b0e1", title: "Anthropic and OpenAI",
                      permissions: [Permissions.provider("anthropic"), Permissions.provider("openai")],
                      approved: false, at: Date().addingTimeInterval(-day + 1_800)),
@@ -28,7 +38,17 @@ enum Demo {
                      approved: true, at: Date().addingTimeInterval(-5 * 3_600)),
             Activity(id: "ca-old-1", api: api, kind: .deploy, who: "site-production", title: "example/site · 7c41d0e",
                      permissions: [Permissions.cloudflare("Workers Scripts Write"), Permissions.cloudflare("Zone DNS Edit")],
-                     approved: true, at: Date().addingTimeInterval(-3 * 3_600), from: "main", code: "7c41d0e"),
+                     approved: true, at: Date().addingTimeInterval(-3 * 3_600), from: "main", code: "7c41d0e",
+                     subtitle: "example/site",
+                     groups: [Activity.Group(title: "Cloudflare · example.com", symbol: "cloud",
+                                             items: [Permissions.cloudflare("Workers Scripts Write"), Permissions.cloudflare("Zone DNS Edit")])],
+                     fields: [Activity.Line(label: "Repository", value: "example/site", mono: true),
+                              Activity.Line(label: "Branch", value: "refs/heads/main", mono: true),
+                              Activity.Line(label: "Commit", value: "7c41d0e2b9a1", mono: true),
+                              Activity.Line(label: "Workflow", value: ".github/workflows/deploy.yml", mono: true),
+                              Activity.Line(label: "Run", value: "1019", mono: true),
+                              Activity.Line(label: "Started by", value: "octocat")],
+                     lasts: "10 minutes"),
         ]
     }
 
@@ -42,6 +62,9 @@ enum Demo {
         case "pair": model.open("\(api)/pair")
         case "issuer": model.path = [.issuer(api)]
         case "menu": model.gatewayMenu = true
+        case "agents": model.agentsOpen = true
+        case "agent": model.agentFilter = "claude-8qdnakme"
+        case "record": model.presented = .activity(activity[0])
         case "scan": model.scanning = true
         case "keys": model.tab = .keys
         case "vault":

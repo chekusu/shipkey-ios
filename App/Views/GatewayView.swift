@@ -16,9 +16,12 @@ struct GatewayTab: View {
                 GatewayWelcome()
             }
             GatewayHeader()
+            if model.gateway != nil { AgentSidebar() }
         }
         .background(Theme.background)
         .toolbar(.hidden, for: .navigationBar)
+        // The agents' list takes the whole height: the tab bar steps aside while it is open.
+        .toolbar(model.agentsOpen ? .hidden : .visible, for: .tabBar)
     }
 }
 
@@ -56,6 +59,27 @@ struct GatewayHeader: View {
         .frame(maxWidth: .infinity)
         .padding(.top, 2)
         .padding(.bottom, 34)
+        .overlay(alignment: .topLeading) {
+            if model.gateway != nil && model.tab == .issuer {
+                // While the chat shows one agent, the button wears its face: the list says which, and "Everything" undoes it.
+                Button { withAnimation(.snappy(duration: 0.3)) { model.agentsOpen = true } } label: {
+                    Group {
+                        if let who = model.agentFilter {
+                            AgentAvatar(name: who, size: 40, deploy: FeedItem.all(model, at: model.gatewayAPI ?? "").contains { $0.who == who && $0.isDeploy })
+                        } else {
+                            Image(systemName: "sidebar.left").font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.text)
+                                .frame(width: 40, height: 40)
+                                .shipkeyGlass(in: Circle(), interactive: true)
+                        }
+                    }
+                    .contentTransition(.opacity)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(model.agentFilter.map { Text("Agents, showing \($0) only") } ?? Text("Agents"))
+                .padding(.leading, Theme.margin)
+                .padding(.top, 12)
+            }
+        }
         .overlay(alignment: .topTrailing) {
             Button { model.scanning = true } label: {
                 Image(systemName: "qrcode.viewfinder").font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.green)
@@ -98,6 +122,7 @@ struct GatewayHeader: View {
         if waiting > 0 {
             model.tab = .issuer
             model.path = []
+            model.agentFilter = nil
             model.jumpToWaiting = true
         } else if model.gateway != nil {
             model.gatewayMenu = true
@@ -125,7 +150,7 @@ private struct WidthCap: Layout {
 }
 
 // One line of the chat: a decision made before, or a request that waits.
-private enum FeedItem: Identifiable {
+enum FeedItem: Identifiable {
     case done(Activity)
     case grant(InboxGrant)
     case deploy(InboxDeploy)
@@ -145,6 +170,41 @@ private enum FeedItem: Identifiable {
         return true
     }
 
+    // Whose it is: the agent (environment) that asked, or the deploy rule. A product request names who asked for it.
+    var who: String {
+        switch self {
+        case .done(let entry): entry.who
+        case .grant(let grant): grant.env
+        case .deploy(let deploy): deploy.rule
+        case .product(let waiting): waiting.request.requestedBy ?? waiting.request.product
+        }
+    }
+
+    var isDeploy: Bool {
+        switch self {
+        case .done(let entry): entry.kind == .deploy
+        case .deploy: true
+        default: false
+        }
+    }
+
+    var approved: Bool {
+        if case .done(let entry) = self { return entry.approved }
+        return false
+    }
+
+    // Everything the gateway's chat shows, oldest first.
+    @MainActor
+    static func all(_ model: AppModel, at api: String) -> [FeedItem] {
+        let inbox = model.inbox(api)
+        let waiting = Set((inbox?.grants.map(\.id) ?? []) + (inbox?.deploys.map(\.id) ?? []))
+        var items = model.activity(at: api).filter { !waiting.contains($0.id) }.map(FeedItem.done)
+        items += (inbox?.grants ?? []).map(FeedItem.grant)
+        items += (inbox?.deploys ?? []).map(FeedItem.deploy)
+        items += model.productRequests(api).map(FeedItem.product)
+        return items.sorted { $0.date < $1.date }
+    }
+
     var date: Date {
         switch self {
         case .done(let entry): entry.at
@@ -159,14 +219,11 @@ struct GatewayChat: View {
     let issuer: PairedIssuer
     @Environment(AppModel.self) private var model
 
+    // With an agent chosen on the left, only its requests and decisions.
     private var items: [FeedItem] {
-        let inbox = model.inbox(issuer.api)
-        let waiting = Set((inbox?.grants.map(\.id) ?? []) + (inbox?.deploys.map(\.id) ?? []))
-        var items = model.activity(at: issuer.api).filter { !waiting.contains($0.id) }.map(FeedItem.done)
-        items += (inbox?.grants ?? []).map(FeedItem.grant)
-        items += (inbox?.deploys ?? []).map(FeedItem.deploy)
-        items += model.productRequests(issuer.api).map(FeedItem.product)
-        return items.sorted { $0.date < $1.date }
+        let all = FeedItem.all(model, at: issuer.api)
+        guard let who = model.agentFilter else { return all }
+        return all.filter { $0.who == who }
     }
 
     var body: some View {
@@ -618,11 +675,6 @@ struct GatewayMenu: View {
                          : "The icon at the end disconnects this iPhone from the gateway. To add another, scan its QR code.")
                 }
                 Section {
-                    if let api = model.gatewayAPI {
-                        NavigationLink { AgentsView(api: api) } label: {
-                            Label("Agents holding credentials", systemImage: "person.2.fill")
-                        }
-                    }
                     Button {
                         dismiss()
                         model.scanning = true

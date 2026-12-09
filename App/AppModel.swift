@@ -47,6 +47,24 @@ struct Activity: Codable, Hashable, Identifiable {
     var why: String? = nil
     var from: String? = nil         // where the agent asked from, or the deploy's branch
     var code: String? = nil         // a grant's check code, a deploy's commit
+    // The rest of what the approval sheet showed, kept so the record reads like the sheet did (missing on older entries).
+    var subtitle: String? = nil         // "Claude session · Known agent", or the deploy's repository
+    var groups: [Group]? = nil          // what it gave, by where it comes from, as the sheet grouped it
+    var fields: [Line]? = nil           // the sheet's details: account, profile, commit, workflow…
+    var lasts: String? = nil            // how long its credentials last: "12 hours", "10 minutes"
+
+    struct Group: Codable, Hashable {
+        let title: String
+        let symbol: String
+        let items: [Permission]
+    }
+
+    struct Line: Codable, Hashable {
+        let label: String
+        let value: String
+        var mono = false
+        var link: String? = nil
+    }
 }
 
 enum Route: Hashable {
@@ -67,13 +85,15 @@ final class AppModel {
     var keysPath: [Route] = []      // what is open on the keys tab
     var presented: Route?           // a request, over the gateway's chat (most of the screen, not a page of its own)
     var gatewayMenu = false         // the sheet that switches and disconnects gateways
+    var agentsOpen = false          // the agents' list, from the left of the gateway's chat
+    var agentFilter: String?        // the chat shows only this agent's (or deploy rule's) requests and decisions
     var jumpToWaiting = false       // "N waiting for you" was tapped: the chat scrolls to what waits, then sets it back
     private(set) var activity: [Activity] = []
     private(set) var details: [String: GrantRequest] = [:]     // a waiting grant's request, by its check code
     // The gateway the chat shows: the one chosen last, else the first paired.
     var gatewayAPI: String? {
         get { paired.first { $0.api == chosenGateway }?.api ?? paired.first?.api }
-        set { chosenGateway = newValue; store.set(newValue, forKey: "gateway.current") }
+        set { chosenGateway = newValue; agentFilter = nil; store.set(newValue, forKey: "gateway.current") }
     }
     private var chosenGateway: String?
     var gateway: PairedIssuer? { gatewayAPI.flatMap(pairedIssuer) }
