@@ -74,3 +74,34 @@ struct RowButtonStyle: ButtonStyle {
             .opacity(configuration.isPressed ? 0.55 : 1)
     }
 }
+
+extension View {
+    // The system's glass (Liquid Glass) where it has it, a thin material before that: the mark at the top, the name
+    // under it, the scanner. Copied from the Sandbank Agent SDK (SandbankUICore `sandbankGlass`), so the header looks
+    // like every Sandbank app's without depending on the SDK.
+    @ViewBuilder
+    func shipkeyGlass<S: Shape>(in shape: S, interactive: Bool = false) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
+        } else {
+            background(.ultraThinMaterial, in: shape)
+                .overlay(shape.stroke(Color.primary.opacity(0.08), lineWidth: 0.5))
+        }
+        #else
+        background(.ultraThinMaterial, in: shape)
+            .overlay(shape.stroke(Color.primary.opacity(0.08), lineWidth: 0.5))
+        #endif
+    }
+
+    // A page that scrolls on up under the header: it fades out over the upper half of the mark, and shows through the
+    // glass below that (as the Sandbank SDK's full-page chat does under the assistant's face).
+    func underHeader() -> some View {
+        mask {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 34)
+                Color.black
+            }
+        }
+    }
+}

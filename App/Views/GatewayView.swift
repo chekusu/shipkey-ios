@@ -22,84 +22,105 @@ struct GatewayTab: View {
     }
 }
 
-// The top: the mark, and under it the gateway's name, which turns into a notice while something waits. A tap on the
-// notice goes to what waits, in the chat; a tap on the name opens the gateways. The scanner is at the right.
+// The top, as every Sandbank app draws it (the SDK's AssistantHeader): the mark on a round pane of glass, and tucked
+// under it a capsule of glass with the gateway's name, which turns into a notice while something waits. A tap on the
+// notice goes to what waits, in the chat; a tap on the name opens the gateways (which show each one's host: under the
+// name it had no band behind it and the chat ran through it). The scanner is at the right, on glass too.
 struct GatewayHeader: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         let waiting = model.gatewayAPI.map(model.waiting(at:)) ?? 0
         VStack(spacing: 0) {
-            SigningMark(size: 52, ring: false)
-                .overlay(alignment: .topTrailing) {
-                    if waiting > 0 {
-                        Circle().fill(Color.red).frame(width: 12, height: 12)
-                            .overlay(Circle().stroke(Theme.background, lineWidth: 2))
-                            .offset(x: -8, y: 8)
-                    }
+            Button(action: { tap(waiting) }) {
+                // The name tucks under the mark, as one: the mark in front, over the top of the capsule.
+                VStack(spacing: -4) {
+                    SigningMark(size: 42, ring: false)
+                        .frame(width: 60, height: 60)
+                        .shipkeyGlass(in: Circle())
+                        .overlay(alignment: .topTrailing) {
+                            if waiting > 0 {
+                                Circle().fill(Color.red).frame(width: 12, height: 12)
+                                    .overlay(Circle().strokeBorder(Theme.background, lineWidth: 2))
+                            }
+                        }
+                        .zIndex(1)
+                    nameLabel(waiting)
                 }
-                .zIndex(1)
-            Button {
-                if waiting > 0 {
-                    model.tab = .issuer
-                    model.path = []
-                    model.jumpToWaiting = true
-                } else if model.gateway != nil {
-                    model.gatewayMenu = true
-                } else {
-                    model.scanning = true
-                }
-            } label: {
-                HStack(spacing: 6) {
-                    if waiting > 0 {
-                        Circle().fill(Theme.warn).frame(width: 7, height: 7)
-                        Text("\(waiting) waiting for you")
-                    } else if let gateway = model.gateway {
-                        Text(gateway.name).lineLimit(1)
-                    } else {
-                        Text("Pair a gateway")
-                    }
-                    if waiting == 0 {
-                        Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).opacity(0.6)
-                    }
-                }
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(waiting > 0 ? Color(red: 0.99, green: 0.9, blue: 0.54) : Theme.text)
-                .padding(.horizontal, 13).padding(.vertical, 6)
-                .background(waiting > 0 ? AnyShapeStyle(Theme.warn.opacity(0.16)) : AnyShapeStyle(.ultraThinMaterial), in: Capsule())
-                .overlay(Capsule().stroke(waiting > 0 ? Theme.warn.opacity(0.45) : Theme.line))
+                .padding(.horizontal, 24)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.top, -6)
             .accessibilityHint(waiting > 0 ? Text("Shows what waits for you") : Text("Switches or disconnects gateways"))
-            if let gateway = model.gateway {
-                Text(gateway.host).font(.caption2.monospaced()).foregroundStyle(Theme.muted).lineLimit(1).padding(.top, 3)
-            }
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 2)
         .padding(.bottom, 34)
-        // The chat scrolls on up under the mark and fades out before it reaches the name.
-        .background {
-            VStack(spacing: 0) {
-                Theme.background
-                LinearGradient(colors: [Theme.background, Theme.background.opacity(0)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 30)
-            }
-            .ignoresSafeArea(edges: .top)
-            .allowsHitTesting(false)
-        }
         .overlay(alignment: .topTrailing) {
             Button { model.scanning = true } label: {
                 Image(systemName: "qrcode.viewfinder").font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.green)
                     .frame(width: 40, height: 40)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .overlay(Circle().stroke(Theme.line))
+                    .shipkeyGlass(in: Circle(), interactive: true)
             }
+            .buttonStyle(.plain)
             .accessibilityLabel(Text("Scan a QR code"))
             .padding(.trailing, Theme.margin)
-            .padding(.top, 8)
+            .padding(.top, 12)
         }
+    }
+
+    // The capsule under the mark (the SDK's AssistantNameLabel): the text colour on glass, one line, never wider than
+    // 240 points. While something waits it says so in place of the name, with a small dot.
+    private func nameLabel(_ waiting: Int) -> some View {
+        WidthCap(240) {
+            HStack(spacing: 6) {
+                if waiting > 0 {
+                    Circle().fill(Theme.warn).frame(width: 7, height: 7)
+                    Text("\(waiting) waiting for you")
+                } else if let gateway = model.gateway {
+                    Text(gateway.name).lineLimit(1).truncationMode(.tail)
+                    Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).opacity(0.6)
+                } else {
+                    Text("Pair a gateway")
+                }
+            }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Theme.text)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 5)
+        }
+        .shipkeyGlass(in: Capsule())
+        .contentTransition(.opacity)
+        .animation(.easeInOut(duration: 0.25), value: waiting)
+    }
+
+    private func tap(_ waiting: Int) {
+        if waiting > 0 {
+            model.tab = .issuer
+            model.path = []
+            model.jumpToWaiting = true
+        } else if model.gateway != nil {
+            model.gatewayMenu = true
+        } else {
+            model.scanning = true
+        }
+    }
+}
+
+// Its one view as wide as it wants, never wider than `width`: a frame with a maximum would stretch the capsule to it.
+// From the Sandbank SDK's AssistantHeader.
+private struct WidthCap: Layout {
+    let width: CGFloat
+
+    init(_ width: CGFloat) { self.width = width }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let view = subviews.first else { return .zero }
+        return view.sizeThatFits(ProposedViewSize(width: min(proposal.width ?? width, width), height: proposal.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 
@@ -178,6 +199,7 @@ struct GatewayChat: View {
                 .padding(.bottom, 16)
             }
             .defaultScrollAnchor(.bottom)
+            .underHeader()
             .refreshable { await model.refresh() }
             // "N waiting for you" was tapped, here or on the Keys tab: the oldest request that waits comes into
             // view, under the header.
@@ -545,6 +567,7 @@ struct GatewayWelcome: View {
             }
             .screen()
         }
+        .underHeader()
     }
 }
 

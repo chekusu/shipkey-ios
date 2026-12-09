@@ -67,6 +67,7 @@ struct KeysTab: View {
                 .screen()
             }
             .refreshable { await load() }
+            .underHeader()
             GatewayHeader()
         }
         .background(Theme.background)
