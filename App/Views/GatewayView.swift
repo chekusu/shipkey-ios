@@ -24,7 +24,8 @@ struct GatewayTab: View {
 
 // The top, as every Sandbank app draws it (the SDK's AssistantHeader): the mark on a round pane of glass, and tucked
 // under it a capsule of glass with the gateway's name, which turns into a notice while something waits. A tap on the
-// notice goes to what waits, in the chat; a tap on the name opens the gateways. The scanner is at the right, on glass too.
+// notice goes to what waits, in the chat; a tap on the name opens the gateways (which show each one's host: under the
+// name it had no band behind it and the chat ran through it). The scanner is at the right, on glass too.
 struct GatewayHeader: View {
     @Environment(AppModel.self) private var model
 
@@ -51,9 +52,6 @@ struct GatewayHeader: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint(waiting > 0 ? Text("Shows what waits for you") : Text("Switches or disconnects gateways"))
-            if let gateway = model.gateway {
-                Text(gateway.host).font(.caption2.monospaced()).foregroundStyle(Theme.muted).lineLimit(1).padding(.top, 3)
-            }
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 2)
