@@ -42,6 +42,8 @@ enum Demo {
         case "pair": model.open("\(api)/pair")
         case "issuer": model.path = [.issuer(api)]
         case "menu": model.gatewayMenu = true
+        case "agents": model.agentsOpen = true
+        case "agent": model.agentFilter = "claude-8qdnakme"
         case "scan": model.scanning = true
         case "keys": model.tab = .keys
         case "vault":

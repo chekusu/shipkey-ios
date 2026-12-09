@@ -67,13 +67,15 @@ final class AppModel {
     var keysPath: [Route] = []      // what is open on the keys tab
     var presented: Route?           // a request, over the gateway's chat (most of the screen, not a page of its own)
     var gatewayMenu = false         // the sheet that switches and disconnects gateways
+    var agentsOpen = false          // the agents' list, from the left of the gateway's chat
+    var agentFilter: String?        // the chat shows only this agent's (or deploy rule's) requests and decisions
     var jumpToWaiting = false       // "N waiting for you" was tapped: the chat scrolls to what waits, then sets it back
     private(set) var activity: [Activity] = []
     private(set) var details: [String: GrantRequest] = [:]     // a waiting grant's request, by its check code
     // The gateway the chat shows: the one chosen last, else the first paired.
     var gatewayAPI: String? {
         get { paired.first { $0.api == chosenGateway }?.api ?? paired.first?.api }
-        set { chosenGateway = newValue; store.set(newValue, forKey: "gateway.current") }
+        set { chosenGateway = newValue; agentFilter = nil; store.set(newValue, forKey: "gateway.current") }
     }
     private var chosenGateway: String?
     var gateway: PairedIssuer? { gatewayAPI.flatMap(pairedIssuer) }
