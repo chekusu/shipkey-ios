@@ -150,7 +150,20 @@ func describe(_ error: Error) -> String {
     switch error {
     case IssuerError.api(let status, let code, let message):
         if status == 429 { return String(localized: "Too many attempts. Wait a minute and try again.") }
-        return message ?? code ?? "HTTP \(status)"
+        // A link opened after its request was decided or lapsed: say which, in the app's language, so an old link
+        // does not read like a broken one.
+        switch code {
+        case "request_already_approved":
+            return String(localized: "This request was already approved. There is nothing left to do here.")
+        case "request_rejected":
+            return String(localized: "This request was rejected. If the agent still needs it, it has to ask again.")
+        case "request_lapsed":
+            return String(localized: "This request waited too long without an answer and expired. Ask the agent for a new link.")
+        case "check_code_unknown":
+            return String(localized: "No waiting request has this check code. Check it against the one the agent shows.")
+        default:
+            return message ?? code ?? "HTTP \(status)"
+        }
     case IssuerError.unreadable, IssuerError.notAnIssuer:
         return String(localized: "This address did not answer like a Shipkey issuer.")
     default:
