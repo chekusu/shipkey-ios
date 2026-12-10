@@ -38152,6 +38152,1426 @@
           }
         }
       }
+    },
+    "Node setup": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعداد العقدة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নোড সেটআপ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Node einrichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Node setup"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuración del nodo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuration du nœud"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नोड सेटअप"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penyiapan node"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurazione del nodo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードの設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 설정"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persediaan nod"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Node instellen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konfiguracja węzła"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuração do nó"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройка узла"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodkonfiguration"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตั้งค่าโหนด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düğüm kurulumu"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштування вузла"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết lập node"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "节点设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "節點設定"
+          }
+        }
+      }
+    },
+    "Set up this iPhone for your node": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعداد هذا الـ iPhone لعقدتك"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার নোডের জন্য এই iPhone সেট আপ করুন"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses iPhone für deinen Node einrichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up this iPhone for your node"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura este iPhone para tu nodo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurer cet iPhone pour votre nœud"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने नोड के लिए इस iPhone को सेट करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siapkan iPhone ini untuk node Anda"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura questo iPhone per il tuo nodo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このiPhoneをノード用に設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 iPhone을 노드용으로 설정"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sediakan iPhone ini untuk nod anda"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit iPhone instellen voor je node"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skonfiguruj ten iPhone dla swojego węzła"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configure este iPhone para o seu nó"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настроить этот iPhone для вашего узла"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konfigurera den här iPhonen för din nod"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตั้งค่า iPhone เครื่องนี้สำหรับโหนดของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu iPhone'u düğümünüz için ayarlayın"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштувати цей iPhone для вашого вузла"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết lập iPhone này cho node của bạn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为你的节点设置这台 iPhone"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為你的節點設定這台 iPhone"
+          }
+        }
+      }
+    },
+    "Set up with this iPhone's key": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإعداد بمفتاح هذا الـ iPhone"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই iPhone-এর কী দিয়ে সেট আপ করুন"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit dem Schlüssel dieses iPhones einrichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up with this iPhone's key"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar con la clave de este iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurer avec la clé de cet iPhone"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस iPhone की कुंजी से सेट करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siapkan dengan kunci iPhone ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura con la chiave di questo iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このiPhoneの鍵で設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 iPhone의 키로 설정"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sediakan dengan kunci iPhone ini"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instellen met de sleutel van deze iPhone"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skonfiguruj kluczem tego iPhone’a"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar com a chave deste iPhone"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настроить с ключом этого iPhone"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konfigurera med den här iPhonens nyckel"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตั้งค่าด้วยกุญแจของ iPhone เครื่องนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu iPhone'un anahtarıyla ayarla"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштувати з ключем цього iPhone"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết lập bằng khóa của iPhone này"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用这台 iPhone 的密钥设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用這台 iPhone 的密鑰設定"
+          }
+        }
+      }
+    },
+    "The node cannot be reached. Is this iPhone connected to your Tailscale network?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الوصول إلى العقدة. هل هذا الـ iPhone متصل بشبكة Tailscale الخاصة بك؟"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নোডে পৌঁছানো যাচ্ছে না। এই iPhone কি আপনার Tailscale নেটওয়ার্কে যুক্ত?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Node ist nicht erreichbar. Ist dieses iPhone mit deinem Tailscale-Netz verbunden?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The node cannot be reached. Is this iPhone connected to your Tailscale network?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede acceder al nodo. ¿Está este iPhone conectado a tu red de Tailscale?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre le nœud. Cet iPhone est-il connecté à votre réseau Tailscale ?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नोड तक नहीं पहुँचा जा सकता। क्या यह iPhone आपके Tailscale नेटवर्क से जुड़ा है?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Node tidak dapat dijangkau. Apakah iPhone ini terhubung ke jaringan Tailscale Anda?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il nodo non è raggiungibile. Questo iPhone è connesso alla tua rete Tailscale?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードに接続できません。このiPhoneはTailscaleネットワークに接続していますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드에 연결할 수 없습니다. 이 iPhone이 Tailscale 네트워크에 연결되어 있나요?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nod tidak dapat dicapai. Adakah iPhone ini disambungkan ke rangkaian Tailscale anda?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De node is niet bereikbaar. Is deze iPhone verbonden met je Tailscale-netwerk?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można połączyć się z węzłem. Czy ten iPhone jest połączony z Twoją siecią Tailscale?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível alcançar o nó. Este iPhone está conectado à sua rede Tailscale?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Узел недоступен. Подключён ли этот iPhone к вашей сети Tailscale?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noden kan inte nås. Är den här iPhonen ansluten till ditt Tailscale-nätverk?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เข้าถึงโหนดไม่ได้ iPhone เครื่องนี้เชื่อมต่อกับเครือข่าย Tailscale ของคุณหรือยัง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düğüme ulaşılamıyor. Bu iPhone Tailscale ağınıza bağlı mı?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вузол недоступний. Чи підключено цей iPhone до вашої мережі Tailscale?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không kết nối được node. iPhone này đã kết nối mạng Tailscale của bạn chưa?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连不上这个节点。这台 iPhone 连上你的 Tailscale 网络了吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連不上這個節點。這台 iPhone 連上你的 Tailscale 網路了嗎？"
+          }
+        }
+      }
+    },
+    "This address does not say it is a shipkey node.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يذكر هذا العنوان أنه عقدة shipkey."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ঠিকানা নিজেকে shipkey নোড বলে না।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Adresse gibt sich nicht als shipkey-Node aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This address does not say it is a shipkey node."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta dirección no dice ser un nodo de shipkey."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette adresse n’indique pas être un nœud shipkey."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह पता खुद को shipkey नोड नहीं बताता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alamat ini tidak menyatakan dirinya node shipkey."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo indirizzo non dichiara di essere un nodo shipkey."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアドレスは shipkey ノードであることを示していません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 주소는 shipkey 노드라고 밝히지 않습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alamat ini tidak menyatakan ia nod shipkey."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit adres zegt niet dat het een shipkey-node is."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten adres nie podaje, że jest węzłem shipkey."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este endereço não diz ser um nó do shipkey."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот адрес не сообщает, что это узел shipkey."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här adressen säger inte att den är en shipkey-nod."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ที่อยู่นี้ไม่ได้ระบุว่าเป็นโหนด shipkey"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu adres bir shipkey düğümü olduğunu belirtmiyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця адреса не повідомляє, що це вузол shipkey."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Địa chỉ này không cho biết đây là node shipkey."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个地址没有表明自己是 shipkey 节点。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個地址沒有表明自己是 shipkey 節點。"
+          }
+        }
+      }
+    },
+    "This setup link was used already or has expired. Run shipkey-node invite on the node for a new one.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم استخدام رابط الإعداد هذا بالفعل أو انتهت صلاحيته. شغّل shipkey-node invite على العقدة للحصول على رابط جديد."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই সেটআপ লিংক আগেই ব্যবহৃত হয়েছে বা মেয়াদ শেষ। নতুনটির জন্য নোডে shipkey-node invite চালান।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Einrichtungslink wurde schon benutzt oder ist abgelaufen. Führe auf dem Node shipkey-node invite für einen neuen aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This setup link was used already or has expired. Run shipkey-node invite on the node for a new one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este enlace de configuración ya se usó o caducó. Ejecuta shipkey-node invite en el nodo para obtener uno nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien de configuration a déjà servi ou a expiré. Lancez shipkey-node invite sur le nœud pour en obtenir un nouveau."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह सेटअप लिंक पहले ही इस्तेमाल हो चुका है या समाप्त हो गया है। नया पाने के लिए नोड पर shipkey-node invite चलाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tautan penyiapan ini sudah dipakai atau kedaluwarsa. Jalankan shipkey-node invite di node untuk yang baru."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo link di configurazione è già stato usato o è scaduto. Esegui shipkey-node invite sul nodo per averne uno nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この設定リンクは使用済みか期限切れです。ノードで shipkey-node invite を実行して新しいリンクを作ってください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 설정 링크는 이미 사용되었거나 만료되었습니다. 노드에서 shipkey-node invite를 실행해 새 링크를 만드세요."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pautan persediaan ini telah digunakan atau tamat tempoh. Jalankan shipkey-node invite pada nod untuk yang baharu."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze instellink is al gebruikt of verlopen. Voer shipkey-node invite uit op de node voor een nieuwe."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten link konfiguracyjny został już użyty lub wygasł. Uruchom shipkey-node invite na węźle, aby dostać nowy."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este link de configuração já foi usado ou expirou. Execute shipkey-node invite no nó para obter um novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта ссылка настройки уже использована или истекла. Выполните shipkey-node invite на узле, чтобы получить новую."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här konfigurationslänken har redan använts eller gått ut. Kör shipkey-node invite på noden för en ny."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลิงก์ตั้งค่านี้ถูกใช้ไปแล้วหรือหมดอายุ เรียก shipkey-node invite บนโหนดเพื่อรับลิงก์ใหม่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kurulum bağlantısı zaten kullanıldı veya süresi doldu. Yenisi için düğümde shipkey-node invite çalıştırın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це посилання налаштування вже використано або воно прострочене. Запустіть shipkey-node invite на вузлі, щоб отримати нове."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liên kết thiết lập này đã được dùng hoặc đã hết hạn. Chạy shipkey-node invite trên node để lấy liên kết mới."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个设置链接已经用过或已过期。在节点上运行 shipkey-node invite 生成新的链接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個設定連結已經用過或已過期。在節點上執行 shipkey-node invite 產生新的連結。"
+          }
+        }
+      }
+    },
+    "Your node runs on your own machine, inside your Tailscale network. This iPhone becomes one of its approvers with a key made in its Secure Enclave, and is told when a request waits. Each approval still takes Face ID.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل عقدتك على جهازك الخاص داخل شبكة Tailscale. يصبح هذا الـ iPhone أحد المعتمِدين لها بمفتاح مُنشأ في Secure Enclave، ويتلقى إشعارًا عندما ينتظر طلب. كل موافقة لا تزال تتطلب Face ID."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার নোড আপনার নিজের মেশিনে, আপনার Tailscale নেটওয়ার্কের ভিতরে চলে। এই iPhone তার Secure Enclave-এ তৈরি একটি কী দিয়ে এর অনুমোদনকারী হবে, এবং কোনো অনুরোধ অপেক্ষায় থাকলে জানানো হবে। প্রতিটি অনুমোদনে এখনও Face ID লাগবে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Node läuft auf deinem eigenen Rechner in deinem Tailscale-Netz. Dieses iPhone wird mit einem in seiner Secure Enclave erzeugten Schlüssel einer seiner Freigebenden und wird benachrichtigt, wenn eine Anfrage wartet. Jede Freigabe braucht weiterhin Face ID."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your node runs on your own machine, inside your Tailscale network. This iPhone becomes one of its approvers with a key made in its Secure Enclave, and is told when a request waits. Each approval still takes Face ID."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu nodo se ejecuta en tu propia máquina, dentro de tu red de Tailscale. Este iPhone pasa a ser uno de sus aprobadores con una clave creada en su Secure Enclave y recibe un aviso cuando hay una solicitud pendiente. Cada aprobación sigue requiriendo Face ID."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre nœud tourne sur votre propre machine, dans votre réseau Tailscale. Cet iPhone devient l’un de ses approbateurs avec une clé créée dans sa Secure Enclave et est prévenu quand une demande attend. Chaque approbation demande toujours Face ID."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका नोड आपकी अपनी मशीन पर, आपके Tailscale नेटवर्क के भीतर चलता है। यह iPhone अपने Secure Enclave में बनी कुंजी से इसका अनुमोदक बनता है, और अनुरोध प्रतीक्षा में होने पर सूचना पाता है। हर अनुमोदन के लिए अब भी Face ID चाहिए।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Node Anda berjalan di mesin Anda sendiri, di dalam jaringan Tailscale Anda. iPhone ini menjadi salah satu penyetujunya dengan kunci yang dibuat di Secure Enclave, dan diberi tahu saat ada permintaan menunggu. Setiap persetujuan tetap memerlukan Face ID."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo nodo gira sulla tua macchina, dentro la tua rete Tailscale. Questo iPhone diventa uno dei suoi approvatori con una chiave creata nella sua Secure Enclave e viene avvisato quando una richiesta è in attesa. Ogni approvazione richiede comunque Face ID."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードはあなた自身のマシン上、Tailscale ネットワークの中で動いています。このiPhoneはSecure Enclaveで作った鍵でノードの承認者になり、リクエストが待っているときに通知を受け取ります。承認のたびにFace IDが必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드는 Tailscale 네트워크 안에 있는 당신의 기기에서 실행됩니다. 이 iPhone은 Secure Enclave에서 만든 키로 노드의 승인자가 되며, 요청이 대기 중이면 알림을 받습니다. 승인할 때마다 Face ID가 필요합니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nod anda berjalan pada mesin anda sendiri, di dalam rangkaian Tailscale anda. iPhone ini menjadi salah seorang pelulusnya dengan kunci yang dibuat dalam Secure Enclave, dan dimaklumkan apabila ada permintaan menunggu. Setiap kelulusan masih memerlukan Face ID."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je node draait op je eigen machine, in je Tailscale-netwerk. Deze iPhone wordt een van de goedkeurders met een sleutel die in de Secure Enclave is gemaakt, en krijgt een melding als er een verzoek wacht. Elke goedkeuring vraagt nog steeds om Face ID."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój węzeł działa na Twoim komputerze, w Twojej sieci Tailscale. Ten iPhone staje się jednym z jego zatwierdzających dzięki kluczowi utworzonemu w Secure Enclave i dostaje powiadomienie, gdy czeka prośba. Każde zatwierdzenie nadal wymaga Face ID."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu nó roda na sua própria máquina, dentro da sua rede Tailscale. Este iPhone passa a ser um dos aprovadores com uma chave criada no Secure Enclave e é avisado quando há uma solicitação esperando. Cada aprovação ainda exige Face ID."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш узел работает на вашем собственном компьютере внутри вашей сети Tailscale. Этот iPhone становится одним из его утверждающих с ключом, созданным в Secure Enclave, и получает уведомление, когда ждёт запрос. Каждое одобрение по-прежнему требует Face ID."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din nod körs på din egen dator, i ditt Tailscale-nätverk. Den här iPhonen blir en av dess godkännare med en nyckel som skapats i dess Secure Enclave och får en notis när en begäran väntar. Varje godkännande kräver fortfarande Face ID."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โหนดของคุณทำงานบนเครื่องของคุณเอง ภายในเครือข่าย Tailscale ของคุณ iPhone เครื่องนี้จะเป็นผู้อนุมัติด้วยกุญแจที่สร้างใน Secure Enclave และได้รับแจ้งเมื่อมีคำขอรออยู่ การอนุมัติแต่ละครั้งยังต้องใช้ Face ID"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düğümünüz kendi makinenizde, Tailscale ağınızın içinde çalışır. Bu iPhone, Secure Enclave'de oluşturulan bir anahtarla onaylayıcılarından biri olur ve bir istek beklediğinde bildirim alır. Her onay yine Face ID gerektirir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш вузол працює на вашому власному комп’ютері, у вашій мережі Tailscale. Цей iPhone стає одним із його затверджувачів із ключем, створеним у Secure Enclave, і отримує сповіщення, коли чекає запит. Кожне схвалення все одно потребує Face ID."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Node của bạn chạy trên máy của chính bạn, trong mạng Tailscale của bạn. iPhone này trở thành một người phê duyệt bằng khóa tạo trong Secure Enclave và được báo khi có yêu cầu đang chờ. Mỗi lần phê duyệt vẫn cần Face ID."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的节点运行在你自己的机器上，位于你的 Tailscale 网络内。这台 iPhone 会用在安全隔区里生成的密钥成为它的审批人，有请求等待时会收到通知。每次批准仍需要面容 ID。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的節點執行在你自己的機器上，位於你的 Tailscale 網路內。這台 iPhone 會用在安全隔離區中產生的密鑰成為它的審批人，有請求等待時會收到通知。每次核准仍需要 Face ID。"
+          }
+        }
+      }
+    },
+    "push.relay.body": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح shipkey لرؤيته."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দেখতে shipkey খুলুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne shipkey, um sie anzusehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open shipkey to see it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre shipkey para verla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez shipkey pour la voir."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "देखने के लिए shipkey खोलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka shipkey untuk melihatnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri shipkey per vederla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "shipkey を開いて確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "shipkey를 열어 확인하세요."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka shipkey untuk melihatnya."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open shipkey om het te zien."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz shipkey, aby zobaczyć."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o shipkey para ver."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте shipkey, чтобы посмотреть."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna shipkey för att se den."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิด shipkey เพื่อดู"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görmek için shipkey'i açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте shipkey, щоб переглянути."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở shipkey để xem."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 shipkey 查看。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開 shipkey 查看。"
+          }
+        }
+      }
+    },
+    "push.relay.deploy.title": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هناك نشر في انتظار الموافقة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একটি ডিপ্লয় অনুমোদনের অপেক্ষায়"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Deploy wartet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A deploy is waiting"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay un despliegue pendiente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un déploiement attend"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक डिप्लॉय प्रतीक्षा में है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada deploy menunggu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’è un deploy in attesa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デプロイが承認を待っています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배포가 승인을 기다리고 있습니다"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada deploy sedang menunggu"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er wacht een deploy"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czeka wdrożenie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Há um deploy esperando"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ждёт деплой"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En deploy väntar"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มีการดีพลอยรออยู่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bekleyen bir dağıtım var"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чекає розгортання"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có một lần triển khai đang chờ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有一个部署在等你批准"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有一個部署在等你核准"
+          }
+        }
+      }
+    },
+    "push.relay.grant.title": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هناك طلب في الانتظار"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একটি অনুরোধ অপেক্ষায় আছে"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Anfrage wartet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A request is waiting"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una solicitud pendiente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une demande attend"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक अनुरोध प्रतीक्षा में है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada permintaan menunggu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’è una richiesta in attesa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リクエストが待っています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청이 대기 중입니다"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada permintaan sedang menunggu"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er wacht een verzoek"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czeka prośba"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Há uma solicitação esperando"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ждёт запрос"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En begäran väntar"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มีคำขอรออยู่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bekleyen bir istek var"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чекає запит"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có một yêu cầu đang chờ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有一个请求在等你"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有一個請求在等你"
+          }
+        }
+      }
     }
   }
 }

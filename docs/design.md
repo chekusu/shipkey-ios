@@ -218,3 +218,16 @@ The existing approval endpoints did not change.
 3. Secure Enclave key as a second approver.
 4. Vault connection and sync, with the guided service account.
 5. Key plans with a browser agent.
+
+## Self-hosted nodes
+
+A node (shipkey `packages/node`) is the issuer and the gateway on the owner's machine, reachable only inside the
+owner's Tailscale tailnet. `/.well-known/shipkey.json` says `"kind": "node"` and names a `pushRelay`.
+
+- **Approver.** Apple's CDN cannot fetch a tailnet host's `apple-app-site-association`, so system passkeys never work
+  in the app for a node. The Secure Enclave key does: `https://<node>/node/setup#<CODE>` (from `shipkey-node invite`)
+  makes the app post the key's entry with the one-time code to `/node/approvers`, then pair, signing with that key.
+- **Notifications.** The node holds no push key of the published app. The app registers its APNs token with the relay
+  (`POST /v1/register`), gets an AES-GCM-sealed ticket, and sends `pushTicket` on `/app/inbox` instead of
+  `pushToken`. A relayed notification carries `{"kind", "relay": true}` and no request id; tapping it opens the
+  newest waiting request of that kind.

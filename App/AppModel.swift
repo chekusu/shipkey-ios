@@ -107,6 +107,10 @@ final class AppModel {
     private(set) var approverKey: KeychainKey?
     var pushToken: String?
     var pushProblem: String?
+    // How each paired issuer takes this phone's notifications, as its inbox said: a push relay's URL, or "" for the
+    // APNs token itself. Unknown until its first inbox answer, which is then made without the token.
+    private var pushRoutes: [String: String] = [:]
+    private var relayTickets: [String: String] = [:]   // "<relay>\n<token>" -> the relay's ticket for this phone
     private var refreshTask: Task<Void, Never>?
     var refreshing: Bool { refreshTask != nil }
 
@@ -371,6 +375,7 @@ final class AppModel {
 
     func didUnpair(_ api: String) {
         paired.removeAll { $0.api == api }
+        pushRoutes[api] = nil
         inboxes[api] = nil
         inboxProblems[api] = nil
         productInboxes[api] = nil
@@ -425,6 +430,38 @@ final class AppModel {
         await task.value
     }
 
+    // A push relay's ticket for this phone's token (a self-hosted node's notifications go through one).
+    private func relayTicket(_ relay: String) async -> String? {
+        guard let push = pushRegistration, let client = PushRelayClient(relay: relay, transport: transport) else { return nil }
+        let key = relay + "\n" + push.token
+        if let ticket = relayTickets[key] { return ticket }
+        do {
+            let ticket = try await client.register(push)
+            relayTickets[key] = ticket
+            return ticket
+        } catch {
+            pushProblem = describe(error)
+            return nil
+        }
+    }
+
+    // One issuer's inbox, telling it how to notify this phone: the APNs token for an issuer that pushes itself, a
+    // relay ticket (never the token) for one that names a relay.
+    private func readInbox(_ client: DeviceClient, api: String) async throws -> Inbox {
+        switch pushRoutes[api] {
+        case .some(""):
+            return try await client.inbox(push: pushRegistration)
+        case .some(let relay):
+            if let ticket = await relayTicket(relay) { return try await client.inbox(ticket: ticket) }
+            return try await client.inbox()
+        case .none:
+            var inbox = try await client.inbox()
+            pushRoutes[api] = inbox.pushRelay ?? ""
+            if pushRegistration != nil { inbox = try await readInbox(client, api: api) }
+            return inbox
+        }
+    }
+
     private func readInboxes() async {
         if !demo, pushToken == nil, await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized {
             UIApplication.shared.registerForRemoteNotifications()
@@ -432,7 +469,7 @@ final class AppModel {
         for issuer in paired {
             guard let api = URL(string: issuer.api) else { continue }
             do {
-                inboxes[issuer.api] = try await deviceClient(api: api).inbox(push: pushRegistration)
+                inboxes[issuer.api] = try await readInbox(try deviceClient(api: api), api: issuer.api)
                 inboxProblems[issuer.api] = nil
             } catch IssuerError.api(_, let code, _) where code == "device_unauthorized" {
                 // Removed on the issuer's side: nothing here pretends otherwise.
@@ -481,6 +518,37 @@ final class AppModel {
     func link(for deploy: InboxDeploy, at issuer: PairedIssuer) -> ApprovalLink? {
         guard let api = URL(string: issuer.api), let origin = URL(string: "https://\(issuer.host)") else { return nil }
         return ApprovalLink(origin: origin, api: api, kind: .deploy(id: deploy.id))
+    }
+
+    // A notification through a push relay names no request (the relay is told nothing about it): the newest of its
+    // kind that waits is opened.
+    func openPushed(kind: String) async {
+        await refresh()
+        var newest: (Date, ApprovalLink)?
+        for issuer in paired {
+            guard let inbox = inboxes[issuer.api] else { continue }
+            let found: [(Date, ApprovalLink?)] = kind == "deploy"
+                ? inbox.deploys.map { (Timestamp.date($0.createdAt) ?? .distantPast, link(for: $0, at: issuer)) }
+                : inbox.grants.map { (Timestamp.date($0.createdAt) ?? .distantPast, link(for: $0, at: issuer)) }
+            for case let (date, link?) in found where newest == nil || date > newest!.0 { newest = (date, link) }
+        }
+        if let newest { show(newest.1) }
+    }
+
+    // A self-hosted node's setup link: this phone's Secure Enclave key becomes one of the node's approvers (the
+    // one-time code is the authority), then this phone pairs with the node, signing with that key.
+    func setUpNode(_ link: ApprovalLink, code: String, deployment: DeploymentInfo?) async throws {
+        if approverKey == nil { approverKey = try KeychainKey.create(.approver) }
+        guard let key = approverKey else { throw SignError.notHere }
+        preferApproverKey = true
+        let name = UIDevice.current.name
+        _ = try await NodeSetupClient(api: link.api, transport: transport)
+            .addApprover(code: code, approver: ApproverEntry(credentialID: key.credentialID, spki: key.spki, name: name))
+        let client = try deviceClient(api: link.api)
+        let options = try await client.pairOptions(name: name)
+        let credential = try await sign(options, at: link.host)
+        _ = try await client.pair(name: name, credential: credential)
+        didPair(link: link, deployment: deployment)
     }
 
     // A tapped notification names a request; the inbox says where it is and (for a grant) its check code.

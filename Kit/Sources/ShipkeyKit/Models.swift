@@ -16,6 +16,11 @@ public struct DeploymentInfo: Codable, Hashable, Sendable {
     public let apps: [String]
     public let provisioner: String?     // where its provisioner answers, if it has one
     public let demo: Bool?              // a demo issuer: made-up requests, nothing issued
+    public let kind: String?            // "node": a self-hosted node in the owner's tailnet; "workers" or nil: Cloudflare
+    public let gateway: String?         // where its gateway answers, when it says
+    public let pushRelay: String?       // the push relay its devices register with, or nil: pushes (if any) are direct
+
+    public var isNode: Bool { kind == "node" }
 }
 
 public struct CloudflarePolicy: Codable, Hashable, Sendable {

@@ -26,7 +26,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo["shipkey"] as? [String: Any]
-        guard let kind = info?["kind"] as? String, let id = info?["id"] as? String else { return }
-        await AppModel.shared.openPushed(kind: kind, id: id)
+        guard let kind = info?["kind"] as? String else { return }
+        if let id = info?["id"] as? String {
+            await AppModel.shared.openPushed(kind: kind, id: id)
+        } else if info?["relay"] as? Bool == true {
+            // Through a node's push relay: the notification names no request.
+            await AppModel.shared.openPushed(kind: kind)
+        }
     }
 }
