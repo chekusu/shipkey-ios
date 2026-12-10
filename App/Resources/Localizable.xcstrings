@@ -39572,6 +39572,550 @@
           }
         }
       }
+    },
+    "This request was already approved. There is nothing left to do here.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个申请已经批准过了，不用再做什么。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個申請已經核准過了，不用再做什麼。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリクエストはすでに承認済みです。ここで行うことはもうありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 요청은 이미 승인되었습니다. 여기서 더 할 일은 없습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت الموافقة على هذا الطلب بالفعل. لا يوجد ما تفعله هنا."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই অনুরোধটি আগেই অনুমোদিত হয়েছে। এখানে আর কিছু করার নেই।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anfrage wurde bereits genehmigt. Hier ist nichts mehr zu tun."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta solicitud ya se aprobó. No queda nada por hacer aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette demande a déjà été approuvée. Il n'y a plus rien à faire ici."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह अनुरोध पहले ही स्वीकृत हो चुका है। यहाँ अब कुछ करना बाकी नहीं है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan ini sudah disetujui. Tidak ada lagi yang perlu dilakukan di sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa richiesta è già stata approvata. Non c'è altro da fare qui."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan ini sudah diluluskan. Tiada apa lagi yang perlu dibuat di sini."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit verzoek is al goedgekeurd. Hier hoeft niets meer te gebeuren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To żądanie zostało już zatwierdzone. Nie ma tu nic więcej do zrobienia."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta solicitação já foi aprovada. Não há mais nada a fazer aqui."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот запрос уже одобрен. Здесь больше ничего делать не нужно."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här begäran är redan godkänd. Det finns inget mer att göra här."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คำขอนี้ได้รับการอนุมัติแล้ว ไม่ต้องทำอะไรเพิ่มที่นี่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu istek zaten onaylandı. Burada yapılacak başka bir şey yok."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей запит уже схвалено. Тут більше нічого робити не потрібно."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yêu cầu này đã được phê duyệt. Không còn gì cần làm ở đây."
+          }
+        }
+      }
+    },
+    "This request was rejected. If the agent still needs it, it has to ask again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个申请已经被拒绝了。Agent 还需要的话，得重新申请。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個申請已經被拒絕了。Agent 還需要的話，得重新申請。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリクエストは拒否されました。エージェントがまだ必要なら、もう一度リクエストする必要があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 요청은 거부되었습니다. 에이전트에 아직 필요하다면 다시 요청해야 합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم رفض هذا الطلب. إذا كان الوكيل لا يزال يحتاجه، فعليه أن يطلبه مرة أخرى."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই অনুরোধটি প্রত্যাখ্যান করা হয়েছে। এজেন্টের এখনো দরকার হলে আবার অনুরোধ করতে হবে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anfrage wurde abgelehnt. Wenn der Agent sie noch braucht, muss er erneut fragen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta solicitud se rechazó. Si el agente aún la necesita, tiene que pedirla de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette demande a été refusée. Si l'agent en a encore besoin, il doit la redemander."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह अनुरोध अस्वीकार कर दिया गया। अगर एजेंट को अब भी इसकी ज़रूरत है, तो उसे फिर से अनुरोध करना होगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan ini ditolak. Jika agen masih membutuhkannya, ia harus meminta lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa richiesta è stata rifiutata. Se l'agente ne ha ancora bisogno, deve chiederla di nuovo."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan ini ditolak. Jika ejen masih memerlukannya, ia perlu meminta semula."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit verzoek is afgewezen. Als de agent het nog nodig heeft, moet hij het opnieuw vragen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To żądanie zostało odrzucone. Jeśli agent nadal go potrzebuje, musi poprosić ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta solicitação foi rejeitada. Se o agente ainda precisar, ele terá que pedir de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот запрос отклонён. Если агенту он всё ещё нужен, ему придётся запросить снова."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här begäran avslogs. Om agenten fortfarande behöver den måste den fråga igen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คำขอนี้ถูกปฏิเสธแล้ว หากเอเจนต์ยังต้องการ ต้องขอใหม่อีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu istek reddedildi. Ajanın hâlâ ihtiyacı varsa yeniden istemesi gerekir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей запит відхилено. Якщо агенту він ще потрібен, доведеться запросити знову."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yêu cầu này đã bị từ chối. Nếu agent vẫn cần, nó phải yêu cầu lại."
+          }
+        }
+      }
+    },
+    "This request waited too long without an answer and expired. Ask the agent for a new link.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个申请等太久没人处理，已经过期了。请让 Agent 重新申请，给你新的链接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個申請等太久沒人處理，已經過期了。請讓 Agent 重新申請，給你新的連結。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリクエストは応答がないまま期限切れになりました。エージェントに新しいリンクを出してもらってください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 요청은 응답 없이 너무 오래 대기해 만료되었습니다. 에이전트에게 새 링크를 요청하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتظر هذا الطلب طويلًا دون رد فانتهت صلاحيته. اطلب من الوكيل رابطًا جديدًا."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই অনুরোধটি উত্তর ছাড়া অনেকক্ষণ অপেক্ষা করে মেয়াদোত্তীর্ণ হয়েছে। এজেন্টের কাছে নতুন লিঙ্ক চান।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anfrage hat zu lange ohne Antwort gewartet und ist abgelaufen. Bitte den Agenten um einen neuen Link."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta solicitud esperó demasiado sin respuesta y caducó. Pide al agente un enlace nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette demande a attendu trop longtemps sans réponse et a expiré. Demandez un nouveau lien à l'agent."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह अनुरोध बिना जवाब के बहुत देर तक रुका रहा और समाप्त हो गया। एजेंट से नया लिंक माँगें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan ini menunggu terlalu lama tanpa jawaban dan kedaluwarsa. Minta tautan baru ke agen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa richiesta ha atteso troppo senza risposta ed è scaduta. Chiedi all'agente un nuovo link."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan ini menunggu terlalu lama tanpa jawapan dan telah tamat tempoh. Minta pautan baharu daripada ejen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit verzoek heeft te lang zonder antwoord gewacht en is verlopen. Vraag de agent om een nieuwe link."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To żądanie czekało zbyt długo bez odpowiedzi i wygasło. Poproś agenta o nowy link."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta solicitação esperou demais sem resposta e expirou. Peça ao agente um novo link."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот запрос слишком долго ждал ответа и истёк. Попросите агента прислать новую ссылку."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här begäran väntade för länge utan svar och har gått ut. Be agenten om en ny länk."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คำขอนี้รอนานเกินไปโดยไม่มีคำตอบและหมดอายุแล้ว ขอลิงก์ใหม่จากเอเจนต์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu istek yanıtsız çok uzun bekledi ve süresi doldu. Ajandan yeni bir bağlantı isteyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей запит надто довго чекав відповіді й закінчився. Попросіть агента про нове посилання."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yêu cầu này đã chờ quá lâu mà không có phản hồi và đã hết hạn. Hãy yêu cầu agent gửi liên kết mới."
+          }
+        }
+      }
+    },
+    "No waiting request has this check code. Check it against the one the agent shows.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有等待中的申请用这个核对码。请和 Agent 那边显示的核对码对一下。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有等待中的申請使用這個核對碼。請與 Agent 那邊顯示的核對碼核對一下。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この確認コードで待機中のリクエストはありません。エージェントに表示されているコードと照合してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 확인 코드로 대기 중인 요청이 없습니다. 에이전트에 표시된 코드와 대조해 보세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد طلب منتظر بهذا الرمز. قارنه بالرمز الذي يعرضه الوكيل."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই চেক কোড দিয়ে কোনো অপেক্ষমাণ অনুরোধ নেই। এজেন্ট যে কোড দেখাচ্ছে তার সাথে মিলিয়ে দেখুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine wartende Anfrage hat diesen Prüfcode. Vergleiche ihn mit dem, den der Agent anzeigt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna solicitud pendiente tiene este código. Compáralo con el que muestra el agente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune demande en attente n'a ce code. Comparez-le à celui qu'affiche l'agent."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस चेक कोड वाला कोई प्रतीक्षारत अनुरोध नहीं है। एजेंट जो कोड दिखा रहा है उससे मिलाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada permintaan menunggu dengan kode ini. Cocokkan dengan kode yang ditampilkan agen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna richiesta in attesa ha questo codice. Confrontalo con quello mostrato dall'agente."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiada permintaan menunggu dengan kod ini. Bandingkan dengan kod yang ditunjukkan ejen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen wachtend verzoek heeft deze code. Vergelijk hem met die van de agent."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Żadne oczekujące żądanie nie ma tego kodu. Porównaj go z kodem pokazanym przez agenta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma solicitação aguardando tem este código. Compare com o que o agente mostra."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет ожидающего запроса с этим кодом. Сверьте его с кодом, который показывает агент."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen väntande begäran har den här koden. Jämför den med koden agenten visar."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่มีคำขอที่รออยู่ที่ใช้รหัสนี้ ตรวจสอบกับรหัสที่เอเจนต์แสดง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kodla bekleyen bir istek yok. Ajanın gösterdiği kodla karşılaştırın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає запиту в очікуванні з цим кодом. Звірте його з кодом, який показує агент."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có yêu cầu nào đang chờ với mã này. Hãy đối chiếu với mã agent hiển thị."
+          }
+        }
+      }
     }
   }
 }
