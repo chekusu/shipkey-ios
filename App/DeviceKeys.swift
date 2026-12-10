@@ -59,7 +59,7 @@ struct KeychainKey: P256Signer, @unchecked Sendable {
         kSecAttrKeyClass as String: kSecAttrKeyClassPrivate
     ]
 
-    static func load(_ purpose: Purpose) -> KeychainKey? {
+    static func load(_ purpose: Purpose, context: LAContext? = nil) -> KeychainKey? {
         guard let data = UserDefaults.standard.data(forKey: purpose.rawValue),
               let key = SecKeyCreateWithData(data as CFData, attributes as CFDictionary, nil) else { return nil }
         return try? KeychainKey(key: key)
@@ -80,9 +80,13 @@ struct KeychainKey: P256Signer, @unchecked Sendable {
         UserDefaults.standard.removeObject(forKey: purpose.rawValue)
     }
     #else
-    static func load(_ purpose: Purpose) -> KeychainKey? {
+    // With `context`, the key comes back tied to it: a context that already passed Face ID lets it sign without asking
+    // again, so the prompt is the app's own (with its reason, on the main thread, while the app is in front) and not
+    // one the keychain raises from a background thread in the middle of a signature.
+    static func load(_ purpose: Purpose, context: LAContext? = nil) -> KeychainKey? {
         var query = query(purpose)
         query[kSecReturnRef as String] = true
+        if let context { query[kSecUseAuthenticationContext as String] = context }
         var item: CFTypeRef?
         guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess, let item else { return nil }
         return try? KeychainKey(key: item as! SecKey)

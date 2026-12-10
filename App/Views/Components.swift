@@ -104,7 +104,7 @@ struct Field<Content: View>: View {
             "Repository": "folder", "Branch": "arrow.triangle.branch", "Commit": "smallcircle.filled.circle",
             "Changes": "plusminus", "Workflow": "gearshape.2", "Run": "play.circle", "Started by": "person",
             "Asked": "clock", "Account": "person.crop.circle", "Asked as": "person.text.rectangle",
-            "Profile": "slider.horizontal.3", "Note": "note.text", "From": "mappin.and.ellipse",
+            "Profile": "slider.horizontal.3", "Capability": "bolt.shield", "Note": "note.text", "From": "mappin.and.ellipse",
             "Renews": "arrow.clockwise", "Key fingerprint": "touchid", "Key name": "key", "Name": "tag",
             "Password manager": "lock.shield", "Service account": "person.badge.key", "Vault name": "archivebox",
             "Last sync": "arrow.triangle.2.circlepath", "Gateway secret": "key.horizontal",

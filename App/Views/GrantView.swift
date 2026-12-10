@@ -88,6 +88,9 @@ struct GrantView: View {
         }
         .font(.subheadline).foregroundStyle(Theme.muted)
         .labelStyle(TightLabel())
+        if let capability = request.capability {
+            CapabilityEffect(effect: capability.summary, worst: capability.worst, tier: capability.tier)
+        }
         if let manifest = request.manifest {
             ForEach(Array(Permissions.of(manifest).enumerated()), id: \.offset) { _, entry in
                 VStack(alignment: .leading, spacing: 10) {
@@ -105,7 +108,8 @@ struct GrantView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Field("Account", request.account, mono: true)
                 Field("Asked as", request.requestedEnv != request.env ? request.requestedEnv : nil, mono: true)
-                Field("Profile", request.profile, mono: true)
+                Field("Capability", request.capability?.name, mono: true)
+                Field("Profile", request.capability == nil ? request.profile : nil, mono: true)
                 Field("Note", request.note)
                 Field("From", request.requestedFrom)
                 Field("Asked", when(request.createdAt))
@@ -212,5 +216,40 @@ extension Manifest.Group {
         case .seal: "lock"
         case .reads: "key"
         }
+    }
+}
+
+// A capability, as the manifest describes it: its tier, what approving it does, and the worst case.
+struct CapabilityEffect: View {
+    let effect: String
+    let worst: String?
+    let tier: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                if let tier { TierDot(tier: tier) }
+                Text(effect).font(.headline).foregroundStyle(Theme.text)
+            }
+            if let worst, !worst.isEmpty {
+                Label { Text("Worst case: \(worst)") } icon: { Image(systemName: "exclamationmark.triangle") }
+                    .font(.subheadline).foregroundStyle(Theme.warn).labelStyle(TightLabel())
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+// A capability's tier as a dot: green reads only, yellow writes within a limit, red cannot be undone.
+struct TierDot: View {
+    let tier: String
+
+    var body: some View {
+        Circle()
+            .fill(tier == "green" ? Theme.green : tier == "yellow" ? Theme.warn : Theme.danger)
+            .frame(width: 8, height: 8)
+            .accessibilityLabel(tier == "green" ? Text("Low risk") : tier == "yellow" ? Text("Medium risk") : Text("High risk"))
     }
 }
