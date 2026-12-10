@@ -5,6 +5,7 @@ import Foundation
 //   https://<host><base>#<CODE>          a grant request, by its check code (also <base>/#<CODE>)
 //   https://<host><base>/deploy#<ID>     a deploy approval
 //   https://<host><base>/pair            pairing this device with the issuer (no fragment)
+//   https://<host>/node/setup#<CODE>     a self-hosted node's one-time setup code: this iPhone becomes an approver
 //
 // The app never trusts a link beyond where it points: what is being approved is read from the issuer itself, and
 // the passkey only signs for the issuer's own relying party.
@@ -13,6 +14,7 @@ public struct ApprovalLink: Hashable, Sendable {
         case grant(code: String)
         case deploy(id: String)
         case pair
+        case setup(code: String)
     }
 
     public let origin: URL      // https://<host>[:port]
@@ -40,7 +42,13 @@ public struct ApprovalLink: Hashable, Sendable {
               !path.split(separator: "/").contains(where: { $0 == "." || $0 == ".." }) else { return nil }
 
         let kind: Kind
-        if path.hasSuffix("/deploy") {
+        if path.hasSuffix("/node/setup") {
+            // The code `shipkey-node invite` prints: sixteen letters and digits, read as typed.
+            let code = fragment.uppercased()
+            guard Self.matches(code, "^[A-Z0-9]{16}$") else { return nil }
+            kind = .setup(code: code)
+            path.removeLast("/node/setup".count)
+        } else if path.hasSuffix("/deploy") {
             guard Self.matches(fragment, "^ca-[0-9a-f]{24}$") else { return nil }
             kind = .deploy(id: fragment)
             path.removeLast("/deploy".count)
@@ -68,6 +76,7 @@ public struct ApprovalLink: Hashable, Sendable {
             case .grant(let code): return ("", code)
             case .deploy(let id): return ("/deploy", id)
             case .pair: return ("/pair", "")
+            case .setup(let code): return ("/node/setup", code)
             }
         }()
         let base = api.absoluteString

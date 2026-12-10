@@ -12,6 +12,7 @@ struct RootView: View {
             case .grant(let code): GrantView(link: link, code: code, model: model)
             case .deploy(let id): DeployView(link: link, id: id, model: model)
             case .pair: PairView(link: link, model: model)
+            case .setup(let code): NodeSetupView(link: link, code: code, model: model)
             }
         case .issuer(let api): AgentsView(api: api)
         case .vault(let api): VaultView(api: api)

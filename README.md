@@ -49,6 +49,14 @@ paired device, to see the inbox without an issuer. `-demo-screen grant` (or `dep
 `key`) opens the demo on that screen, and `-demo-vault` starts it with a vault connected: that is how screenshots of
 every screen are taken.
 
+## A self-hosted node
+
+A [shipkey node](https://github.com/chekusu/shipkey/tree/main/packages/node) runs the issuer and the gateway on your
+own machine inside your Tailscale tailnet. With this iPhone on the same tailnet, run `shipkey-node invite` on the node
+and scan or open the link it prints: the app adds this iPhone's Secure Enclave key to the node's approvers and pairs
+with it, in one step. Notifications come through the push relay the node names: the app trades its push token for an
+opaque ticket there and gives the node only the ticket, and a notification says only that something waits.
+
 ## What is where
 
 - `Kit/`: links, wire formats and the issuer client, as a Swift package with tests. No UI, no storage.

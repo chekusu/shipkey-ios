@@ -41,6 +41,7 @@ public struct InboxDeploy: Codable, Hashable, Sendable, Identifiable {
 public struct Inbox: Codable, Hashable, Sendable {
     public let device: DeviceInfo
     public let pushConfigured: Bool?
+    public let pushRelay: String?       // where this issuer wants a relay ticket instead of the APNs token
     public let grants: [InboxGrant]
     public let deploys: [InboxDeploy]
     public let devices: [DeviceInfo]
@@ -97,8 +98,12 @@ public struct DeviceClient: Sendable {
         return URL(string: "\(api.absoluteString)/pair#k=\(Base64URL.encode(publicKey))&n=\(encoded)")
     }
 
-    public func inbox(push: PushRegistration? = nil) async throws -> Inbox {
-        try await post("/app/inbox", InboxRequest(pushToken: push?.token, bundleId: push?.bundleId, pushEnvironment: push.map { $0.development ? "development" : "production" }), signed: true)
+    // With a relay ticket the APNs token is not sent at all: the issuer gets only the ticket.
+    public func inbox(push: PushRegistration? = nil, ticket: String? = nil) async throws -> Inbox {
+        if let ticket {
+            return try await post("/app/inbox", TicketRequest(pushTicket: ticket), signed: true)
+        }
+        return try await post("/app/inbox", InboxRequest(pushToken: push?.token, bundleId: push?.bundleId, pushEnvironment: push.map { $0.development ? "development" : "production" }), signed: true)
     }
 
     public func unpair() async throws {
@@ -121,6 +126,7 @@ public struct DeviceClient: Sendable {
     private struct Pairing: Encodable { let publicKey: String; let name: String; let credential: AssertionCredential? }
     private struct Paired: Decodable { let device: DeviceInfo }
     private struct InboxRequest: Encodable { let pushToken: String?; let bundleId: String?; let pushEnvironment: String? }
+    private struct TicketRequest: Encodable { let pushTicket: String }
     private struct Credential: Encodable { let credential: AssertionCredential }
     private struct Failure: Decodable { let error: String?; let message: String? }
 
