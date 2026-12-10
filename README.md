@@ -2,6 +2,8 @@
 
 Approve what your cloud coding agents ask for, on your phone, with a passkey and Face ID.
 
+<a href="https://apps.apple.com/app/id6842984376"><img src="docs/assets/app-store-badge.svg" alt="Download on the App Store" height="48"></a>
+
 This app is the phone side of a [shipkey](https://github.com/chekusu/shipkey) deployment that you run yourself
 (the issuer, the gateway and the provisioner are Cloudflare Workers in your own account). It replaces the approval web
 pages and the approval emails:
