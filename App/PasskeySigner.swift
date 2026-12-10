@@ -6,6 +6,7 @@ enum SignError: Error {
     case cancelled
     case unavailable(String)    // the system would not offer a passkey for this relying party
     case notHere                // this build may not use the relying party's passkeys, and no key of its own is listed
+    case biometry(String)       // Face ID would not unlock this phone's key, and why, in the app's language
 }
 
 // Asks the system for a passkey assertion over the issuer's challenge. The sheet offers what the device's passkey

@@ -52,6 +52,12 @@ struct Activity: Codable, Hashable, Identifiable {
     var groups: [Group]? = nil          // what it gave, by where it comes from, as the sheet grouped it
     var fields: [Line]? = nil           // the sheet's details: account, profile, commit, workflow…
     var lasts: String? = nil            // how long its credentials last: "12 hours", "10 minutes"
+    var worst: String? = nil            // a capability's worst case, as the request said it
+    var tier: String? = nil             // a capability's tier: green, yellow or red
+    var capability: String? = nil       // the capability's name, when the request was for one
+
+    // Whether it was a capability request: its name says so, or (entries kept before the name was) its tier.
+    var isCapability: Bool { capability != nil || tier != nil }
 
     struct Group: Codable, Hashable {
         let title: String
@@ -321,8 +327,9 @@ final class AppModel {
             let rpId = options.publicKey.rpId.lowercased()
             guard let host = host?.lowercased(), !rpId.isEmpty, host == rpId || host.hasSuffix("." + rpId) else { throw SignError.notHere }
             let origin = "https://\(host)"
+            let unlocked = try await unlockedApprover(key)
             do {
-                return try await Task.detached { try LocalAssertion.make(options: options, origin: origin, credentialID: key.credentialID, signer: key) }.value
+                return try await Task.detached { try LocalAssertion.make(options: options, origin: origin, credentialID: unlocked.credentialID, signer: unlocked) }.value
             } catch KeychainKey.KeyError.cancelled {
                 throw SignError.cancelled
             } catch KeychainKey.KeyError.unavailable(let reason) {
@@ -334,6 +341,20 @@ final class AppModel {
     }
 
     // MARK: This phone's approver key
+
+    // The approver key, after Face ID: the app asks for it (FaceID.unlock) and the key signs with that context, so
+    // the signature itself raises no prompt. Not on the simulator, whose key needs none.
+    private func unlockedApprover(_ key: KeychainKey) async throws -> KeychainKey {
+        #if targetEnvironment(simulator)
+        return key
+        #else
+        let context = try await FaceID.unlock(reason: String(localized: "Sign this approval with this iPhone's key"))
+        guard let unlocked = KeychainKey.load(.approver, context: context), unlocked.publicKeyX963 == key.publicKeyX963 else {
+            throw SignError.biometry(String(localized: "This iPhone's key is gone. Make a new one under Keys and list it at the gateway again."))
+        }
+        return unlocked
+        #endif
+    }
 
     func createApproverKey() {
         do { approverKey = try KeychainKey.create(.approver) } catch { problem = String(localized: "This iPhone could not make a key.") }

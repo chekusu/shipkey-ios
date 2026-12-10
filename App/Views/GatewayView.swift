@@ -357,9 +357,16 @@ private struct HistoryMessage: View {
 
     var body: some View {
         Message(who: entry.who, deploy: entry.kind == .deploy) {
-            Eyebrow(text: entry.kind == .deploy ? Text("Deploy") : Text("Credentials"))
-            Text(entry.headline).font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+            Eyebrow(text: entry.kind == .deploy ? Text("Deploy") : entry.isCapability ? Text("Capability") : Text("Credentials"))
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if let tier = entry.tier { TierDot(tier: tier) }
+                Text(entry.headline).font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+            }
             if !entry.permissions.isEmpty { PermissionTiles(items: entry.permissions, size: 30) }
+            // Why it was asked, as the card said while it waited.
+            if entry.kind == .grant, let why = entry.why, !why.isEmpty {
+                Text("“\(why)”").font(.footnote).foregroundStyle(Theme.text.opacity(0.7)).lineLimit(2)
+            }
             Label {
                 Text(entry.approved ? "You approved · \(entry.at.formatted(date: .omitted, time: .shortened))" : "You rejected · \(entry.at.formatted(date: .omitted, time: .shortened))")
             } icon: {
@@ -384,8 +391,11 @@ private struct PendingGrant: View {
         let permissions = request?.manifest.map(Permissions.all) ?? []
         Message(who: grant.env) {
             Eyebrow(text: Text("Waiting for you · \(Timestamp.date(grant.createdAt)?.formatted(.relative(presentation: .named)) ?? "")"), color: Theme.warn)
-            Text(permissions.isEmpty ? String(localized: "Asks for credentials") : Activity.summary(permissions))
-                .font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if let tier = request?.capability?.tier { TierDot(tier: tier) }
+                Text(request?.capability?.summary ?? (permissions.isEmpty ? String(localized: "Asks for credentials") : Activity.summary(permissions)))
+                    .font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+            }
             if !permissions.isEmpty { PermissionTiles(items: permissions, size: 32) }
             if let why = grant.why ?? grant.note, !why.isEmpty {
                 Text("“\(why)”").font(.footnote).foregroundStyle(Theme.text.opacity(0.7)).lineLimit(2)

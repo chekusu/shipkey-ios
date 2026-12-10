@@ -64,6 +64,11 @@ final class ApprovalSession {
             offerBrowser = true
             phase = .still
             return nil
+        } catch SignError.biometry(let reason) {
+            // Face ID said no: what to do is in the reason; the browser would not help.
+            problem = reason
+            phase = .failed
+            return nil
         } catch SignError.unavailable(let reason) {
             problem = String(localized: "The system could not use a passkey here.") + " " + reason
             offerBrowser = true
@@ -91,21 +96,26 @@ extension ApprovalSession {
         }
         add("Account", grant.account, mono: true)
         add("Asked as", grant.requestedEnv != grant.env ? grant.requestedEnv : nil, mono: true)
-        add("Profile", grant.profile, mono: true)
+        add("Capability", grant.capability?.name, mono: true)
+        add("Profile", grant.capability == nil ? grant.profile : nil, mono: true)
         add("Note", grant.note)
         add("From", grant.requestedFrom)
         add("Asked", when(grant.createdAt))
         if let manifest = grant.manifest { add("Renews", String(localized: "for \(Int(manifest.renewDays)) days")) }
         model.record(Activity(
             id: grant.id, api: link.api.absoluteString, kind: .grant, who: grant.env,
-            title: Activity.summary(permissions), permissions: permissions, approved: grant.isGranted, at: .now,
+            // A capability says what approving it does; its manifest may give nothing drawn as a tile.
+            title: grant.capability?.summary ?? Activity.summary(permissions), permissions: permissions, approved: grant.isGranted, at: .now,
             why: grant.why ?? grant.note, from: grant.requestedFrom, code: code,
             subtitle: AgentKind(name: grant.env).title.map { String(localized: "\($0) session") + " · " + standing } ?? standing,
             groups: grant.manifest.map { manifest in
                 Permissions.of(manifest).map { Activity.Group(title: $0.group.title, symbol: $0.group.symbol, items: $0.items) }
             },
             fields: lines,
-            lasts: grant.manifest.map { String(localized: "\(Int($0.tokenHours)) hours") }
+            lasts: grant.capability == nil ? grant.manifest.map { String(localized: "\(Int($0.tokenHours)) hours") } : nil,
+            worst: grant.capability?.worst.flatMap { $0.isEmpty ? nil : $0 },
+            tier: grant.capability?.tier,
+            capability: grant.capability?.name
         ))
     }
 
@@ -136,7 +146,16 @@ extension ApprovalSession {
 
 extension Activity {
     // The line a decision shows, in today's language: a grant's is made again from what it gave.
-    var headline: String { kind == .grant && !permissions.isEmpty ? Activity.summary(permissions) : title }
+    // A capability's line is what approving it does, kept as the title. An entry kept with no title (a capability
+    // approved before the app read what it does) names the capability from its profile, so the card is never empty.
+    var headline: String {
+        if kind == .grant && !isCapability && !permissions.isEmpty { return Activity.summary(permissions) }
+        if !title.trimmingCharacters(in: .whitespaces).isEmpty { return title }
+        if let profile = fields?.first(where: { $0.label == "Profile" })?.value, profile.hasPrefix("cap:") {
+            return String(localized: "Capability \(String(profile.dropFirst(4)))")
+        }
+        return kind == .deploy ? String(localized: "Deploy") : String(localized: "Credentials")
+    }
 
     // "OpenAI, Workers and 2 more": what a request asks for, in a line.
     static func summary(_ permissions: [Permission]) -> String {
@@ -164,6 +183,8 @@ func describe(_ error: Error) -> String {
         default:
             return message ?? code ?? "HTTP \(status)"
         }
+    case SignError.biometry(let reason):
+        return reason
     case IssuerError.unreadable, IssuerError.notAnIssuer:
         return String(localized: "This address did not answer like a Shipkey issuer.")
     default:

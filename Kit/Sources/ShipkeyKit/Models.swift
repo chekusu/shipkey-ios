@@ -143,10 +143,30 @@ public struct GrantRequest: Codable, Hashable, Sendable {
     public let expiresAt: String?
     public let manifest: Manifest?
     public let manifestCurrent: Bool?
+    // A capability request (profile "cap:<name>"): what approving does, in the manifest's words. Its manifest often
+    // gives no credential the app draws as a tile, so this is what says what was asked.
+    public let capability: Capability?
     // Present once, in the answer to the approval that enrolled a new environment: the environment's own key.
     public let envKeyValue: String?
 
     public var isGranted: Bool { status == "approved" || status == "issued" }
+
+    public struct Capability: Codable, Hashable, Sendable {
+        public let name: String
+        public let description: String?
+        public let effect: String?      // what approving does, in plain words
+        public let worst: String?       // the worst that can happen with it
+        public let tier: String?        // green, yellow or red
+
+        public init(name: String, description: String? = nil, effect: String? = nil, worst: String? = nil, tier: String? = nil) {
+            self.name = name; self.description = description; self.effect = effect; self.worst = worst; self.tier = tier
+        }
+
+        // The line that says what it is: what approving does, else its description, else its name.
+        public var summary: String {
+            [effect, description].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty } ?? name
+        }
+    }
 }
 
 // A deploy waiting for a yes, as POST {api}/ci/approvals/<id> answers.
