@@ -54,6 +54,10 @@ struct Activity: Codable, Hashable, Identifiable {
     var lasts: String? = nil            // how long its credentials last: "12 hours", "10 minutes"
     var worst: String? = nil            // a capability's worst case, as the request said it
     var tier: String? = nil             // a capability's tier: green, yellow or red
+    var capability: String? = nil       // the capability's name, when the request was for one
+
+    // Whether it was a capability request: its name says so, or (entries kept before the name was) its tier.
+    var isCapability: Bool { capability != nil || tier != nil }
 
     struct Group: Codable, Hashable {
         let title: String

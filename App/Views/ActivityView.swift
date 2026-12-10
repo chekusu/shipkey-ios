@@ -49,7 +49,7 @@ struct ActivityView: View {
                 }
                 .font(.subheadline).foregroundStyle(Theme.muted)
                 .labelStyle(TightLabel())
-                if entry.tier != nil {
+                if entry.isCapability {
                     CapabilityEffect(effect: entry.title, worst: entry.worst, tier: entry.tier)
                 }
                 if let groups = entry.groups, !groups.isEmpty {
@@ -61,7 +61,7 @@ struct ActivityView: View {
                             PermissionTiles(items: group.items, size: 48, showSub: true).padding(.leading, 4)
                         }
                     }
-                } else if entry.tier == nil {
+                } else if !entry.isCapability {
                     Text(entry.headline).font(.headline).foregroundStyle(Theme.text)
                     if !entry.permissions.isEmpty {
                         PermissionTiles(items: entry.permissions, size: 48, showSub: true).padding(.leading, 4)

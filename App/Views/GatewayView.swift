@@ -357,7 +357,7 @@ private struct HistoryMessage: View {
 
     var body: some View {
         Message(who: entry.who, deploy: entry.kind == .deploy) {
-            Eyebrow(text: entry.kind == .deploy ? Text("Deploy") : entry.tier != nil ? Text("Capability") : Text("Credentials"))
+            Eyebrow(text: entry.kind == .deploy ? Text("Deploy") : entry.isCapability ? Text("Capability") : Text("Credentials"))
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 if let tier = entry.tier { TierDot(tier: tier) }
                 Text(entry.headline).font(.callout.weight(.semibold)).foregroundStyle(Theme.text)

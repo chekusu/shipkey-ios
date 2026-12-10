@@ -114,7 +114,8 @@ extension ApprovalSession {
             fields: lines,
             lasts: grant.capability == nil ? grant.manifest.map { String(localized: "\(Int($0.tokenHours)) hours") } : nil,
             worst: grant.capability?.worst.flatMap { $0.isEmpty ? nil : $0 },
-            tier: grant.capability?.tier
+            tier: grant.capability?.tier,
+            capability: grant.capability?.name
         ))
     }
 
@@ -148,7 +149,7 @@ extension Activity {
     // A capability's line is what approving it does, kept as the title. An entry kept with no title (a capability
     // approved before the app read what it does) names the capability from its profile, so the card is never empty.
     var headline: String {
-        if kind == .grant && tier == nil && !permissions.isEmpty { return Activity.summary(permissions) }
+        if kind == .grant && !isCapability && !permissions.isEmpty { return Activity.summary(permissions) }
         if !title.trimmingCharacters(in: .whitespaces).isEmpty { return title }
         if let profile = fields?.first(where: { $0.label == "Profile" })?.value, profile.hasPrefix("cap:") {
             return String(localized: "Capability \(String(profile.dropFirst(4)))")
