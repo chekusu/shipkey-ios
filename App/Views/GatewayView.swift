@@ -8,20 +8,18 @@ struct GatewayTab: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        @Bindable var model = model
         ZStack(alignment: .top) {
             if let gateway = model.gateway {
                 GatewayChat(issuer: gateway).id(gateway.api)
+                GatewayHeader()
+                AgentSidebar()
             } else {
                 GatewayWelcome()
             }
-            GatewayHeader()
-            if model.gateway != nil { AgentSidebar() }
         }
-        .background(Theme.background)
+        .background(model.gateway == nil ? Color.black : Theme.background)
         .toolbar(.hidden, for: .navigationBar)
-        // The agents' list takes the whole height: the tab bar steps aside while it is open.
-        .toolbar(model.agentsOpen ? .hidden : .visible, for: .tabBar)
+        .toolbar(model.gateway == nil || model.agentsOpen ? .hidden : .visible, for: .tabBar)
     }
 }
 
@@ -573,68 +571,6 @@ struct CapsuleButtonStyle: ButtonStyle {
             .foregroundStyle(primary ? Color.black : Theme.text)
             .background(primary ? Theme.green : Color.white.opacity(0.1), in: Capsule())
             .opacity(enabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
-    }
-}
-
-// Not paired yet: one thing to do, and the two ways to do it.
-struct GatewayWelcome: View {
-    @Environment(AppModel.self) private var model
-
-    private var canPairHere: Bool {
-        !model.passkeyDomain.isEmpty && (model.passkeyDomain != "issuer.example.com" || model.demo)
-    }
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Theme.gap) {
-                Color.clear.frame(height: 110)
-                Card {
-                    Hero(icon: "bell.badge.fill", title: Text("Get told when something waits"))
-                    Text("Pair this iPhone with your gateway: agents' requests show up here as a chat, and a notification tells you. Approving still takes your passkey.")
-                        .font(.footnote).foregroundStyle(Theme.muted)
-                    if canPairHere {
-                        Button { model.open("https://\(model.demo ? Demo.host : model.passkeyDomain)/pair") } label: {
-                            Label("Pair this iPhone", systemImage: "link")
-                        }
-                        .buttonStyle(PrimaryButtonStyle())
-                        Button { model.scanning = true } label: { Label("Scan a QR code", systemImage: "qrcode.viewfinder") }
-                            .buttonStyle(QuietButtonStyle())
-                    } else {
-                        Button { model.scanning = true } label: { Label("Scan a QR code", systemImage: "qrcode.viewfinder") }
-                            .buttonStyle(PrimaryButtonStyle())
-                    }
-                }
-                if !model.demo && !model.demoHost.isEmpty {
-                    Card {
-                        Hero(icon: "play.circle.fill", title: Text("No gateway yet?"))
-                        Text("Pair with a demo gateway to see what the app does. Its requests are made up: nothing is sent to anyone's agents and nothing is signed.")
-                            .font(.footnote).foregroundStyle(Theme.muted)
-                        Button { model.open("https://\(model.demoHost)/pair") } label: { Label("Try the demo gateway", systemImage: "play.fill") }
-                            .buttonStyle(QuietButtonStyle())
-                    }
-                }
-                if model.demo {
-                    Block(title: "Try it", spacing: 10) {
-                        Button { model.open(Demo.grantLink) } label: {
-                            Row(icon: "key.horizontal.fill", title: Text("An agent asks for credentials"), chevron: true)
-                        }
-                        Rule()
-                        Button { model.open(Demo.deployLink) } label: {
-                            Row(icon: "shippingbox.fill", title: Text("A deploy waits for a yes"), chevron: true)
-                        }
-                    }
-                    .buttonStyle(RowButtonStyle())
-                }
-                Text("Shipkey is open source. It keeps no account and no keys: a decision is signed by your passkey and checked by your own issuer.")
-                    .font(.caption).foregroundStyle(Theme.muted)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 12)
-                    .padding(.top, 10)
-            }
-            .screen()
-        }
-        .underHeader()
     }
 }
 
