@@ -32,7 +32,7 @@ struct DeployView: View {
     private func load() async {
         guard deploy == nil else { return }
         async let deployment: Void = session.loadDeployment()
-        do { deploy = try await session.client.deploy(id: id) } catch { session.problem = describe(error) }
+        do { deploy = try await session.client.deploy(id: id) } catch { session.fail(error) }
         await deployment
     }
 

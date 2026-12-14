@@ -61,6 +61,8 @@ enum Demo {
         case "deploy": model.open(deployLink)
         // The link to a request this phone approved yesterday, opened again.
         case "decided": model.open("https://\(host)/#DEMO-0007")
+        // One approved elsewhere: this phone kept nothing of it, so the issuer's word is all there is to show.
+        case "decided-elsewhere": model.open("https://\(host)/#DEMO-0009")
         case "pair": model.open("\(api)/pair")
         case "issuer": model.path = [.issuer(api)]
         case "menu": model.gatewayMenu = true
@@ -97,7 +99,7 @@ struct DemoTransport: Transport {
             #"{"id":"ca-000000000000000000000001","status":"\#(status)","rule":"site-production","ruleCurrent":true,"repository":"example/site","ref":"refs/heads/main","sha":"3f9a1c20b7d84e6f9a0b1c2d3e4f5a6b7c8d9e0f","previousSha":"a1b2c3d4e5f60718293a4b5c6d7e8f9012345678","workflow":".github/workflows/deploy.yml","runId":"1024","actor":"octocat","createdAt":"\#(now)","minutes":30,"cloudflare":[{"scope":"worker","workers":["00000000aaaa"],"permissions":["Workers Scripts Write"]}]}"#
         }
         // A request decided before: the issuer says only that, as it does for any check code that is not waiting.
-        if path == "/approvals/find", let sent = request.httpBody.flatMap({ String(data: $0, encoding: .utf8) }), sent.contains("DEMO-0007") {
+        if path == "/approvals/find", let sent = request.httpBody.flatMap({ String(data: $0, encoding: .utf8) }), sent.contains("DEMO-0007") || sent.contains("DEMO-0009") {
             let failure = #"{"error":"request_already_approved","message":"This request was already approved. There is nothing left to do here."}"#
             return (Data(failure.utf8), HTTPURLResponse(url: request.url!, statusCode: 410, httpVersion: nil, headerFields: nil)!)
         }
