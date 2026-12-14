@@ -7,6 +7,7 @@ struct GrantView: View {
     @State private var session: ApprovalSession
     @State private var request: GrantRequest?
     @State private var done: GrantRequest?
+    @State private var decided: Activity?     // a request decided on this iPhone before, opened again from its link
     @State private var copied = false
 
     init(link: ApprovalLink, code: String, model: AppModel) {
@@ -18,6 +19,8 @@ struct GrantView: View {
         ApprovalScaffold(session: session, title: "Grant request", deciding: request != nil && done == nil && session.nativePasskey) {
             if let done {
                 result(done)
+            } else if let decided {
+                ActivityDetails(entry: decided)
             } else if let request {
                 details(request)
             } else if session.problem == nil {
@@ -36,7 +39,19 @@ struct GrantView: View {
     private func load() async {
         guard request == nil else { return }
         async let deployment: Void = session.loadDeployment()
-        do { request = try await session.client.find(code: code) } catch { session.problem = describe(error) }
+        do {
+            request = try await session.client.find(code: code)
+        } catch IssuerError.api(_, let reason, _) where reason == "request_already_approved" || reason == "request_rejected" {
+            // The issuer says only that it was decided. If it was decided here, show what this iPhone kept of it, as
+            // the chat does; otherwise say why there is nothing to do.
+            if let entry = session.model.decision(code: code, at: session.link.api.absoluteString) {
+                decided = entry
+            } else {
+                session.problem = describe(IssuerError.api(status: 410, code: reason, message: nil))
+            }
+        } catch {
+            session.problem = describe(error)
+        }
         await deployment
     }
 

@@ -56,6 +56,11 @@ struct Activity: Codable, Hashable, Identifiable {
     var tier: String? = nil             // a capability's tier: green, yellow or red
     var capability: String? = nil       // the capability's name, when the request was for one
 
+    // A check code as it is compared: letters and digits only, upper case ("ab12-cd34" is "AB12CD34").
+    static func normalized(_ code: String) -> String {
+        String(code.uppercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }.map(Character.init))
+    }
+
     // Whether it was a capability request: its name says so, or (entries kept before the name was) its tier.
     var isCapability: Bool { capability != nil || tier != nil }
 
@@ -240,6 +245,13 @@ final class AppModel {
     }
 
     func activity(at api: String) -> [Activity] { activity.filter { $0.api == api } }
+
+    // The grant decided on this phone that a check code belongs to, at a gateway: the newest, if it was asked again.
+    func decision(code: String, at api: String) -> Activity? {
+        let given = Activity.normalized(code)
+        guard !given.isEmpty else { return nil }
+        return activity.last { $0.kind == .grant && $0.api == api && $0.code.map(Activity.normalized) == given }
+    }
 
     // A waiting grant's request, for what it asks to show as icons in the chat.
     func detail(of grant: InboxGrant, at issuer: PairedIssuer) async {
