@@ -184,16 +184,29 @@ struct Badge: View {
 struct Notice: View {
     let text: String
     var color = Theme.danger
+    var icon: String? = nil     // what it is about; by default what its color says: done, a caution, or a problem
 
+    private var symbol: String {
+        if let icon { return icon }
+        if color == Theme.green { return "checkmark.circle.fill" }
+        if color == Theme.warn { return "exclamationmark.circle.fill" }
+        return "exclamationmark.triangle.fill"
+    }
+
+    // Large and centred, led by its symbol in a tile, as the app's other states are: not a line of small print.
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Image(systemName: color == Theme.green ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                .font(.footnote).foregroundStyle(color).accessibilityHidden(true)
-            Text(text).font(.footnote).foregroundStyle(color)
+        VStack(spacing: 14) {
+            IconTile(name: symbol, color: color, size: 64)
+            Text(text)
+                .font(.callout).foregroundStyle(Theme.text)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous))
+        .padding(.horizontal, 20).padding(.vertical, 26)
+        .frame(maxWidth: .infinity)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).strokeBorder(color.opacity(0.18)))
+        .accessibilityElement(children: .combine)
     }
 }
 

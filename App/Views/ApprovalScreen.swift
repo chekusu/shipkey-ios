@@ -12,6 +12,8 @@ final class ApprovalSession {
     var deployment: DeploymentInfo?
     var working = false
     var problem: String?
+    var problemIcon: String?            // a symbol that says what kind of problem: decided, expired, not found…
+    var problemColor = Theme.danger
     var offerBrowser = false
     var phase = SigningMark.Phase.still     // the mark's motion: asking for the signature, then how it ended
 
@@ -33,6 +35,12 @@ final class ApprovalSession {
     // (which the issuer says only when asked for a challenge, so it is tried when there is one).
     var nativePasskey: Bool { model.isDemoGateway(link.host) || model.canUsePasskey(rpId: rpId) || (model.approverKey != nil && model.preferApproverKey) }
 
+    // What went wrong, said in the app's language with a symbol and color that fit it.
+    func fail(_ error: Error) {
+        problem = describe(error)
+        (problemIcon, problemColor) = look(of: error)
+    }
+
     func loadDeployment() async {
         deployment = try? await IssuerClient.deployment(origin: link.origin, transport: model.transport)
     }
@@ -41,6 +49,8 @@ final class ApprovalSession {
     func decide<Answer>(_ decision: Decision = .approve, options: () async throws -> AssertionOptions, send: (AssertionCredential) async throws -> Answer) async -> Answer? {
         working = true
         problem = nil
+        problemIcon = nil
+        problemColor = Theme.danger
         offerBrowser = false
         phase = .waiting
         defer { working = false }
@@ -75,7 +85,7 @@ final class ApprovalSession {
             phase = .failed
             return nil
         } catch {
-            problem = describe(error)
+            fail(error)
             phase = .failed
             return nil
         }
@@ -192,6 +202,18 @@ func describe(_ error: Error) -> String {
     }
 }
 
+// The symbol and color of an error: a request already decided or lapsed is not a failure, so it does not look like one.
+func look(of error: Error) -> (String?, Color) {
+    guard case IssuerError.api(let status, let code, _) = error else { return (nil, Theme.danger) }
+    switch code {
+    case "request_already_approved": return ("checkmark.seal.fill", Theme.green)
+    case "request_rejected": return ("xmark.seal.fill", Theme.muted)
+    case "request_lapsed": return ("clock.badge.xmark", Theme.warn)
+    case "check_code_unknown": return ("questionmark.circle.fill", Theme.warn)
+    default: return (status == 429 ? "hourglass" : nil, status == 429 ? Theme.warn : Theme.danger)
+    }
+}
+
 // The frame of an approval screen: issuer on top, the request in the middle, the decision pinned to the bottom.
 struct ApprovalScaffold<Content: View, Actions: View>: View {
     let session: ApprovalSession
@@ -215,7 +237,10 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
                 if !signing || (session.phase == .done && unlocked) {
                     content.transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
-                if let problem = session.problem { Notice(text: problem) }
+                if let problem = session.problem {
+                    Notice(text: problem, color: session.problemColor, icon: session.problemIcon)
+                        .padding(.top, signing ? 0 : 24)
+                }
             }
             .padding(.top, 2)
             .screen()

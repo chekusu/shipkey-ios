@@ -47,10 +47,10 @@ struct GrantView: View {
             if let entry = session.model.decision(code: code, at: session.link.api.absoluteString) {
                 decided = entry
             } else {
-                session.problem = describe(IssuerError.api(status: 410, code: reason, message: nil))
+                session.fail(IssuerError.api(status: 410, code: reason, message: nil))
             }
         } catch {
-            session.problem = describe(error)
+            session.fail(error)
         }
         await deployment
     }
