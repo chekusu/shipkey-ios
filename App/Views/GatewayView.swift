@@ -159,9 +159,11 @@ enum FeedItem: Identifiable {
         case .done(let entry): "a-" + entry.id
         case .grant(let grant): "g-" + grant.id
         case .deploy(let deploy): "d-" + deploy.id
-        case .product(let waiting): "p-" + waiting.id
+        case .product(let waiting): Self.product(id: waiting.id)
         }
     }
+
+    static func product(id: String) -> String { "p-" + id }
 
     var waits: Bool {
         if case .done = self { return false }
@@ -265,6 +267,13 @@ struct GatewayChat: View {
                     withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(first.id, anchor: UnitPoint(x: 0.5, y: 0.3)) }
                 }
                 model.jumpToWaiting = false
+            }
+            // A product request's link was opened: that request comes into view.
+            .task(id: model.focusedProduct) {
+                guard let id = model.focusedProduct else { return }
+                try? await Task.sleep(for: .milliseconds(150))
+                withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(FeedItem.product(id: id), anchor: UnitPoint(x: 0.5, y: 0.3)) }
+                model.focusedProduct = nil
             }
         }
     }

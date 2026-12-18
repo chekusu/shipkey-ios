@@ -84,7 +84,10 @@ any device (`POST /devices/<id>/remove`, signed).
   the code its own session printed, as today.
 - Tapping a notification opens the request. There is no approve button on the notification: the owner reads the
   request, then signs, in the foreground.
-- Links in mails and QR codes are universal links (`applinks:`), so they open the app.
+- Links in mails and QR codes are universal links (`applinks:`), so they open the app. A provisioner's product
+  request link (`<base>/provision#<CODE>`) opens the gateway's chat on that request; one this phone does not find
+  waiting there opens the provisioner's page in Safari. The issuer names `/provision` in its association only once an
+  app that reads these links is in the App Store, since an older app would say it is not an approval link.
 - The APNs key is the deployment's own. An issuer whose secrets its deploy pipeline cannot write takes it sealed to
   the issuer's configuration key (`GET /config-key.json`), as an ordinary reviewed setting.
 

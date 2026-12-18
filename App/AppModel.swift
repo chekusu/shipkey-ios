@@ -99,6 +99,7 @@ final class AppModel {
     var agentsOpen = false          // the agents' list, from the left of the gateway's chat
     var agentFilter: String?        // the chat shows only this agent's (or deploy rule's) requests and decisions
     var jumpToWaiting = false       // "N waiting for you" was tapped: the chat scrolls to what waits, then sets it back
+    var focusedProduct: String?     // a product request's link was opened: the chat scrolls to it, then sets it back
     private(set) var activity: [Activity] = []
     private(set) var details: [String: GrantRequest] = [:]     // a waiting grant's request, by its check code
     // The gateway the chat shows: the one chosen last, else the first paired.
@@ -206,6 +207,11 @@ final class AppModel {
             open(inner)
             return
         }
+        // A provisioner's product request: it waits in the gateway's chat, which is where it is decided.
+        if let link = ProductLink(text) {
+            Task { await show(link) }
+            return
+        }
         if let link = ApprovalLink(text) {
             show(link)
             return
@@ -233,6 +239,27 @@ final class AppModel {
             }
         } else {
             presented = .link(link)
+        }
+    }
+
+    // A product request's link: the chat of the gateway on that host, scrolled to the request. One this phone cannot
+    // find waiting there (no gateway paired on that host, or decided already) opens on the provisioner's own page,
+    // in Safari: a universal link the app opens itself is not handed back to it.
+    func show(_ link: ProductLink) async {
+        guard let gateway = paired.first(where: { $0.host.lowercased() == link.host }) else {
+            await UIApplication.shared.open(link.url)
+            return
+        }
+        scanning = false
+        gatewayMenu = false
+        presented = nil
+        tab = .issuer
+        gatewayAPI = gateway.api
+        if !productRequests(gateway.api).contains(where: { link.matches($0.code) }) { await refresh() }
+        if let waiting = productRequests(gateway.api).first(where: { link.matches($0.code) }) {
+            focusedProduct = waiting.id
+        } else {
+            await UIApplication.shared.open(link.url)
         }
     }
 
