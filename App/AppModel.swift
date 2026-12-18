@@ -254,6 +254,8 @@ final class AppModel {
         gatewayMenu = false
         presented = nil
         tab = .issuer
+        path = []               // the chat itself, not a page pushed over it
+        agentsOpen = false
         gatewayAPI = gateway.api
         if !productRequests(gateway.api).contains(where: { link.matches($0.code) }) { await refresh() }
         if let waiting = productRequests(gateway.api).first(where: { link.matches($0.code) }) {
