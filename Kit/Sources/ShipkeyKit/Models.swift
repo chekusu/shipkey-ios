@@ -138,6 +138,9 @@ public struct GrantRequest: Codable, Hashable, Sendable {
     // Why the asking agent needs this, in its own words, and the account its environment belongs to (a label).
     public let why: String?
     public let account: String?
+    // What the task is called and what it will spend, when the agent said so apart from its reason.
+    public let title: String?
+    public let spend: DeclaredSpend?
     public let requestedFrom: String?
     public let createdAt: String?
     public let expiresAt: String?

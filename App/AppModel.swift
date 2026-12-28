@@ -57,6 +57,14 @@ struct Activity: Codable, Hashable, Identifiable {
     var worst: String? = nil            // a capability's worst case, as the request said it
     var tier: String? = nil             // a capability's tier: green, yellow or red
     var capability: String? = nil       // the capability's name, when the request was for one
+    var task: String? = nil             // what the agent called its task, when it did
+    var spend: DeclaredSpend? = nil     // what it said it would spend, when it said so apart from its reason
+
+    // Which session asked, what for and what it costs. Read from what was kept, so older entries say it too.
+    var summary: RequestSummary {
+        RequestSummary(title: task, why: why, note: fields?.first { $0.label == "Note" }?.value ?? why,
+                       capability: capability, gateway: groups?.contains { $0.symbol == Manifest.Group.gatewaySymbol } == true, spend: spend)
+    }
 
     // A check code as it is compared: letters and digits only, upper case ("ab12-cd34" is "AB12CD34").
     static func normalized(_ code: String) -> String {
@@ -292,6 +300,29 @@ final class AppModel {
     }
 
     func detail(_ code: String) -> GrantRequest? { details[code] }
+
+    // The same for a waiting deploy: the list does not say what its token may do.
+    private(set) var deployDetails: [String: DeployApproval] = [:]
+    func detail(of deploy: InboxDeploy, at issuer: PairedIssuer) async {
+        guard deployDetails[deploy.id] == nil, let link = link(for: deploy, at: issuer) else { return }
+        deployDetails[deploy.id] = try? await client(for: link).deploy(id: deploy.id)
+    }
+
+    @MainActor private final class Pending {
+        var left: Int
+        init(_ left: Int) { self.left = left }
+    }
+
+    // Reads what the waiting cards show before they show, so a card has its icons from the start and is the same
+    // before and after the decision. An issuer that takes longer than three seconds does not hold the list back: the
+    // icons come in when they come, and what failed is asked again at the next refresh.
+    private func readDetails(_ inbox: Inbox, at issuer: PairedIssuer) async {
+        let pending = Pending(inbox.grants.count + inbox.deploys.count)
+        for grant in inbox.grants { Task { await detail(of: grant, at: issuer); pending.left -= 1 } }
+        for deploy in inbox.deploys { Task { await detail(of: deploy, at: issuer); pending.left -= 1 } }
+        let deadline = Date().addingTimeInterval(3)
+        while pending.left > 0, Date() < deadline { try? await Task.sleep(for: .milliseconds(50)) }
+    }
 
     // MARK: The password manager behind a gateway
 
@@ -535,6 +566,7 @@ final class AppModel {
             guard let api = URL(string: issuer.api) else { continue }
             do {
                 let inbox = try await readInbox(try deviceClient(api: api), api: issuer.api)
+                await readDetails(inbox, at: issuer)
                 // What was decided turns into its record in the chat, and what is new comes in, without a jump. The
                 // first answer just appears.
                 withAnimation(inboxes[issuer.api] == nil ? nil : .snappy(duration: 0.3)) { inboxes[issuer.api] = inbox }
@@ -545,9 +577,6 @@ final class AppModel {
             } catch {
                 inboxProblems[issuer.api] = describe(error)
             }
-        }
-        for issuer in paired {
-            for grant in inboxes[issuer.api]?.grants ?? [] { await detail(of: grant, at: issuer) }
         }
         // Product token requests wait at the gateway's provisioner, where it has one; one that cannot say keeps none.
         for issuer in paired where !demo {
