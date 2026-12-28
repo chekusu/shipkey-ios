@@ -695,7 +695,7 @@ struct ScrollProbe: UIViewRepresentable {
             while let x = v, !(x is UIScrollView) { v = x.superview }
             guard let found = v as? UIScrollView, link == nil else { return }
             s = found
-            label.frame = CGRect(x: 0, y: 0, width: 60, height: 12); label.isAccessibilityElement = true; label.text = "P"
+            label.frame = CGRect(x: 0, y: 150, width: 402, height: 330); label.numberOfLines = 0; label.font = .monospacedSystemFont(ofSize: 8, weight: .regular); label.textColor = .yellow; label.backgroundColor = UIColor.black.withAlphaComponent(0.85)
             window?.addSubview(label)
             link = CADisplayLink(target: self, selector: #selector(tick)); link?.add(to: .main, forMode: .common)
         }
@@ -703,7 +703,8 @@ struct ScrollProbe: UIViewRepresentable {
             guard let s else { return }
             let y = (s.layer.presentation() ?? s.layer).bounds.origin.y
             let now = String(format: "%.0f/%.0f", y, s.contentSize.height)
-            if now != last { last = now; out.append(String(format: "%.2f:", CACurrentMediaTime() - t0) + now); label.accessibilityLabel = "PROBE " + out.suffix(150).joined(separator: " ") }
+            if now != last { last = now; out.append(String(format: "%.2f:", CACurrentMediaTime() - t0) + now); label.text = out.suffix(170).joined(separator: " ") }
+            window?.bringSubviewToFront(label)
         }
     }
     func makeUIView(context: Context) -> V { V() }
