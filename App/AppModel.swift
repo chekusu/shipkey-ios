@@ -308,15 +308,20 @@ final class AppModel {
         deployDetails[deploy.id] = try? await client(for: link).deploy(id: deploy.id)
     }
 
+    @MainActor private final class Pending {
+        var left: Int
+        init(_ left: Int) { self.left = left }
+    }
+
     // Reads what the waiting cards show before they show, so a card has its icons from the start and is the same
     // before and after the decision. An issuer that takes longer than three seconds does not hold the list back: the
     // icons come in when they come, and what failed is asked again at the next refresh.
     private func readDetails(_ inbox: Inbox, at issuer: PairedIssuer) async {
-        var left = inbox.grants.count + inbox.deploys.count
-        for grant in inbox.grants { Task { await detail(of: grant, at: issuer); left -= 1 } }
-        for deploy in inbox.deploys { Task { await detail(of: deploy, at: issuer); left -= 1 } }
+        let pending = Pending(inbox.grants.count + inbox.deploys.count)
+        for grant in inbox.grants { Task { await detail(of: grant, at: issuer); pending.left -= 1 } }
+        for deploy in inbox.deploys { Task { await detail(of: deploy, at: issuer); pending.left -= 1 } }
         let deadline = Date().addingTimeInterval(3)
-        while left > 0, Date() < deadline { try? await Task.sleep(for: .milliseconds(50)) }
+        while pending.left > 0, Date() < deadline { try? await Task.sleep(for: .milliseconds(50)) }
     }
 
     // MARK: The password manager behind a gateway
