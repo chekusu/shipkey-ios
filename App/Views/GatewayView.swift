@@ -401,6 +401,20 @@ private struct RequestGlance: View {
     }
 }
 
+// What a deploy card says, the same while it waits and once it is decided.
+private struct DeployGlance: View {
+    let repository: String
+    let commit: String?
+    let branch: String?
+    let permissions: [Permission]
+
+    var body: some View {
+        Text("Deploy \(repository)").font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+        Chips(items: [commit, branch].compactMap { $0 })
+        if !permissions.isEmpty { PermissionTiles(items: permissions, size: 30) }
+    }
+}
+
 // A decision made before: what was asked, and one line for how it ended.
 private struct HistoryMessage: View {
     let entry: Activity
@@ -412,6 +426,8 @@ private struct HistoryMessage: View {
             Eyebrow(text: entry.kind == .deploy ? Text("Deploy") : entry.isCapability ? Text("Capability") : Text("Credentials"))
             if entry.kind == .grant {
                 RequestGlance(summary: summary, gives: entry.headline, tier: entry.tier, permissions: entry.permissions, capability: entry.isCapability)
+            } else if let repository = entry.subtitle {
+                DeployGlance(repository: repository, commit: entry.code, branch: entry.from, permissions: entry.permissions)
             } else {
                 Text(entry.headline).font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
                 if !entry.permissions.isEmpty { PermissionTiles(items: entry.permissions, size: 30) }
@@ -475,8 +491,9 @@ private struct PendingDeploy: View {
     var body: some View {
         Message(who: deploy.rule, deploy: true) {
             Eyebrow(text: Text("Waiting for you · \(Timestamp.date(deploy.createdAt)?.formatted(.relative(presentation: .named)) ?? "")"), color: Theme.warn)
-            Text("Deploy \(deploy.repository)").font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
-            Chips(items: [String(deploy.sha.prefix(7))] + (deploy.ref.map { [$0.replacingOccurrences(of: "refs/heads/", with: "")] } ?? []))
+            DeployGlance(repository: deploy.repository, commit: String(deploy.sha.prefix(7)),
+                         branch: deploy.ref?.replacingOccurrences(of: "refs/heads/", with: ""),
+                         permissions: Permissions.of(model.deployDetails[deploy.id]?.cloudflare ?? []))
             if let link = model.link(for: deploy, at: issuer) {
                 InlineDecision(link: link, canApprove: true) { session, decision in
                     let answer = await session.decide(

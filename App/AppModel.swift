@@ -301,6 +301,24 @@ final class AppModel {
 
     func detail(_ code: String) -> GrantRequest? { details[code] }
 
+    // The same for a waiting deploy: the list does not say what its token may do.
+    private(set) var deployDetails: [String: DeployApproval] = [:]
+    func detail(of deploy: InboxDeploy, at issuer: PairedIssuer) async {
+        guard deployDetails[deploy.id] == nil, let link = link(for: deploy, at: issuer) else { return }
+        deployDetails[deploy.id] = try? await client(for: link).deploy(id: deploy.id)
+    }
+
+    // Reads what the waiting cards show before they show, so a card has its icons from the start and is the same
+    // before and after the decision. An issuer that takes longer than three seconds does not hold the list back: the
+    // icons come in when they come, and what failed is asked again at the next refresh.
+    private func readDetails(_ inbox: Inbox, at issuer: PairedIssuer) async {
+        var left = inbox.grants.count + inbox.deploys.count
+        for grant in inbox.grants { Task { await detail(of: grant, at: issuer); left -= 1 } }
+        for deploy in inbox.deploys { Task { await detail(of: deploy, at: issuer); left -= 1 } }
+        let deadline = Date().addingTimeInterval(3)
+        while left > 0, Date() < deadline { try? await Task.sleep(for: .milliseconds(50)) }
+    }
+
     // MARK: The password manager behind a gateway
 
     private(set) var vaults: [String: VaultState] = [:]     // by the gateway's api, as last read or changed
@@ -543,6 +561,7 @@ final class AppModel {
             guard let api = URL(string: issuer.api) else { continue }
             do {
                 let inbox = try await readInbox(try deviceClient(api: api), api: issuer.api)
+                await readDetails(inbox, at: issuer)
                 // What was decided turns into its record in the chat, and what is new comes in, without a jump. The
                 // first answer just appears.
                 withAnimation(inboxes[issuer.api] == nil ? nil : .snappy(duration: 0.3)) { inboxes[issuer.api] = inbox }
@@ -553,9 +572,6 @@ final class AppModel {
             } catch {
                 inboxProblems[issuer.api] = describe(error)
             }
-        }
-        for issuer in paired {
-            for grant in inboxes[issuer.api]?.grants ?? [] { await detail(of: grant, at: issuer) }
         }
         // Product token requests wait at the gateway's provisioner, where it has one; one that cannot say keeps none.
         for issuer in paired where !demo {
