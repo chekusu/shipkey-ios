@@ -15,12 +15,14 @@ struct AgentSidebar: View {
         let approved: Int
         let waiting: Int
         let last: Date
+        let task: String?       // what it asked for last, in its own words
     }
 
     private func rows(_ api: String) -> [Row] {
         Dictionary(grouping: FeedItem.all(model, at: api), by: \.who).map { who, items in
             Row(who: who, deploy: items.contains(where: \.isDeploy), approved: items.filter(\.approved).count,
-                waiting: items.filter(\.waits).count, last: items.map(\.date).max() ?? .distantPast)
+                waiting: items.filter(\.waits).count, last: items.map(\.date).max() ?? .distantPast,
+                task: items.max { $0.date < $1.date }?.task)
         }
         .sorted { $0.last > $1.last }
     }
@@ -143,6 +145,7 @@ struct AgentSidebar: View {
                     AgentAvatar(name: row.who, size: 36, deploy: row.deploy)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(row.who).font(.callout.monospaced().weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
+                        if let task = row.task { Text(verbatim: task).font(.caption).foregroundStyle(Theme.text.opacity(0.8)).lineLimit(1) }
                         Text(row.last.formatted(.relative(presentation: .named))).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
                     }
                     Spacer(minLength: 4)

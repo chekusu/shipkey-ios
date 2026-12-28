@@ -58,6 +58,7 @@ enum Demo {
         let api = "https://\(host)"
         switch screen {
         case "grant": model.open(grantLink)
+        case "spend": model.open("https://\(host)/#DEMO-0002")
         case "deploy": model.open(deployLink)
         // The link to a request this phone approved yesterday, opened again.
         case "decided": model.open("https://\(host)/#DEMO-0007")
@@ -103,16 +104,23 @@ struct DemoTransport: Transport {
             let failure = #"{"error":"request_already_approved","message":"This request was already approved. There is nothing left to do here."}"#
             return (Data(failure.utf8), HTTPURLResponse(url: request.url!, statusCode: 410, httpVersion: nil, headerFields: nil)!)
         }
+        // A paid capability: a request that spends, with the amounts and services only in its reason.
+        let paid = #""profile":"cap:spend.paid","note":"claude session 1a2B3c4D","why":"Render test: 6 shots on RunPod against fal. About $5, at most $8","account":"dev@example.com","requestedFrom":"Tokyo, JP","createdAt":"\#(now)""#
+        func spend(_ status: String) -> String {
+            #"{"id":"g-spend","env":"claude-8qdnakme","enrolled":false,"anonymous":false,"requestedEnv":"claude-8qdnakme","status":"\#(status)",\#(paid),"capability":{"name":"spend.paid","effect":"Spends money: media and GPU services, once, for 12 hours","worst":"spends more than the request says","tier":"red"},"manifest":{"version":1,"tokenHours":12,"renewDays":0,"gateway":{"providers":["fal","fal-queue","ark","elevenlabs","fish","runpod","browseruse","openai","xai","gemini"]}},"manifestCurrent":true}"#
+        }
         let body: String
         switch path {
         case "/.well-known/shipkey.json":
             body = #"{"version":1,"name":"\#(Demo.name)","rpId":"\#(Demo.host)","origin":"https://\#(Demo.host)","issuer":"https://\#(Demo.host)","api":"https://\#(Demo.host)","gatewayAudience":null,"deployApprovals":true,"apps":[],"provisioner":"https://\#(Demo.host)/provision"}"#
-        case "/approvals/find": body = grant("pending")
+        case "/approvals/find": body = request.httpBody.map { String(decoding: $0, as: UTF8.self).contains("DEMO-0002") } == true ? spend("pending") : grant("pending")
+        case "/grants/g-spend/approve": body = spend("issued")
+        case "/grants/g-spend/reject": body = spend("rejected")
         case let p where p.hasSuffix("/options"): body = options
         case let p where p.hasPrefix("/provision/"): body = DemoVault.shared.answer(path: p, body: request.httpBody, now: now)
         case "/devices/pair": body = #"{"device":{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":null,"push":false}}"#
         case "/app/inbox":
-            body = #"{"device":{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":true,"current":true},"pushConfigured":true,"grants":[{"id":"g-demo","env":"claude-8qdnakme","note":"Nightly build agent","why":"Deploy web to Cloudflare","code":"DEMO-0001","profile":"agent","enrolled":false,"requestedFrom":"Tokyo, JP","createdAt":"\#(now)"}],"deploys":[{"id":"ca-000000000000000000000001","rule":"site-production","repository":"example/site","ref":"refs/heads/main","sha":"3f9a1c20b7d84e6f9a0b1c2d3e4f5a6b7c8d9e0f","workflow":".github/workflows/deploy.yml","runId":"1024","actor":"octocat","createdAt":"\#(now)","expiresAt":null}],"devices":[{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":true,"current":true},{"id":"dv-11111111111111111111","name":"Old iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":false,"current":false}]}"#
+            body = #"{"device":{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":true,"current":true},"pushConfigured":true,"grants":[{"id":"g-spend","env":"claude-8qdnakme","code":"DEMO-0002","enrolled":false,\#(paid)},{"id":"g-demo","env":"claude-8qdnakme","note":"Nightly build agent","why":"Deploy web to Cloudflare","code":"DEMO-0001","profile":"agent","enrolled":false,"requestedFrom":"Tokyo, JP","createdAt":"\#(now)"}],"deploys":[{"id":"ca-000000000000000000000001","rule":"site-production","repository":"example/site","ref":"refs/heads/main","sha":"3f9a1c20b7d84e6f9a0b1c2d3e4f5a6b7c8d9e0f","workflow":".github/workflows/deploy.yml","runId":"1024","actor":"octocat","createdAt":"\#(now)","expiresAt":null}],"devices":[{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":true,"current":true},{"id":"dv-11111111111111111111","name":"Old iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":false,"current":false}]}"#
         case "/admin/list":
             body = #"{"grants":[{"id":"g-1","env":"claude-8qdnakme","status":"issued","expiresAt":"\#(now)"},{"id":"g-2","env":"codex-3f9a1c2e","status":"issued","expiresAt":"\#(now)"},{"id":"g-3","env":"laptop","status":"issued","expiresAt":"\#(now)"}]}"#
         case let p where p.hasSuffix("/revoke") || p.hasSuffix("/remove") || p == "/app/unpair": body = "{}"

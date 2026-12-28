@@ -35,6 +35,7 @@ struct ActivityDetails: View {
     let entry: Activity
 
     var body: some View {
+        let summary = entry.summary
         HStack(alignment: .center, spacing: 14) {
             AgentAvatar(name: entry.who, size: 56, deploy: entry.kind == .deploy)
             VStack(alignment: .leading, spacing: 4) {
@@ -42,8 +43,12 @@ struct ActivityDetails: View {
                     .lineLimit(1).minimumScaleFactor(0.7)
                 Text(entry.subtitle ?? (entry.kind == .deploy ? String(localized: "Deploy") : String(localized: "Credentials")))
                     .font(.subheadline).foregroundStyle(Theme.muted).lineLimit(1)
+                if let session = summary.session { SessionTag(session: session) }
             }
             Spacer(minLength: 0)
+        }
+        if let task = entry.task, !task.isEmpty {
+            Text(verbatim: task).font(.title3.weight(.semibold)).foregroundStyle(Theme.text)
         }
         Label {
             Text(entry.approved
@@ -56,7 +61,7 @@ struct ActivityDetails: View {
         .foregroundStyle(entry.approved ? Theme.green : Theme.danger)
         .padding(.horizontal, 12).padding(.vertical, 7)
         .background((entry.approved ? Theme.green : Theme.danger).opacity(0.12), in: Capsule())
-        if let why = entry.why, !why.isEmpty {
+        if summary.purpose != nil, let why = entry.why, !why.isEmpty {
             Text("“\(why)”")
                 .font(.body).foregroundStyle(Theme.text)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -64,6 +69,7 @@ struct ActivityDetails: View {
                 .background(Theme.raised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .textSelection(.enabled)
         }
+        if let spending = summary.spending { SpendLine(spending, large: true) }
         // One line of where, how long and which code, as the sheet had it.
         HStack(spacing: 16) {
             if let from = entry.from?.split(separator: ",").first {

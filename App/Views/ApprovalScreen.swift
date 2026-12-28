@@ -125,7 +125,9 @@ extension ApprovalSession {
             lasts: grant.capability == nil ? grant.manifest.map { String(localized: "\(Int($0.tokenHours)) hours") } : nil,
             worst: grant.capability?.worst.flatMap { $0.isEmpty ? nil : $0 },
             tier: grant.capability?.tier,
-            capability: grant.capability?.name
+            capability: grant.capability?.name,
+            task: grant.title,
+            spend: grant.spend
         ))
     }
 

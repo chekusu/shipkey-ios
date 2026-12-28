@@ -55,6 +55,14 @@ struct Activity: Codable, Hashable, Identifiable {
     var worst: String? = nil            // a capability's worst case, as the request said it
     var tier: String? = nil             // a capability's tier: green, yellow or red
     var capability: String? = nil       // the capability's name, when the request was for one
+    var task: String? = nil             // what the agent called its task, when it did
+    var spend: DeclaredSpend? = nil     // what it said it would spend, when it said so apart from its reason
+
+    // Which session asked, what for and what it costs. Read from what was kept, so older entries say it too.
+    var summary: RequestSummary {
+        RequestSummary(title: task, why: why, note: fields?.first { $0.label == "Note" }?.value ?? why,
+                       capability: capability, gateway: groups?.contains { $0.symbol == Manifest.Group.gatewaySymbol } == true, spend: spend)
+    }
 
     // A check code as it is compared: letters and digits only, upper case ("ab12-cd34" is "AB12CD34").
     static func normalized(_ code: String) -> String {

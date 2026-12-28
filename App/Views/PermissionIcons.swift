@@ -56,6 +56,17 @@ struct AgentAvatar: View {
     }
 }
 
+// Which session of an environment asks: many share one, and its name alone does not tell them apart.
+struct SessionTag: View {
+    let session: String
+
+    var body: some View {
+        Label { Text(verbatim: session).monospaced() } icon: { Image(systemName: "number") }
+            .font(.caption).foregroundStyle(Theme.muted).labelStyle(TightLabel()).lineLimit(1)
+            .accessibilityLabel(Text("Session \(session)"))
+    }
+}
+
 // One thing a grant gives, as an icon and two or three words. Brands keep their shape; the rest share one set of
 // symbols. A pen in the corner says it may write.
 struct Permission: Codable, Hashable, Identifiable {

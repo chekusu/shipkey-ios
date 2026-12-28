@@ -180,6 +180,16 @@ enum FeedItem: Identifiable {
         }
     }
 
+    // What it was for, in the agent's words. A deploy has none.
+    var task: String? {
+        switch self {
+        case .done(let entry): entry.kind == .grant ? entry.summary.purpose : nil
+        case .grant(let grant): grant.summary.purpose
+        case .deploy: nil
+        case .product(let waiting): waiting.request.note
+        }
+    }
+
     var isDeploy: Bool {
         switch self {
         case .done(let entry): entry.kind == .deploy
@@ -322,6 +332,7 @@ private struct DaySeparator: View {
 private struct Message<Content: View>: View {
     let who: String
     var deploy = false
+    var session: String? = nil      // which of the sessions that share this environment
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -338,6 +349,7 @@ private struct Message<Content: View>: View {
                     }
                 }
                 .padding(.leading, 4)
+                if let session { SessionTag(session: session).padding(.leading, 4) }
                 VStack(alignment: .leading, spacing: 8) { content }
                     .padding(.horizontal, 14).padding(.vertical, 12)
                     .frame(maxWidth: 300, alignment: .leading)
@@ -357,22 +369,46 @@ private struct Eyebrow: View {
     var body: some View { text.font(.caption).foregroundStyle(color) }
 }
 
+// What a request comes down to, in the order it is judged: the task, what it costs and where, then what it gives.
+private struct RequestGlance: View {
+    let summary: RequestSummary
+    let gives: String
+    let tier: String?
+    let permissions: [Permission]
+    let capability: Bool
+
+    var body: some View {
+        if let purpose = summary.purpose {
+            Text(verbatim: purpose).font(.callout.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(3)
+        } else {
+            Text("No reason given").font(.callout.weight(.semibold)).foregroundStyle(Theme.warn)
+        }
+        if let spending = summary.spending { SpendLine(spending) }
+        // A paid capability opens every paid route there is; the ones this task uses are above, the rest on the sheet.
+        if summary.spending == nil || !capability {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if let tier { TierDot(tier: tier) }
+                Text(gives).font(.footnote).foregroundStyle(Theme.text.opacity(0.7)).lineLimit(2)
+            }
+            if !permissions.isEmpty { PermissionTiles(items: permissions, size: 30) }
+        }
+    }
+}
+
 // A decision made before: what was asked, and one line for how it ended.
 private struct HistoryMessage: View {
     let entry: Activity
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Message(who: entry.who, deploy: entry.kind == .deploy) {
+        let summary = entry.summary
+        Message(who: entry.who, deploy: entry.kind == .deploy, session: entry.kind == .grant ? summary.session : nil) {
             Eyebrow(text: entry.kind == .deploy ? Text("Deploy") : entry.isCapability ? Text("Capability") : Text("Credentials"))
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                if let tier = entry.tier { TierDot(tier: tier) }
+            if entry.kind == .grant {
+                RequestGlance(summary: summary, gives: entry.headline, tier: entry.tier, permissions: entry.permissions, capability: entry.isCapability)
+            } else {
                 Text(entry.headline).font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
-            }
-            if !entry.permissions.isEmpty { PermissionTiles(items: entry.permissions, size: 30) }
-            // Why it was asked, as the card said while it waited.
-            if entry.kind == .grant, let why = entry.why, !why.isEmpty {
-                Text("“\(why)”").font(.footnote).foregroundStyle(Theme.text.opacity(0.7)).lineLimit(2)
+                if !entry.permissions.isEmpty { PermissionTiles(items: entry.permissions, size: 30) }
             }
             Label {
                 Text(entry.approved ? "You approved · \(entry.at.formatted(date: .omitted, time: .shortened))" : "You rejected · \(entry.at.formatted(date: .omitted, time: .shortened))")
@@ -396,17 +432,14 @@ private struct PendingGrant: View {
     var body: some View {
         let request = model.detail(grant.code)
         let permissions = request?.manifest.map(Permissions.all) ?? []
-        Message(who: grant.env) {
+        let summary = request?.summary ?? grant.summary
+        Message(who: grant.env, session: summary.session) {
             Eyebrow(text: Text("Waiting for you · \(Timestamp.date(grant.createdAt)?.formatted(.relative(presentation: .named)) ?? "")"), color: Theme.warn)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                if let tier = request?.capability?.tier { TierDot(tier: tier) }
-                Text(request?.capability?.summary ?? (permissions.isEmpty ? String(localized: "Asks for credentials") : Activity.summary(permissions)))
-                    .font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
-            }
-            if !permissions.isEmpty { PermissionTiles(items: permissions, size: 32) }
-            if let why = grant.why ?? grant.note, !why.isEmpty {
-                Text("“\(why)”").font(.footnote).foregroundStyle(Theme.text.opacity(0.7)).lineLimit(2)
-            }
+            RequestGlance(
+                summary: summary,
+                gives: request?.capability?.summary ?? (permissions.isEmpty ? String(localized: "Asks for credentials") : Activity.summary(permissions)),
+                tier: request?.capability?.tier, permissions: permissions, capability: request?.capability != nil
+            )
             if let link = model.link(for: grant, at: issuer) {
                 // A new environment's approval answers with its key, once: that is shown on the whole request, so
                 // approving one opens it rather than deciding here.
@@ -474,6 +507,9 @@ private struct PendingProduct: View {
             if let note = request.note, !note.isEmpty {
                 Text(verbatim: note).font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
             }
+            if let domain = request.domain, let total = domain.total.flatMap(Double.init) {
+                SpendLine(price: total, currency: domain.currency ?? "USD", place: Permission(icon: "globe", symbol: true, label: domain.name ?? ""))
+            }
             Chips(items: lines)
             if let problem { Text(problem).font(.caption).foregroundStyle(Theme.danger) }
             HStack(spacing: 8) {
@@ -500,7 +536,7 @@ private struct PendingProduct: View {
         if let providers = request.providers, !providers.isEmpty { out.append(providers.joined(separator: ", ")) }
         if let days = request.days { out.append(String(localized: "\(days) days")) }
         if let app = request.apple?.name ?? request.apple?.bundleId { out.append("iOS · \(app)") }
-        if let domain = request.domain?.name { out.append([domain, request.domain?.total.map { "\($0) \(request.domain?.currency ?? "")" }].compactMap { $0 }.joined(separator: " · ")) }
+        if let domain = request.domain?.name, request.domain?.total.flatMap(Double.init) == nil { out.append([domain, request.domain?.total.map { "\($0) \(request.domain?.currency ?? "")" }].compactMap { $0 }.joined(separator: " · ")) }
         if let email = request.email?.name { out.append("✉︎ \(email)") }
         return out
     }

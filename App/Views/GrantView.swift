@@ -68,6 +68,7 @@ struct GrantView: View {
     private func details(_ request: GrantRequest) -> some View {
         // Who asks and why, one line of where and how long, then what it would get as icons. The rest is folded away.
         let kind = AgentKind(name: request.env)
+        let summary = request.summary
         let standing: String = request.enrolled == true ? String(localized: "Enrolled by code")
             : request.anonymous == true ? String(localized: "New agent") : String(localized: "Known agent")
         HStack(alignment: .center, spacing: 14) {
@@ -78,8 +79,12 @@ struct GrantView: View {
                 Text(kind.title.map { String(localized: "\($0) session") + " · " + standing } ?? standing)
                     .font(.subheadline)
                     .foregroundStyle(request.anonymous == true ? Theme.warn : Theme.muted)
+                if let session = summary.session { SessionTag(session: session) }
             }
             Spacer(minLength: 0)
+        }
+        if let title = request.title, !title.isEmpty {
+            Text(verbatim: title).font(.title3.weight(.semibold)).foregroundStyle(Theme.text)
         }
         if let why = request.why, !why.isEmpty {
             Text("“\(why)”")
@@ -92,6 +97,7 @@ struct GrantView: View {
             Text("The agent gave no reason. Ask it in the session before approving.")
                 .font(.callout).foregroundStyle(Theme.muted)
         }
+        if let spending = summary.spending { SpendLine(spending, large: true) }
         HStack(spacing: 16) {
             if let from = request.requestedFrom?.split(separator: ",").first {
                 Label(String(from), systemImage: "mappin.and.ellipse")
@@ -222,9 +228,12 @@ extension Manifest.Group {
         }
     }
 
+    // Also how a kept record tells its gateway group from the others.
+    static let gatewaySymbol = "sparkles"
+
     var symbol: String {
         switch kind {
-        case .gateway: "sparkles"
+        case .gateway: Self.gatewaySymbol
         case .jwt: "checkmark.seal"
         case .cloudflare: "cloud"
         case .tailscale: "network"
