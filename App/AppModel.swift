@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import ShipkeyKit
+import SwiftUI
 import UIKit
 import UserNotifications
 
@@ -43,6 +44,7 @@ struct Activity: Codable, Hashable, Identifiable {
     let permissions: [Permission]
     let approved: Bool
     let at: Date
+    var asked: Date? = nil          // when it was asked for, which is its place in the chat (missing on older entries)
     // What the request said, kept so the decision can be read again later (missing on entries from before).
     var why: String? = nil
     var from: String? = nil         // where the agent asked from, or the deploy's branch
@@ -99,6 +101,7 @@ final class AppModel {
     var agentsOpen = false          // the agents' list, from the left of the gateway's chat
     var agentFilter: String?        // the chat shows only this agent's (or deploy rule's) requests and decisions
     var jumpToWaiting = false       // "N waiting for you" was tapped: the chat scrolls to what waits, then sets it back
+    var jumpToLatest = 0            // counts taps on the Gateway tab while it shows: each brings the chat to its newest
     var focusedProduct: String?     // a product request's link was opened: the chat scrolls to it, then sets it back
     private(set) var activity: [Activity] = []
     private(set) var details: [String: GrantRequest] = [:]     // a waiting grant's request, by its check code
@@ -531,7 +534,10 @@ final class AppModel {
         for issuer in paired {
             guard let api = URL(string: issuer.api) else { continue }
             do {
-                inboxes[issuer.api] = try await readInbox(try deviceClient(api: api), api: issuer.api)
+                let inbox = try await readInbox(try deviceClient(api: api), api: issuer.api)
+                // What was decided turns into its record in the chat, and what is new comes in, without a jump. The
+                // first answer just appears.
+                withAnimation(inboxes[issuer.api] == nil ? nil : .snappy(duration: 0.3)) { inboxes[issuer.api] = inbox }
                 inboxProblems[issuer.api] = nil
             } catch IssuerError.api(_, let code, _) where code == "device_unauthorized" {
                 // Removed on the issuer's side: nothing here pretends otherwise.
@@ -546,7 +552,8 @@ final class AppModel {
         // Product token requests wait at the gateway's provisioner, where it has one; one that cannot say keeps none.
         for issuer in paired where !demo {
             do {
-                productInboxes[issuer.api] = try await provisioner(issuer.api)?.productRequests().requests
+                let requests = try await provisioner(issuer.api)?.productRequests().requests
+                withAnimation(productInboxes[issuer.api] == nil ? nil : .snappy(duration: 0.3)) { productInboxes[issuer.api] = requests }
             } catch {
                 productInboxes[issuer.api] = nil
             }
@@ -561,13 +568,14 @@ final class AppModel {
     func productRequests(_ api: String) -> [WaitingProductRequest] { productInboxes[api] ?? [] }
 
     // Approve or reject a product token request with a passkey, at the gateway's provisioner. Answers the request
-    // as it stands after, and reads the inboxes again.
+    // as it stands after; the inboxes are read again behind it.
     func decideProduct(_ waiting: WaitingProductRequest, _ decision: Decision, at api: String) async throws -> ProductRequest {
         guard let client = try await provisioner(api) else { throw IssuerError.notAnIssuer }
         let options = try await client.productOptions(decision, code: waiting.code)
         let credential = try await sign(options, at: client.api.host)
         let answer = try await client.decideProduct(decision, code: waiting.code, credential: credential)
-        await refresh()
+        // Not waited for: the card says how it ended first, then leaves the chat.
+        Task { await refresh() }
         return answer
     }
     func inboxProblem(_ api: String) -> String? { inboxProblems[api] }
