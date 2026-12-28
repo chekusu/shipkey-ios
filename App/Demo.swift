@@ -90,6 +90,9 @@ final class DemoInbox: @unchecked Sendable {
     static let shared = DemoInbox()
     private let lock = NSLock()
     private var decided: Set<String> = []
+    // When the demo's requests were asked: the same on every read, as at a real issuer.
+    let grantAsked = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-140))
+    let deployAsked = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-80))
 
     func decide(_ kind: String) { lock.withLock { _ = decided.insert(kind) } }
     func waits(_ kind: String) -> Bool { lock.withLock { !decided.contains(kind) } }
@@ -103,10 +106,10 @@ struct DemoTransport: Transport {
         let options = #"{"publicKey":{"challenge":"ZGVtbw","rpId":"\#(Demo.host)","timeout":120000,"userVerification":"required","allowCredentials":[]}}"#
         let manifest = #"{"version":1,"tokenHours":12,"renewDays":30,"read":{"keys":{"web":["STRIPE_KEY","DATABASE_URL"]}},"cloudflare":[{"scope":"account","permissions":["Workers Scripts Write","D1 Write"]}],"gateway":{"providers":["anthropic","openai"]},"seal":{"names":["browser"]}}"#
         func grant(_ status: String, _ extra: String = "") -> String {
-            #"{"id":"g-demo","env":"claude-8qdnakme","profile":"agent","enrolled":false,"anonymous":false,"requestedEnv":"claude-8qdnakme","status":"\#(status)","note":"Nightly build agent","why":"Deploy web to Cloudflare","account":"dev@example.com","requestedFrom":"Tokyo, JP","createdAt":"\#(now)","manifest":\#(manifest),"manifestCurrent":true\#(extra)}"#
+            #"{"id":"g-demo","env":"claude-8qdnakme","profile":"agent","enrolled":false,"anonymous":false,"requestedEnv":"claude-8qdnakme","status":"\#(status)","note":"Nightly build agent","why":"Deploy web to Cloudflare","account":"dev@example.com","requestedFrom":"Tokyo, JP","createdAt":"\#(DemoInbox.shared.grantAsked)","manifest":\#(manifest),"manifestCurrent":true\#(extra)}"#
         }
         func deploy(_ status: String) -> String {
-            #"{"id":"ca-000000000000000000000001","status":"\#(status)","rule":"site-production","ruleCurrent":true,"repository":"example/site","ref":"refs/heads/main","sha":"3f9a1c20b7d84e6f9a0b1c2d3e4f5a6b7c8d9e0f","previousSha":"a1b2c3d4e5f60718293a4b5c6d7e8f9012345678","workflow":".github/workflows/deploy.yml","runId":"1024","actor":"octocat","createdAt":"\#(now)","minutes":30,"cloudflare":[{"scope":"worker","workers":["00000000aaaa"],"permissions":["Workers Scripts Write"]}]}"#
+            #"{"id":"ca-000000000000000000000001","status":"\#(status)","rule":"site-production","ruleCurrent":true,"repository":"example/site","ref":"refs/heads/main","sha":"3f9a1c20b7d84e6f9a0b1c2d3e4f5a6b7c8d9e0f","previousSha":"a1b2c3d4e5f60718293a4b5c6d7e8f9012345678","workflow":".github/workflows/deploy.yml","runId":"1024","actor":"octocat","createdAt":"\#(DemoInbox.shared.deployAsked)","minutes":30,"cloudflare":[{"scope":"worker","workers":["00000000aaaa"],"permissions":["Workers Scripts Write"]}]}"#
         }
         // A request decided before: the issuer says only that, as it does for any check code that is not waiting.
         if path == "/approvals/find", let sent = request.httpBody.flatMap({ String(data: $0, encoding: .utf8) }), sent.contains("DEMO-0007") || sent.contains("DEMO-0009") {
@@ -122,8 +125,8 @@ struct DemoTransport: Transport {
         case let p where p.hasPrefix("/provision/"): body = DemoVault.shared.answer(path: p, body: request.httpBody, now: now)
         case "/devices/pair": body = #"{"device":{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":null,"push":false}}"#
         case "/app/inbox":
-            let grants = DemoInbox.shared.waits("grant") ? #"{"id":"g-demo","env":"claude-8qdnakme","note":"Nightly build agent","why":"Deploy web to Cloudflare","code":"DEMO-0001","profile":"agent","enrolled":false,"requestedFrom":"Tokyo, JP","createdAt":"\#(now)"}"# : ""
-            let deploys = DemoInbox.shared.waits("deploy") ? #"{"id":"ca-000000000000000000000001","rule":"site-production","repository":"example/site","ref":"refs/heads/main","sha":"3f9a1c20b7d84e6f9a0b1c2d3e4f5a6b7c8d9e0f","workflow":".github/workflows/deploy.yml","runId":"1024","actor":"octocat","createdAt":"\#(now)","expiresAt":null}"# : ""
+            let grants = DemoInbox.shared.waits("grant") ? #"{"id":"g-demo","env":"claude-8qdnakme","note":"Nightly build agent","why":"Deploy web to Cloudflare","code":"DEMO-0001","profile":"agent","enrolled":false,"requestedFrom":"Tokyo, JP","createdAt":"\#(DemoInbox.shared.grantAsked)"}"# : ""
+            let deploys = DemoInbox.shared.waits("deploy") ? #"{"id":"ca-000000000000000000000001","rule":"site-production","repository":"example/site","ref":"refs/heads/main","sha":"3f9a1c20b7d84e6f9a0b1c2d3e4f5a6b7c8d9e0f","workflow":".github/workflows/deploy.yml","runId":"1024","actor":"octocat","createdAt":"\#(DemoInbox.shared.deployAsked)","expiresAt":null}"# : ""
             body = #"{"device":{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":true,"current":true},"pushConfigured":true,"grants":[\#(grants)],"deploys":[\#(deploys)],"devices":[{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":true,"current":true},{"id":"dv-11111111111111111111","name":"Old iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":false,"current":false}]}"#
         case "/admin/list":
             body = #"{"grants":[{"id":"g-1","env":"claude-8qdnakme","status":"issued","expiresAt":"\#(now)"},{"id":"g-2","env":"codex-3f9a1c2e","status":"issued","expiresAt":"\#(now)"},{"id":"g-3","env":"laptop","status":"issued","expiresAt":"\#(now)"}]}"#
