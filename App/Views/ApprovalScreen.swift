@@ -116,6 +116,7 @@ extension ApprovalSession {
             id: grant.id, api: link.api.absoluteString, kind: .grant, who: grant.env,
             // A capability says what approving it does; its manifest may give nothing drawn as a tile.
             title: grant.capability?.summary ?? Activity.summary(permissions), permissions: permissions, approved: grant.isGranted, at: .now,
+            asked: grant.createdAt.flatMap(Timestamp.date),
             why: grant.why ?? grant.note, from: grant.requestedFrom, code: code,
             subtitle: AgentKind(name: grant.env).title.map { String(localized: "\($0) session") + " · " + standing } ?? standing,
             groups: grant.manifest.map { manifest in
@@ -147,6 +148,7 @@ extension ApprovalSession {
             id: deploy.id, api: link.api.absoluteString, kind: .deploy, who: deploy.rule,
             title: "\(deploy.repository) · \(String(deploy.sha.prefix(7)))", permissions: Permissions.of(deploy.cloudflare ?? []),
             approved: deploy.status == "approved" || deploy.status == "used", at: .now,
+            asked: deploy.createdAt.flatMap(Timestamp.date),
             from: deploy.ref.replacingOccurrences(of: "refs/heads/", with: ""), code: String(deploy.sha.prefix(7)),
             subtitle: deploy.repository,
             groups: (deploy.cloudflare ?? []).map { Activity.Group(title: "Cloudflare · " + $0.scopeText, symbol: "cloud", items: Permissions.of([$0])) },

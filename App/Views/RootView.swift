@@ -21,9 +21,18 @@ struct RootView: View {
         }
     }
 
+    // A tap on the Gateway tab while its chat shows goes to the newest: the chat reads downwards, so the system's own
+    // answer to that tap, the top, is its oldest.
+    private var tab: Binding<HomeTab> {
+        Binding(get: { model.tab }, set: { chosen in
+            if chosen == .issuer && model.tab == .issuer && model.path.isEmpty { model.jumpToLatest += 1 }
+            model.tab = chosen
+        })
+    }
+
     var body: some View {
         @Bindable var model = model
-        TabView(selection: $model.tab) {
+        TabView(selection: tab) {
             NavigationStack(path: $model.path) {
                 GatewayTab()
                     .navigationDestination(for: Route.self) { route in

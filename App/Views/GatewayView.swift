@@ -156,9 +156,10 @@ enum FeedItem: Identifiable {
 
     var id: String {
         switch self {
-        case .done(let entry): "a-" + entry.id
-        case .grant(let grant): "g-" + grant.id
-        case .deploy(let deploy): "d-" + deploy.id
+        // One id for a request and for what was decided on it: the card changes where it stands.
+        case .done(let entry): "r-" + entry.id
+        case .grant(let grant): "r-" + grant.id
+        case .deploy(let deploy): "r-" + deploy.id
         case .product(let waiting): Self.product(id: waiting.id)
         }
     }
@@ -203,7 +204,7 @@ enum FeedItem: Identifiable {
         return false
     }
 
-    // Everything the gateway's chat shows, oldest first.
+    // Everything the gateway's chat shows, by when it was asked, oldest first: a decision does not move its card.
     @MainActor
     static func all(_ model: AppModel, at api: String) -> [FeedItem] {
         let inbox = model.inbox(api)
@@ -212,12 +213,12 @@ enum FeedItem: Identifiable {
         items += (inbox?.grants ?? []).map(FeedItem.grant)
         items += (inbox?.deploys ?? []).map(FeedItem.deploy)
         items += model.productRequests(api).map(FeedItem.product)
-        return items.sorted { $0.date < $1.date }
+        return items.sorted { ($0.date, $0.id) < ($1.date, $1.id) }
     }
 
     var date: Date {
         switch self {
-        case .done(let entry): entry.at
+        case .done(let entry): entry.asked ?? entry.at
         case .grant(let grant): Timestamp.date(grant.createdAt) ?? .now
         case .deploy(let deploy): Timestamp.date(deploy.createdAt) ?? .now
         case .product(let waiting): waiting.request.createdAt.flatMap(Timestamp.date) ?? .now
@@ -228,6 +229,8 @@ enum FeedItem: Identifiable {
 struct GatewayChat: View {
     let issuer: PairedIssuer
     @Environment(AppModel.self) private var model
+
+    private static let latest = "latest"    // the end of the chat, to scroll to
 
     // With an agent chosen on the left, only its requests and decisions.
     private var items: [FeedItem] {
@@ -261,22 +264,25 @@ struct GatewayChat: View {
                     } else if let note = pushNote {
                         Text(note).font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity).multilineTextAlignment(.center)
                     }
+                    Color.clear.frame(height: 4).id(Self.latest)
                 }
                 .padding(.horizontal, 14)
-                .padding(.bottom, 16)
             }
             .defaultScrollAnchor(.bottom)
             .underHeader()
             .refreshable { await model.refresh() }
-            // "N waiting for you" was tapped, here or on the Keys tab: the oldest request that waits comes into
+            // "N waiting for you" was tapped, here or on the Keys tab: the newest request that waits comes into
             // view, under the header.
             .task(id: model.jumpToWaiting) {
                 guard model.jumpToWaiting else { return }
                 try? await Task.sleep(for: .milliseconds(150))
-                if let first = items.first(where: \.waits) {
-                    withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(first.id, anchor: UnitPoint(x: 0.5, y: 0.3)) }
+                if let newest = items.last(where: \.waits) {
+                    withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(newest.id, anchor: UnitPoint(x: 0.5, y: 0.3)) }
                 }
                 model.jumpToWaiting = false
+            }
+            .onChange(of: model.jumpToLatest) {
+                withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(Self.latest, anchor: .bottom) }
             }
             // A product request's link was opened: that request comes into view.
             .task(id: model.focusedProduct) {
@@ -497,6 +503,7 @@ private struct PendingProduct: View {
     @Environment(\.openURL) private var openURL
     @State private var phase: SigningMark.Phase = .still
     @State private var problem: String?
+    @State private var rejected = false
 
     private var request: ProductRequest { waiting.request }
 
@@ -513,18 +520,16 @@ private struct PendingProduct: View {
             Chips(items: lines)
             if let problem { Text(problem).font(.caption).foregroundStyle(Theme.danger) }
             HStack(spacing: 8) {
-                if phase == .still {
+                if phase == .still && !rejected {
                     Button { Task { await run(.reject) } } label: { Text("Reject") }
                         .buttonStyle(CapsuleButtonStyle())
                     Button { Task { await run(.approve) } } label: { Label("Approve", systemImage: Biometry.symbol) }
                         .buttonStyle(CapsuleButtonStyle(primary: true))
                 } else {
-                    SigningMark(phase: phase, size: 26)
-                    Text(phase == .done ? "Approved" : phase == .failed ? "Not signed" : "Waiting for your signature")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(phase == .done ? Theme.green : phase == .failed ? Theme.danger : Theme.muted)
+                    DecisionStatus(phase: phase, rejected: rejected)
                 }
             }
+            .frame(minHeight: CapsuleButtonStyle.height)
             .padding(.top, 2)
         }
     }
@@ -546,7 +551,7 @@ private struct PendingProduct: View {
         phase = .waiting
         do {
             _ = try await model.decideProduct(waiting, decision, at: issuer.api)
-            phase = .done
+            if decision == .reject { rejected = true } else { phase = .done }
         } catch SignError.notHere {
             phase = .still
             if let link = waiting.approveUrl.flatMap(URL.init(string:)) { openURL(link) }
@@ -568,23 +573,22 @@ private struct InlineDecision: View {
     let decide: (ApprovalSession, Decision) async -> Bool
     @Environment(AppModel.self) private var model
     @State private var session: ApprovalSession?
+    @State private var rejected = false
 
     var body: some View {
         let session = session ?? ApprovalSession(link: link, model: model)
         HStack(spacing: 8) {
-            if session.phase == .still {
+            if session.phase == .still && !rejected {
                 Button { Task { await run(session, .reject) } } label: { Text("Reject") }
                     .buttonStyle(CapsuleButtonStyle())
                 Button { Task { await run(session, .approve) } } label: { Label("Approve", systemImage: Biometry.symbol) }
                     .buttonStyle(CapsuleButtonStyle(primary: true))
                     .disabled(!canApprove)
             } else {
-                SigningMark(phase: session.phase, size: 26)
-                Text(session.phase == .done ? "Approved" : session.phase == .failed ? "Not signed" : "Waiting for your signature")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(session.phase == .done ? Theme.green : session.phase == .failed ? Theme.danger : Theme.muted)
+                DecisionStatus(phase: session.phase, rejected: rejected)
             }
         }
+        .frame(minHeight: CapsuleButtonStyle.height)
         .padding(.top, 2)
         .onAppear { if self.session == nil { self.session = session } }
     }
@@ -595,7 +599,9 @@ private struct InlineDecision: View {
             return
         }
         let ok = await decide(session, decision)
-        if !ok {
+        if ok {
+            rejected = decision == .reject
+        } else {
             if session.offerBrowser || session.problem != nil { model.show(link) }
             try? await Task.sleep(for: .seconds(1))
             session.phase = .still
@@ -603,8 +609,28 @@ private struct InlineDecision: View {
     }
 }
 
+// What stands where the buttons were, as tall as they are so the chat keeps still: the signature asked for, then how
+// it ended, until the card becomes the record of it.
+private struct DecisionStatus: View {
+    let phase: SigningMark.Phase
+    let rejected: Bool
+
+    var body: some View {
+        if rejected {
+            Label("Rejected", systemImage: "xmark.circle.fill")
+                .font(.footnote.weight(.semibold)).foregroundStyle(Theme.danger)
+        } else {
+            SigningMark(phase: phase, size: 26)
+            Text(phase == .done ? "Approved" : phase == .failed ? "Not signed" : "Waiting for your signature")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(phase == .done ? Theme.green : phase == .failed ? Theme.danger : Theme.muted)
+        }
+    }
+}
+
 // A short capsule on a card: the way out first, the primary last.
 struct CapsuleButtonStyle: ButtonStyle {
+    static let height: CGFloat = 34
     var primary = false
     @Environment(\.isEnabled) private var enabled
 
@@ -612,7 +638,7 @@ struct CapsuleButtonStyle: ButtonStyle {
         configuration.label
             .font(.subheadline.weight(.semibold))
             .padding(.horizontal, 15)
-            .frame(height: 34)
+            .frame(height: Self.height)
             .foregroundStyle(primary ? Color.black : Theme.text)
             .background(primary ? Theme.green : Color.white.opacity(0.1), in: Capsule())
             .opacity(enabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
