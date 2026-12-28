@@ -85,6 +85,16 @@ enum Demo {
     }
 }
 
+// What was decided in the demo since it started: a decided request leaves the inbox, as at a real issuer.
+final class DemoInbox: @unchecked Sendable {
+    static let shared = DemoInbox()
+    private let lock = NSLock()
+    private var decided: Set<String> = []
+
+    func decide(_ kind: String) { lock.withLock { _ = decided.insert(kind) } }
+    func waits(_ kind: String) -> Bool { lock.withLock { !decided.contains(kind) } }
+}
+
 struct DemoTransport: Transport {
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         try await Task.sleep(for: .milliseconds(350))
@@ -112,14 +122,24 @@ struct DemoTransport: Transport {
         case let p where p.hasPrefix("/provision/"): body = DemoVault.shared.answer(path: p, body: request.httpBody, now: now)
         case "/devices/pair": body = #"{"device":{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":null,"push":false}}"#
         case "/app/inbox":
-            body = #"{"device":{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":true,"current":true},"pushConfigured":true,"grants":[{"id":"g-demo","env":"claude-8qdnakme","note":"Nightly build agent","why":"Deploy web to Cloudflare","code":"DEMO-0001","profile":"agent","enrolled":false,"requestedFrom":"Tokyo, JP","createdAt":"\#(now)"}],"deploys":[{"id":"ca-000000000000000000000001","rule":"site-production","repository":"example/site","ref":"refs/heads/main","sha":"3f9a1c20b7d84e6f9a0b1c2d3e4f5a6b7c8d9e0f","workflow":".github/workflows/deploy.yml","runId":"1024","actor":"octocat","createdAt":"\#(now)","expiresAt":null}],"devices":[{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":true,"current":true},{"id":"dv-11111111111111111111","name":"Old iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":false,"current":false}]}"#
+            let grants = DemoInbox.shared.waits("grant") ? #"{"id":"g-demo","env":"claude-8qdnakme","note":"Nightly build agent","why":"Deploy web to Cloudflare","code":"DEMO-0001","profile":"agent","enrolled":false,"requestedFrom":"Tokyo, JP","createdAt":"\#(now)"}"# : ""
+            let deploys = DemoInbox.shared.waits("deploy") ? #"{"id":"ca-000000000000000000000001","rule":"site-production","repository":"example/site","ref":"refs/heads/main","sha":"3f9a1c20b7d84e6f9a0b1c2d3e4f5a6b7c8d9e0f","workflow":".github/workflows/deploy.yml","runId":"1024","actor":"octocat","createdAt":"\#(now)","expiresAt":null}"# : ""
+            body = #"{"device":{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":true,"current":true},"pushConfigured":true,"grants":[\#(grants)],"deploys":[\#(deploys)],"devices":[{"id":"dv-00000000000000000000","name":"iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":true,"current":true},{"id":"dv-11111111111111111111","name":"Old iPhone","pairedBy":"owner","createdAt":"\#(now)","lastSeenAt":"\#(now)","push":false,"current":false}]}"#
         case "/admin/list":
             body = #"{"grants":[{"id":"g-1","env":"claude-8qdnakme","status":"issued","expiresAt":"\#(now)"},{"id":"g-2","env":"codex-3f9a1c2e","status":"issued","expiresAt":"\#(now)"},{"id":"g-3","env":"laptop","status":"issued","expiresAt":"\#(now)"}]}"#
         case let p where p.hasSuffix("/revoke") || p.hasSuffix("/remove") || p == "/app/unpair": body = "{}"
-        case "/grants/g-demo/approve": body = grant("issued")
-        case "/grants/g-demo/reject": body = grant("rejected")
-        case let p where p.hasSuffix("/approve"): body = deploy("approved")
-        case let p where p.hasSuffix("/reject"): body = deploy("rejected")
+        case "/grants/g-demo/approve":
+            DemoInbox.shared.decide("grant")
+            body = grant("issued")
+        case "/grants/g-demo/reject":
+            DemoInbox.shared.decide("grant")
+            body = grant("rejected")
+        case let p where p.hasSuffix("/approve"):
+            DemoInbox.shared.decide("deploy")
+            body = deploy("approved")
+        case let p where p.hasSuffix("/reject"):
+            DemoInbox.shared.decide("deploy")
+            body = deploy("rejected")
         default: body = deploy("pending")
         }
         return (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
