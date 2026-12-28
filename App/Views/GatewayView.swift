@@ -654,6 +654,8 @@ struct CapsuleButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
+            .lineLimit(1)
+            .fixedSize()        // else "Approve" is cut to "…" in Chinese
             .padding(.horizontal, 15)
             .frame(height: Self.height)
             .foregroundStyle(primary ? Color.black : Theme.text)
