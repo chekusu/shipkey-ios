@@ -35,4 +35,21 @@ final class ProductRequestsTests: XCTestCase {
         XCTAssertEqual(transport.body(1)["action"] as? String, "approve")
         XCTAssertEqual(transport.body(1)["code"] as? String, "ABCD-1234")
     }
+
+    func testARequestSaysHowItEnded() throws {
+        func request(_ status: String, _ extra: String = "") throws -> ProductRequest {
+            try JSONDecoder().decode(ProductRequest.self, from: Data(#"{"id":"pr-1","status":"\#(status)","product":"example-app","expiresAt":"2026-01-03T03:04:05.678Z"\#(extra)}"#.utf8))
+        }
+        let before = Date(timeIntervalSince1970: 1_767_300_000), after = Date(timeIntervalSince1970: 1_767_500_000)
+        XCTAssertNil(try request("pending").outcome(now: before))
+        XCTAssertEqual(try request("pending").outcome(now: after), .lapsed)
+        XCTAssertEqual(try request("lapsed").outcome(now: after), .lapsed)
+        XCTAssertEqual(try request("rejected").outcome(now: before), .rejected)
+        XCTAssertEqual(try request("failed").outcome(now: before), .failed)
+        let approved = try request("approved", #","decidedAt":"2026-01-02T04:00:00.000Z","decidedBy":"passkey:Ann""#)
+        XCTAssertEqual(approved.outcome(now: after), .approved)
+        XCTAssertEqual(approved.decidedBy, "passkey:Ann")
+        // Kept on the phone with the decision, and read again.
+        XCTAssertEqual(try JSONDecoder().decode(ProductRequest.self, from: JSONEncoder().encode(approved)), approved)
+    }
 }

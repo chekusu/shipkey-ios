@@ -196,15 +196,43 @@ extension Activity {
         lapsed = grant.lapsed ? true : nil
     }
 
+    // A product request as it was asked, and how the provisioner says it ended; nil while it still waits. `here` is
+    // whether this phone decided it.
+    init?(_ waiting: WaitingProductRequest, answer: ProductRequest, api: String, here: Bool) {
+        guard let outcome = answer.outcome() else { return nil }
+        let request = waiting.request
+        self.init(
+            id: waiting.id, api: api, kind: .product, who: request.requestedBy ?? request.product, title: request.product,
+            permissions: [], approved: outcome == .approved || outcome == .failed,
+            at: here ? .now : (outcome == .lapsed ? answer.expiresAt : answer.decidedAt).flatMap(Timestamp.date) ?? .now,
+            asked: request.createdAt.flatMap(Timestamp.date), why: request.note, code: waiting.code,
+            subtitle: String(localized: "Product token request"),
+            fields: when(request.createdAt).map { [Activity.Line(label: "Asked", value: $0)] },
+            product: request, failure: outcome == .failed ? answer.error ?? "" : nil
+        )
+        guard !here else { return }
+        by = answer.decidedBy.map(DecidedGrant.name)
+        lapsed = outcome == .lapsed ? true : nil
+    }
+
+    var kindTitle: String {
+        switch kind {
+        case .deploy: String(localized: "Deploy")
+        case .product: String(localized: "Product token request")
+        case .grant: isCapability ? String(localized: "Capability") : String(localized: "Credentials")
+        }
+    }
+
     // How it ended, by whom and when.
     func ending(_ date: Date.FormatStyle.DateStyle) -> LocalizedStringKey {
         let time = at.formatted(date: date, time: .shortened)
         if lapsed == true { return "Nobody answered · \(time)" }
+        if failure != nil { return "Approved, but it failed · \(time)" }
         if let by { return approved ? "\(by) approved · \(time)" : "\(by) rejected · \(time)" }
         return approved ? "You approved · \(time)" : "You rejected · \(time)"
     }
-    var endingSymbol: String { lapsed == true ? "clock.fill" : approved ? "checkmark.circle.fill" : "xmark.circle.fill" }
-    var endingColor: Color { lapsed == true ? Theme.muted : approved ? Theme.green : Theme.danger }
+    var endingSymbol: String { lapsed == true ? "clock.fill" : failure != nil ? "exclamationmark.triangle.fill" : approved ? "checkmark.circle.fill" : "xmark.circle.fill" }
+    var endingColor: Color { lapsed == true ? Theme.muted : failure != nil ? Theme.danger : approved ? Theme.green : Theme.danger }
 
     // The line a decision shows, in today's language: a grant's is made again from what it gave.
     // A capability's line is what approving it does, kept as the title. An entry kept with no title (a capability

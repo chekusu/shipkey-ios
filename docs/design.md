@@ -86,7 +86,8 @@ turns into Confirm when the issuer answers `needs_owner`. The app only chooses t
 
 A member's phone lists no deploys, products or vaults: those are the owners'. Their inbox also
 says how their requests of the last days ended (`decided`), since an owner decides on the owner's phone: the chat keeps
-each as a decision, with who made it, or that nobody answered. An owner's phone keeps what was decided on it only.
+each as a decision, with who made it, or that nobody answered. An owner's phone keeps what was decided on it only,
+and how a product request it saw waiting ended elsewhere (it asks the provisioner by the check code).
 
 ## Notifications and the inbox
 

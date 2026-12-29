@@ -196,6 +196,12 @@ final class DemoVault: @unchecked Sendable {
     // -demo-vault: the demo starts with a vault connected and two plans, as after the setup.
     private var connected = ProcessInfo.processInfo.arguments.contains("-demo-vault")
 
+    private var productDecision: String?
+    private let productAsked = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-50))
+    private func product(_ status: String) -> String {
+        #"{"id":"pr-demo","status":"\#(status)","product":"example-app","worker":"example-app","secretName":"GATEWAY_TOKEN","providers":["anthropic","openai"],"days":365,"note":"A new product: its gateway token, iOS app and domain","requestedBy":"claude-8qdnakme","createdAt":"\#(productAsked)","apple":{"bundleId":"com.example.app","name":"Example"},"domain":{"name":"example.com","total":"10.00","currency":"USD"},"email":{"name":"Example"}}"#
+    }
+
     func answer(path: String, body: Data?, now: String) -> String {
         lock.withLock {
             if connected {
@@ -208,6 +214,13 @@ final class DemoVault: @unchecked Sendable {
             }
             let sent = (try? JSONSerialization.jsonObject(with: body ?? Data())) as? [String: Any] ?? [:]
             switch path {
+            // -demo-product: a product token request waits, too.
+            case "/provision/app/requests":
+                let waits = productDecision == nil && ProcessInfo.processInfo.arguments.contains("-demo-product")
+                return #"{"requests":[\#(waits ? #"{"code":"DEMO-0003","approveUrl":null,"request":\#(product("pending"))}"# : "")]}"#
+            case "/provision/actions/act":
+                productDecision = sent["action"] as? String == "approve" ? "approved" : "rejected"
+                return #"{"request":\#(product(productDecision ?? "pending"))}"#
             case "/provision/vault/connect":
                 let items = (try? JSONSerialization.data(withJSONObject: sent["items"] ?? [])).map { String(decoding: $0, as: UTF8.self) } ?? "[]"
                 let name = (sent["name"] as? String ?? "Gateway").replacingOccurrences(of: "\"", with: "")

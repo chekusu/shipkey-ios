@@ -66,7 +66,10 @@ public struct DecidedGrant: Codable, Hashable, Sendable, Identifiable {
     // Whose passkey it was, by the name the issuer has for it.
     public var decider: String? {
         guard !lapsed, let decidedBy, !decidedBy.isEmpty else { return nil }
-        return decidedBy.hasPrefix("passkey:") ? String(decidedBy.dropFirst(8)) : decidedBy
+        return Self.name(decidedBy)
+    }
+    public static func name(_ approver: String) -> String {
+        approver.hasPrefix("passkey:") ? String(approver.dropFirst(8)) : approver
     }
 }
 

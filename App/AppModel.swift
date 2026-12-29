@@ -34,9 +34,9 @@ enum HomeTab: Hashable {
 
 // Something that happened at a gateway, kept on this phone for the group chat: who asked, for what, and what the
 // owner decided here. An issuer tells a member's phone how an owner decided (Inbox.decided), and that is kept here too;
-// an owner's phone is told of no decision made elsewhere.
+// an owner's phone is told of no decision made elsewhere, except on a product request it saw waiting.
 struct Activity: Codable, Hashable, Identifiable {
-    enum Kind: String, Codable { case grant, deploy }
+    enum Kind: String, Codable { case grant, deploy, product }
     let id: String              // the request's id
     let api: String             // the gateway it was at
     let kind: Kind
@@ -63,6 +63,9 @@ struct Activity: Codable, Hashable, Identifiable {
     // Decided elsewhere, as the issuer told a member's phone. Neither is set for what was decided on this phone.
     var by: String? = nil               // who decided
     var lapsed: Bool? = nil             // nobody did, in time
+    // A product request: what its plan held, and why it failed after it was approved, if it did.
+    var product: ProductRequest? = nil
+    var failure: String? = nil
 
     // Which session asked, what for and what it costs. Read from what was kept, so older entries say it too.
     var summary: RequestSummary {
@@ -131,6 +134,9 @@ final class AppModel {
     private(set) var inboxes: [String: Inbox] = [:]
     private(set) var inboxProblems: [String: String] = [:]
     private(set) var productInboxes: [String: [WaitingProductRequest]] = [:]   // by the gateway's api: its provisioner's waiting requests
+    // By the gateway's api: the product requests seen waiting whose end is not known yet. Kept across launches, so one
+    // decided on the provisioner's page while the app was closed is still followed up.
+    private var openProducts: [String: [WaitingProductRequest]] = [:]
     private(set) var approverKey: KeychainKey?
     var pushToken: String?
     var pushProblem: String?
@@ -188,6 +194,7 @@ final class AppModel {
         issuers = load("issuers.v1") ?? []
         paired = load("paired.v1") ?? []
         activity = load("activity.v1") ?? []
+        openProducts = load("products.open.v1") ?? [:]
         chosenGateway = store.string(forKey: "gateway.current")
         approverKey = KeychainKey.load(.approver)
     }
@@ -201,6 +208,7 @@ final class AppModel {
         if let data = try? JSONEncoder().encode(issuers) { store.set(data, forKey: "issuers.v1") }
         if let data = try? JSONEncoder().encode(paired) { store.set(data, forKey: "paired.v1") }
         if let data = try? JSONEncoder().encode(activity) { store.set(data, forKey: "activity.v1") }
+        if let data = try? JSONEncoder().encode(openProducts) { store.set(data, forKey: "products.open.v1") }
     }
 
     var transport: Transport { demo ? DemoTransport() : NotingTransport(URLSessionTransport(), notes: signingNotes) }
@@ -491,6 +499,7 @@ final class AppModel {
         inboxes[api] = nil
         inboxProblems[api] = nil
         productInboxes[api] = nil
+        openProducts[api] = nil
         // A screen of this issuer left open in either tab would go on showing what the device may no longer read.
         path.removeAll { $0 == .issuer(api) || $0 == .vault(api) }
         if chosenGateway == api { chosenGateway = nil }
@@ -598,16 +607,49 @@ final class AppModel {
             }
         }
         // Product token requests wait at the gateway's provisioner, where it has one; one that cannot say keeps none.
-        for issuer in paired where !demo {
+        for issuer in paired {
             do {
-                let requests = try await provisioner(issuer.api)?.productRequests().requests
-                withAnimation(productInboxes[issuer.api] == nil ? nil : .snappy(duration: 0.3)) { productInboxes[issuer.api] = requests }
+                let client = try await provisioner(issuer.api)
+                let requests = try await client?.productRequests().requests
+                let ended = await endedElsewhere(since: requests ?? [], at: issuer.api, client)
+                withAnimation(productInboxes[issuer.api] == nil ? nil : .snappy(duration: 0.3)) {
+                    // Not over what this phone decided while it asked.
+                    let known = Set(activity(at: issuer.api).map(\.id))
+                    for entry in ended where !known.contains(entry.id) { record(entry) }
+                    productInboxes[issuer.api] = requests
+                }
             } catch {
                 productInboxes[issuer.api] = nil
             }
         }
         let waiting = self.waiting
         if !demo { try? await UNUserNotificationCenter.current().setBadgeCount(waiting) }
+    }
+
+    // Product requests that waited here and no longer do, though this phone did not decide them: the provisioner's page
+    // did, or nobody. The list only has what waits, so each is asked for by its check code; one whose answer does not
+    // come is asked for again at the next refresh.
+    private func endedElsewhere(since requests: [WaitingProductRequest], at api: String, _ client: DeviceClient?) async -> [Activity] {
+        guard let client else { return [] }
+        let waiting = Set(requests.map(\.id)), known = Set(activity(at: api).map(\.id))
+        var ended: [Activity] = [], open = requests
+        for gone in openProducts[api] ?? [] where !waiting.contains(gone.id) && !known.contains(gone.id) {
+            do {
+                let answer = try await client.productRequest(code: gone.code)
+                if let entry = Activity(gone, answer: answer, api: api, here: false) { ended.append(entry) } else { open.append(gone) }
+            } catch IssuerError.api(404, _, _) {
+                // The provisioner no longer has it: there is nothing to ask for again.
+            } catch {
+                open.append(gone)
+            }
+        }
+        // Unpaired while it asked: nothing of that gateway is kept.
+        guard pairedIssuer(api) != nil else { return [] }
+        if openProducts[api] ?? [] != open {
+            openProducts[api] = open
+            save()
+        }
+        return ended
     }
 
     func inbox(_ api: String) -> Inbox? { inboxes[api] }
@@ -625,7 +667,9 @@ final class AppModel {
         let options = try await client.productOptions(decision, code: waiting.code)
         let credential = try await sign(options, at: client.api.host)
         let answer = try await client.decideProduct(decision, code: waiting.code, credential: credential)
-        // Not waited for: the card says how it ended first, then leaves the chat.
+        // Kept like any other decision: once the list no longer has it, its card stays in the chat as the record.
+        if let entry = Activity(waiting, answer: answer, api: api, here: true) { record(entry) }
+        // Not waited for: the card says how it ended first, then turns into the record.
         Task { await refresh() }
         return answer
     }
