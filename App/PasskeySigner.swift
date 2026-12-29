@@ -21,23 +21,30 @@ enum SignError: Error {
 final class PasskeySigner: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
     private var continuation: CheckedContinuation<AssertionCredential, Error>?
     private var controller: ASAuthorizationController?
+    private let notes: SigningNotes
+    private var started = ContinuousClock.now
+    private var ended: ContinuousClock.Instant?     // when the last sheet did
+    private var about = ""                          // what a failure's note says of the sheet, and where it goes
+    private var host = ""
 
-    func sign(_ options: AssertionOptions) async throws -> AssertionCredential {
+    init(notes: SigningNotes) { self.notes = notes }
+
+    func sign(_ options: AssertionOptions, for host: String?) async throws -> AssertionCredential {
         do {
-            return try await ask(options)
+            return try await ask(options, for: host)
         } catch SignError.unavailable {
-            return try await ask(options)
+            return try await ask(options, for: host)
         }
     }
 
-    private func ask(_ options: AssertionOptions) async throws -> AssertionCredential {
+    private func ask(_ options: AssertionOptions, for host: String?) async throws -> AssertionCredential {
         try await SigningPrompts.queue.run(settle: SigningPrompts.settle) {
             await SigningPrompts.untilActive()
-            return try await self.present(options)
+            return try await self.present(options, for: host)
         }
     }
 
-    private func present(_ options: AssertionOptions) async throws -> AssertionCredential {
+    private func present(_ options: AssertionOptions, for host: String?) async throws -> AssertionCredential {
         let key = options.publicKey
         guard let challenge = Base64URL.decode(key.challenge), !challenge.isEmpty else { throw IssuerError.unreadable }
         let ids = key.allowCredentials.compactMap { Base64URL.decode($0.id) }
@@ -60,12 +67,16 @@ final class PasskeySigner: NSObject, ASAuthorizationControllerDelegate, ASAuthor
             controller.delegate = self
             controller.presentationContextProvider = self
             self.controller = controller
+            started = .now
+            self.host = host ?? key.rpId       // the issuer asked, which the RP ID may be a parent domain of
+            about = "since last \(self.ended.map { Self.seconds($0.duration(to: started)) } ?? "none"), app \(UIApplication.shared.applicationState.rawValue)"
             controller.performRequests()
             // A sheet that never answers would hold up every later one: it ends when the issuer's time for it does.
             let limit = min(max(key.timeout ?? 120_000, 30_000), 300_000)
             Task { [weak self, weak controller] in
                 try? await Task.sleep(for: .milliseconds(Int(limit)))
                 guard let self, let controller, self.controller === controller else { return }
+                self.note("no answer")
                 self.finish(.failure(SignError.cancelled))
                 controller.cancel()
             }
@@ -92,16 +103,27 @@ final class PasskeySigner: NSObject, ASAuthorizationControllerDelegate, ASAuthor
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
         guard controller === self.controller else { return }
+        // Noted even when it says the person closed the sheet: a password manager that refused reads the same here.
+        note(SigningNotes.chain(error))
         if let error = error as? ASAuthorizationError, error.code == .canceled { return finish(.failure(SignError.cancelled)) }
         // The system's words are the same for most failures; the code tells them apart in a screenshot.
         let system = error as NSError
         finish(.failure(SignError.unavailable("\(system.localizedDescription) (\(system.code))")))
     }
 
+    private func note(_ outcome: String) {
+        notes.add("\(outcome); after \(Self.seconds(started.duration(to: .now))), \(about)", for: host)
+    }
+
+    private static func seconds(_ duration: Duration) -> String {
+        String(format: "%.1fs", Double(duration.components.seconds) + Double(duration.components.attoseconds) / 1e18)
+    }
+
     private func finish(_ result: Result<AssertionCredential, Error>) {
         continuation?.resume(with: result)
         continuation = nil
         controller = nil
+        ended = .now
     }
 }
 

@@ -220,6 +220,14 @@ plan     { provider, keyName, item, rotateDays?, mode: "agent" | "manual", value
 
 The existing approval endpoints did not change.
 
+## When a passkey sheet fails
+
+The sheet, and the password manager behind it, are other processes: the issuer sees a challenge asked for and never
+used, and the app gets an error code. The app sends that code to the issuer the signature was for, and to no one else,
+with its next request there: header `x-shipkey-signing`, for example `AuthorizationError 1001; after 2.4s, since last
+3.2s, app 0` (the error and what is under it, how long the sheet was up, the time since the last sheet, the app's
+state). Sheets that worked send nothing. It names no person, key or request, and shows in the issuer's request log.
+
 ## Not verified yet
 
 - A push delivered end to end from a deployed issuer (the code path is tested against a stand-in for APNs).

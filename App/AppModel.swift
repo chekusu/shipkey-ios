@@ -170,7 +170,9 @@ final class AppModel {
     }
 
     private let store = UserDefaults.standard
-    private let passkeys = PasskeySigner()
+    // Why a passkey sheet gave no signature, told to the issuer it was for (ShipkeyKit, SigningNotes).
+    private let signingNotes = SigningNotes()
+    @ObservationIgnored private lazy var passkeys = PasskeySigner(notes: signingNotes)
     private var deviceKey: P256Signer?
 
     private init() {
@@ -201,7 +203,7 @@ final class AppModel {
         if let data = try? JSONEncoder().encode(activity) { store.set(data, forKey: "activity.v1") }
     }
 
-    var transport: Transport { demo ? DemoTransport() : URLSessionTransport() }
+    var transport: Transport { demo ? DemoTransport() : NotingTransport(URLSessionTransport(), notes: signingNotes) }
 
     func client(for link: ApprovalLink) -> IssuerClient {
         IssuerClient(api: link.api, transport: transport)
@@ -426,7 +428,7 @@ final class AppModel {
             }
         }
         guard canUsePasskey(rpId: options.publicKey.rpId) else { throw SignError.notHere }
-        return try await passkeys.sign(options)
+        return try await passkeys.sign(options, for: host)
     }
 
     // MARK: This phone's approver key
