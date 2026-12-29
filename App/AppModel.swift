@@ -428,7 +428,7 @@ final class AppModel {
             }
         }
         guard canUsePasskey(rpId: options.publicKey.rpId) else { throw SignError.notHere }
-        return try await passkeys.sign(options)
+        return try await passkeys.sign(options, for: host)
     }
 
     // MARK: This phone's approver key

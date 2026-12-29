@@ -29,22 +29,22 @@ final class PasskeySigner: NSObject, ASAuthorizationControllerDelegate, ASAuthor
 
     init(notes: SigningNotes) { self.notes = notes }
 
-    func sign(_ options: AssertionOptions) async throws -> AssertionCredential {
+    func sign(_ options: AssertionOptions, for host: String?) async throws -> AssertionCredential {
         do {
-            return try await ask(options)
+            return try await ask(options, for: host)
         } catch SignError.unavailable {
-            return try await ask(options)
+            return try await ask(options, for: host)
         }
     }
 
-    private func ask(_ options: AssertionOptions) async throws -> AssertionCredential {
+    private func ask(_ options: AssertionOptions, for host: String?) async throws -> AssertionCredential {
         try await SigningPrompts.queue.run(settle: SigningPrompts.settle) {
             await SigningPrompts.untilActive()
-            return try await self.present(options)
+            return try await self.present(options, for: host)
         }
     }
 
-    private func present(_ options: AssertionOptions) async throws -> AssertionCredential {
+    private func present(_ options: AssertionOptions, for host: String?) async throws -> AssertionCredential {
         let key = options.publicKey
         guard let challenge = Base64URL.decode(key.challenge), !challenge.isEmpty else { throw IssuerError.unreadable }
         let ids = key.allowCredentials.compactMap { Base64URL.decode($0.id) }
@@ -68,8 +68,8 @@ final class PasskeySigner: NSObject, ASAuthorizationControllerDelegate, ASAuthor
             controller.presentationContextProvider = self
             self.controller = controller
             started = .now
-            host = key.rpId
-            about = "since last \(ended.map { Self.seconds($0.duration(to: started)) } ?? "none"), app \(UIApplication.shared.applicationState.rawValue)"
+            self.host = host ?? key.rpId       // the issuer asked, which the RP ID may be a parent domain of
+            about = "since last \(self.ended.map { Self.seconds($0.duration(to: started)) } ?? "none"), app \(UIApplication.shared.applicationState.rawValue)"
             controller.performRequests()
             // A sheet that never answers would hold up every later one: it ends when the issuer's time for it does.
             let limit = min(max(key.timeout ?? 120_000, 30_000), 300_000)
