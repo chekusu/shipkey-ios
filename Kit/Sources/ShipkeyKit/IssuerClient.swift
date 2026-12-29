@@ -32,6 +32,7 @@ public enum IssuerError: Error, Equatable, Sendable {
 
 public enum Decision: String, Sendable {
     case approve, reject
+    case confirm        // a member's yes to what an owner still has to approve
 }
 
 // The issuer's approval endpoints (packages/issuer/README.md in the shipkey repository). The client holds no secret:

@@ -149,6 +149,8 @@ public struct GrantRequest: Codable, Hashable, Sendable {
     // A capability request (profile "cap:<name>"): what approving does, in the manifest's words. Its manifest often
     // gives no credential the app draws as a tile, so this is what says what was asked.
     public let capability: Capability?
+    // Only from an issuer with members: whose request it is and who has to approve it.
+    public let approval: ApprovalState?
     // Present once, in the answer to the approval that enrolled a new environment: the environment's own key.
     public let envKeyValue: String?
 
@@ -169,6 +171,28 @@ public struct GrantRequest: Codable, Hashable, Sendable {
         public var summary: String {
             [effect, description].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty } ?? name
         }
+    }
+}
+
+// Where a request stands between a member and the owners (the issuer's README, "Several people").
+public struct ApprovalState: Codable, Hashable, Sendable {
+    public let person: String?          // whose environment asks; nil: the owners', or nobody's yet
+    public let needs: String?           // "member": its own person is enough. "owner": an owner has to approve
+    public let confirmedBy: String?     // the member's passkey, once they confirmed
+    public let confirmedAt: String?
+
+    public init(person: String?, needs: String?, confirmedBy: String? = nil, confirmedAt: String? = nil) {
+        self.person = person; self.needs = needs; self.confirmedBy = confirmedBy; self.confirmedAt = confirmedAt
+    }
+
+    public var confirmed: Bool { confirmedAt != nil || confirmedBy != nil }
+
+    // What this phone's person may say yes with. A member approves what is theirs alone to approve, confirms what an
+    // owner has to approve, and has nothing left to say once that is done. An owner approves. The issuer decides
+    // either way: this only chooses the button.
+    public func yes(member: Bool) -> Decision? {
+        guard member, needs == "owner" else { return .approve }
+        return confirmed ? nil : .confirm
     }
 }
 

@@ -24,6 +24,11 @@ public struct InboxGrant: Codable, Hashable, Sendable, Identifiable {
     public let enrolled: Bool?
     public let requestedFrom: String?
     public let createdAt: String?
+    public let person: String?          // the member whose environment asks
+    public let confirmedBy: String?     // the member confirmed it: it waits for an owner
+    public let confirmedAt: String?
+
+    public var confirmed: Bool { confirmedAt != nil || confirmedBy != nil }
 }
 
 public struct InboxDeploy: Codable, Hashable, Sendable, Identifiable {
@@ -47,6 +52,13 @@ public struct Inbox: Codable, Hashable, Sendable {
     public let grants: [InboxGrant]
     public let deploys: [InboxDeploy]
     public let devices: [DeviceInfo]
+    public let role: String?            // "owner" or "member", from an issuer with members
+    public let person: String?
+
+    public var isMember: Bool { role == "member" }
+    // What a member confirmed waits for an owner, not for them.
+    public func waitsForMe(_ grant: InboxGrant) -> Bool { !(isMember && grant.confirmed) }
+    public var waiting: Int { grants.filter(waitsForMe).count + deploys.count }
 }
 
 public struct PushRegistration: Sendable {

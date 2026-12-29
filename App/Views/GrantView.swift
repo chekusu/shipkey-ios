@@ -28,12 +28,18 @@ struct GrantView: View {
             }
         } actions: {
             if let request {
-                DecisionButtons(working: session.working, canApprove: request.manifestCurrent ?? false) { decision in
+                DecisionButtons(working: session.working, canApprove: request.manifestCurrent ?? false, yes: yes(request)) { decision in
                     Task { await decide(decision, request) }
                 }
             }
         }
         .task { await load() }
+    }
+
+    // Approve; or, for a member whose request an owner has to approve, Confirm.
+    private func yes(_ request: GrantRequest) -> Decision? {
+        if session.needsOwner { return .confirm }
+        return request.approval?.yes(member: session.member) ?? (request.approval == nil ? .approve : nil)
     }
 
     private func load() async {
@@ -98,6 +104,7 @@ struct GrantView: View {
                 .font(.callout).foregroundStyle(Theme.muted)
         }
         if let spending = summary.spending { SpendLine(spending, large: true) }
+        if let approval = request.approval { ApprovalStep(approval: approval, member: session.member) }
         HStack(spacing: 16) {
             if let from = request.requestedFrom?.split(separator: ",").first {
                 Label(String(from), systemImage: "mappin.and.ellipse")
@@ -171,7 +178,15 @@ struct GrantView: View {
 
     @ViewBuilder
     private func result(_ done: GrantRequest) -> some View {
-        if session.phase == .done {
+        if session.decision == .confirm {
+            // Confirmed: nothing is given yet, and the request waits on.
+            if session.phase == .done {
+                Text("You confirmed this. An owner approves next.")
+                    .font(.callout).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 12)
+            }
+        } else if session.phase == .done {
             // Approved here: the lock above has just opened, and says so. What it means goes under it.
             Text("\(done.env) can pick up its credentials now.")
                 .font(.callout).foregroundStyle(Theme.muted).multilineTextAlignment(.center)

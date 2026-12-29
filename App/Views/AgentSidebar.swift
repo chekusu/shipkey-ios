@@ -21,7 +21,7 @@ struct AgentSidebar: View {
     private func rows(_ api: String) -> [Row] {
         Dictionary(grouping: FeedItem.all(model, at: api), by: \.who).map { who, items in
             Row(who: who, deploy: items.contains(where: \.isDeploy), approved: items.filter(\.approved).count,
-                waiting: items.filter(\.waits).count, last: items.map(\.date).max() ?? .distantPast,
+                waiting: items.filter { $0.waits(at: model.inbox(api)) }.count, last: items.map(\.date).max() ?? .distantPast,
                 task: items.max { $0.date < $1.date }?.task)
         }
         .sorted { $0.last > $1.last }

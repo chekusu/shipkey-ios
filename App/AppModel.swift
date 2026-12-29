@@ -592,8 +592,11 @@ final class AppModel {
     }
 
     func inbox(_ api: String) -> Inbox? { inboxes[api] }
-    var waiting: Int { inboxes.values.reduce(0) { $0 + $1.grants.count + $1.deploys.count } + productInboxes.values.reduce(0) { $0 + $1.count } }
-    func waiting(at api: String) -> Int { (inboxes[api].map { $0.grants.count + $0.deploys.count } ?? 0) + (productInboxes[api]?.count ?? 0) }
+    // Whether this phone's person is a member there, not an owner: as its inbox says, so not known of a gateway this
+    // phone is not paired with.
+    func isMember(_ api: String?) -> Bool { api.flatMap { inboxes[$0] }?.isMember ?? false }
+    var waiting: Int { inboxes.values.reduce(0) { $0 + $1.waiting } + productInboxes.values.reduce(0) { $0 + $1.count } }
+    func waiting(at api: String) -> Int { (inboxes[api]?.waiting ?? 0) + (productInboxes[api]?.count ?? 0) }
     func productRequests(_ api: String) -> [WaitingProductRequest] { productInboxes[api] ?? [] }
 
     // Approve or reject a product token request with a passkey, at the gateway's provisioner. Answers the request
