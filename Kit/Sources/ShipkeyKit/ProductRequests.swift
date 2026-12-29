@@ -20,11 +20,22 @@ public struct ProductRequest: Codable, Hashable, Sendable, Identifiable {
     public let requestedBy: String?
     public let createdAt: String?
     public let expiresAt: String?
+    public var decidedAt: String? = nil
+    public var decidedBy: String? = nil
     public let error: String?
     public let apple: Apple?
     public let domain: Domain?
     public let email: Email?
     public let backend: Backend?
+
+    // How it ended, or nil while it waits. "failed" was approved, but its token could not be put in place.
+    public enum Outcome: String, Hashable, Sendable { case approved, failed, rejected, lapsed }
+    public func outcome(now: Date = Date()) -> Outcome? {
+        if let outcome = Outcome(rawValue: status) { return outcome }
+        // The provisioner marks what nobody answered only at its next scheduled run.
+        guard status == "pending", let until = expiresAt.flatMap(Timestamp.date), until <= now else { return nil }
+        return .lapsed
+    }
 }
 
 public struct WaitingProductRequest: Codable, Hashable, Sendable, Identifiable {

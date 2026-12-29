@@ -34,9 +34,9 @@ enum HomeTab: Hashable {
 
 // Something that happened at a gateway, kept on this phone for the group chat: who asked, for what, and what the
 // owner decided here. An issuer tells a member's phone how an owner decided (Inbox.decided), and that is kept here too;
-// an owner's phone is told of no decision made elsewhere.
+// an owner's phone is told of no decision made elsewhere, except on a product request it saw waiting.
 struct Activity: Codable, Hashable, Identifiable {
-    enum Kind: String, Codable { case grant, deploy }
+    enum Kind: String, Codable { case grant, deploy, product }
     let id: String              // the request's id
     let api: String             // the gateway it was at
     let kind: Kind
@@ -63,6 +63,9 @@ struct Activity: Codable, Hashable, Identifiable {
     // Decided elsewhere, as the issuer told a member's phone. Neither is set for what was decided on this phone.
     var by: String? = nil               // who decided
     var lapsed: Bool? = nil             // nobody did, in time
+    // A product request: what its plan held, and why it failed after it was approved, if it did.
+    var product: ProductRequest? = nil
+    var failure: String? = nil
 
     // Which session asked, what for and what it costs. Read from what was kept, so older entries say it too.
     var summary: RequestSummary {
@@ -598,16 +601,36 @@ final class AppModel {
             }
         }
         // Product token requests wait at the gateway's provisioner, where it has one; one that cannot say keeps none.
-        for issuer in paired where !demo {
+        for issuer in paired {
             do {
-                let requests = try await provisioner(issuer.api)?.productRequests().requests
-                withAnimation(productInboxes[issuer.api] == nil ? nil : .snappy(duration: 0.3)) { productInboxes[issuer.api] = requests }
+                let client = try await provisioner(issuer.api)
+                let requests = try await client?.productRequests().requests
+                let ended = await endedElsewhere(since: requests ?? [], at: issuer.api, client)
+                withAnimation(productInboxes[issuer.api] == nil ? nil : .snappy(duration: 0.3)) {
+                    // Not over what this phone decided while it asked.
+                    let known = Set(activity(at: issuer.api).map(\.id))
+                    for entry in ended where !known.contains(entry.id) { record(entry) }
+                    productInboxes[issuer.api] = requests
+                }
             } catch {
                 productInboxes[issuer.api] = nil
             }
         }
         let waiting = self.waiting
         if !demo { try? await UNUserNotificationCenter.current().setBadgeCount(waiting) }
+    }
+
+    // Product requests that waited here and no longer do, though this phone did not decide them: the provisioner's page
+    // did, or nobody. The list only has what waits, so each is asked for by its check code.
+    private func endedElsewhere(since requests: [WaitingProductRequest], at api: String, _ client: DeviceClient?) async -> [Activity] {
+        guard let client else { return [] }
+        let known = Set(requests.map(\.id) + activity(at: api).map(\.id))
+        var ended: [Activity] = []
+        for gone in productRequests(api) where !known.contains(gone.id) {
+            guard let answer = try? await client.productRequest(code: gone.code) else { continue }
+            if let entry = Activity(gone, answer: answer, api: api, here: false) { ended.append(entry) }
+        }
+        return ended
     }
 
     func inbox(_ api: String) -> Inbox? { inboxes[api] }
@@ -625,7 +648,9 @@ final class AppModel {
         let options = try await client.productOptions(decision, code: waiting.code)
         let credential = try await sign(options, at: client.api.host)
         let answer = try await client.decideProduct(decision, code: waiting.code, credential: credential)
-        // Not waited for: the card says how it ended first, then leaves the chat.
+        // Kept like any other decision: once the list no longer has it, its card stays in the chat as the record.
+        if let entry = Activity(waiting, answer: answer, api: api, here: true) { record(entry) }
+        // Not waited for: the card says how it ended first, then turns into the record.
         Task { await refresh() }
         return answer
     }

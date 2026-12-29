@@ -160,11 +160,9 @@ enum FeedItem: Identifiable {
         case .done(let entry): "r-" + entry.id
         case .grant(let grant): "r-" + grant.id
         case .deploy(let deploy): "r-" + deploy.id
-        case .product(let waiting): Self.product(id: waiting.id)
+        case .product(let waiting): "r-" + waiting.id
         }
     }
-
-    static func product(id: String) -> String { "p-" + id }
 
     // Whether it waits for this phone's person: not what a member confirmed, which an owner approves next.
     func waits(at inbox: Inbox?) -> Bool {
@@ -188,7 +186,7 @@ enum FeedItem: Identifiable {
     // What it was for, in the agent's words. A deploy has none.
     var task: String? {
         switch self {
-        case .done(let entry): entry.kind == .grant ? entry.summary.purpose : nil
+        case .done(let entry): entry.kind == .deploy ? nil : entry.summary.purpose
         case .grant(let grant): grant.summary.purpose
         case .deploy: nil
         case .product(let waiting): waiting.request.note
@@ -212,7 +210,7 @@ enum FeedItem: Identifiable {
     @MainActor
     static func all(_ model: AppModel, at api: String) -> [FeedItem] {
         let inbox = model.inbox(api)
-        let waiting = Set((inbox?.grants.map(\.id) ?? []) + (inbox?.deploys.map(\.id) ?? []))
+        let waiting = Set((inbox?.grants.map(\.id) ?? []) + (inbox?.deploys.map(\.id) ?? []) + model.productRequests(api).map(\.id))
         var items = model.activity(at: api).filter { !waiting.contains($0.id) }.map(FeedItem.done)
         items += (inbox?.grants ?? []).map(FeedItem.grant)
         items += (inbox?.deploys ?? []).map(FeedItem.deploy)
@@ -292,7 +290,7 @@ struct GatewayChat: View {
             .task(id: model.focusedProduct) {
                 guard let id = model.focusedProduct else { return }
                 try? await Task.sleep(for: .milliseconds(150))
-                withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(FeedItem.product(id: id), anchor: UnitPoint(x: 0.5, y: 0.3)) }
+                withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo("r-" + id, anchor: UnitPoint(x: 0.5, y: 0.3)) }
                 model.focusedProduct = nil
             }
         }
@@ -419,6 +417,43 @@ private struct DeployGlance: View {
     }
 }
 
+// What a product request's card says, the same while it waits and once it is decided.
+private struct ProductGlance: View {
+    let request: ProductRequest
+
+    var body: some View {
+        Text(verbatim: request.product).font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
+        if let note = request.note, !note.isEmpty {
+            Text(verbatim: note).font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
+        }
+        ProductPlan(request: request)
+    }
+}
+
+// What its plan holds: the price it pays, where the token goes, and what else it sets up.
+struct ProductPlan: View {
+    let request: ProductRequest
+
+    var body: some View {
+        if let domain = request.domain, let total = domain.total.flatMap(Double.init) {
+            SpendLine(price: total, currency: domain.currency ?? "USD", place: Permission(icon: "globe", symbol: true, label: domain.name ?? ""))
+        }
+        Chips(items: lines)
+    }
+
+    // What the plan holds, short: where the token goes, which providers, for how long, and what else it sets up.
+    private var lines: [String] {
+        var out: [String] = []
+        if let worker = request.worker { out.append(request.secretName.map { "\(worker) → \($0)" } ?? worker) }
+        if let providers = request.providers, !providers.isEmpty { out.append(providers.joined(separator: ", ")) }
+        if let days = request.days { out.append(String(localized: "\(days) days")) }
+        if let app = request.apple?.name ?? request.apple?.bundleId { out.append("iOS · \(app)") }
+        if let domain = request.domain?.name, request.domain?.total.flatMap(Double.init) == nil { out.append([domain, request.domain?.total.map { "\($0) \(request.domain?.currency ?? "")" }].compactMap { $0 }.joined(separator: " · ")) }
+        if let email = request.email?.name { out.append("✉︎ \(email)") }
+        return out
+    }
+}
+
 // A decision made before: what was asked, and one line for how it ended.
 private struct HistoryMessage: View {
     let entry: Activity
@@ -427,9 +462,11 @@ private struct HistoryMessage: View {
     var body: some View {
         let summary = entry.summary
         Message(who: entry.who, deploy: entry.kind == .deploy, session: entry.kind == .grant ? summary.session : nil) {
-            Eyebrow(text: entry.kind == .deploy ? Text("Deploy") : entry.isCapability ? Text("Capability") : Text("Credentials"))
+            Eyebrow(text: Text(entry.kindTitle))
             if entry.kind == .grant {
                 RequestGlance(summary: summary, gives: entry.headline, tier: entry.tier, permissions: entry.permissions, capability: entry.isCapability)
+            } else if let product = entry.product {
+                ProductGlance(request: product)
             } else if let repository = entry.subtitle {
                 DeployGlance(repository: repository, commit: entry.code, branch: entry.from, permissions: entry.permissions)
             } else {
@@ -540,14 +577,7 @@ private struct PendingProduct: View {
     var body: some View {
         Message(who: request.requestedBy ?? request.product) {
             Eyebrow(text: Text("Product token request · \(request.createdAt.flatMap(Timestamp.date)?.formatted(.relative(presentation: .named)) ?? "")"), color: Theme.warn)
-            Text(verbatim: request.product).font(.callout.weight(.semibold)).foregroundStyle(Theme.text)
-            if let note = request.note, !note.isEmpty {
-                Text(verbatim: note).font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
-            }
-            if let domain = request.domain, let total = domain.total.flatMap(Double.init) {
-                SpendLine(price: total, currency: domain.currency ?? "USD", place: Permission(icon: "globe", symbol: true, label: domain.name ?? ""))
-            }
-            Chips(items: lines)
+            ProductGlance(request: request)
             if let problem { Text(problem).font(.caption).foregroundStyle(Theme.danger) }
             HStack(spacing: 8) {
                 if phase == .still && !rejected {
@@ -564,23 +594,13 @@ private struct PendingProduct: View {
         }
     }
 
-    // What the plan holds, short: where the token goes, which providers, for how long, and what else it sets up.
-    private var lines: [String] {
-        var out: [String] = []
-        if let worker = request.worker { out.append(request.secretName.map { "\(worker) → \($0)" } ?? worker) }
-        if let providers = request.providers, !providers.isEmpty { out.append(providers.joined(separator: ", ")) }
-        if let days = request.days { out.append(String(localized: "\(days) days")) }
-        if let app = request.apple?.name ?? request.apple?.bundleId { out.append("iOS · \(app)") }
-        if let domain = request.domain?.name, request.domain?.total.flatMap(Double.init) == nil { out.append([domain, request.domain?.total.map { "\($0) \(request.domain?.currency ?? "")" }].compactMap { $0 }.joined(separator: " · ")) }
-        if let email = request.email?.name { out.append("✉︎ \(email)") }
-        return out
-    }
-
     private func run(_ decision: Decision) async {
         problem = nil
         phase = .waiting
         do {
-            _ = try await model.decideProduct(waiting, decision, at: issuer.api)
+            let answer = try await model.decideProduct(waiting, decision, at: issuer.api)
+            // Approved, but the provisioner could not carry it out: the record says so too.
+            if answer.outcome() == .failed { problem = answer.error }
             if decision == .reject { rejected = true } else { phase = .done }
         } catch SignError.notHere {
             phase = .still

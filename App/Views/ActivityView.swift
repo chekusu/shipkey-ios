@@ -16,7 +16,7 @@ struct ActivityView: View {
             .screen()
         }
         .background(Theme.background)
-        .navigationTitle(entry.kind == .deploy ? Text("Deploy") : Text("Credentials"))
+        .navigationTitle(entry.kind == .product ? Text("Product token request") : entry.kind == .deploy ? Text("Deploy") : Text("Credentials"))
         .toolbar(.hidden, for: .navigationBar)
         .overlay(alignment: .topTrailing) {
             Button { dismiss() } label: {
@@ -59,6 +59,9 @@ struct ActivityDetails: View {
         .foregroundStyle(entry.endingColor)
         .padding(.horizontal, 12).padding(.vertical, 7)
         .background(entry.endingColor.opacity(0.12), in: Capsule())
+        if let failure = entry.failure, !failure.isEmpty {
+            Text(verbatim: failure).font(.footnote).foregroundStyle(Theme.danger).textSelection(.enabled)
+        }
         if summary.purpose != nil, let why = entry.why, !why.isEmpty {
             Text("“\(why)”")
                 .font(.body).foregroundStyle(Theme.text)
@@ -78,7 +81,9 @@ struct ActivityDetails: View {
         }
         .font(.subheadline).foregroundStyle(Theme.muted)
         .labelStyle(TightLabel())
-        if entry.isCapability {
+        if let product = entry.product {
+            ProductPlan(request: product)
+        } else if entry.isCapability {
             CapabilityEffect(effect: entry.title, worst: entry.worst, tier: entry.tier)
         }
         if let groups = entry.groups, !groups.isEmpty {
@@ -90,7 +95,7 @@ struct ActivityDetails: View {
                     PermissionTiles(items: group.items, size: 48, showSub: true).padding(.leading, 4)
                 }
             }
-        } else if !entry.isCapability {
+        } else if !entry.isCapability, entry.product == nil {
             Text(entry.headline).font(.headline).foregroundStyle(Theme.text)
             if !entry.permissions.isEmpty {
                 PermissionTiles(items: entry.permissions, size: 48, showSub: true).padding(.leading, 4)
