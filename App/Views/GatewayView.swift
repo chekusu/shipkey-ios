@@ -466,8 +466,9 @@ private struct PendingGrant: View {
         }
         let asked = Timestamp.date(grant.createdAt)?.formatted(.relative(presentation: .named)) ?? ""
         let theirs = member && grant.confirmed
+        let yes: Decision? = approval.map { $0.yes(member: member) } ?? .approve
         Message(who: grant.env, session: summary.session) {
-            Eyebrow(text: theirs ? Text("Waiting for an owner · \(asked)") : Text("Waiting for you · \(asked)"), color: theirs ? Theme.muted : Theme.warn)
+            Eyebrow(text: theirs ? Text("Waiting for an owner · \(asked)") : yes == .confirm ? Text("Waiting for you to confirm · \(asked)") : Text("Waiting for you · \(asked)"), color: theirs ? Theme.muted : Theme.warn)
             RequestGlance(
                 summary: summary,
                 gives: request?.capability?.summary ?? (permissions.isEmpty ? String(localized: "Asks for credentials") : Activity.summary(permissions)),
@@ -478,7 +479,7 @@ private struct PendingGrant: View {
                 // A new environment's approval answers with its key, once: that is shown on the whole request, so
                 // approving one opens it rather than deciding here.
                 let enrolls = request?.anonymous == true || request?.enrolled == true
-                InlineDecision(link: link, canApprove: request?.manifestCurrent ?? false, yes: approval.map { $0.yes(member: member) } ?? .approve, approveInFull: enrolls) { session, decision in
+                InlineDecision(link: link, canApprove: request?.manifestCurrent ?? false, yes: yes, approveInFull: enrolls) { session, decision in
                     guard let request else { return false }
                     let answer = await session.decide(
                         decision,
