@@ -33,7 +33,8 @@ enum HomeTab: Hashable {
 }
 
 // Something that happened at a gateway, kept on this phone for the group chat: who asked, for what, and what the
-// owner decided here. The issuer keeps no such history for a device, so a decision made elsewhere is not in it.
+// owner decided here. An issuer tells a member's phone how an owner decided (Inbox.decided), and that is kept here too;
+// an owner's phone is told of no decision made elsewhere.
 struct Activity: Codable, Hashable, Identifiable {
     enum Kind: String, Codable { case grant, deploy }
     let id: String              // the request's id
@@ -59,6 +60,9 @@ struct Activity: Codable, Hashable, Identifiable {
     var capability: String? = nil       // the capability's name, when the request was for one
     var task: String? = nil             // what the agent called its task, when it did
     var spend: DeclaredSpend? = nil     // what it said it would spend, when it said so apart from its reason
+    // Decided elsewhere, as the issuer told a member's phone. Neither is set for what was decided on this phone.
+    var by: String? = nil               // who decided
+    var lapsed: Bool? = nil             // nobody did, in time
 
     // Which session asked, what for and what it costs. Read from what was kept, so older entries say it too.
     var summary: RequestSummary {
@@ -282,6 +286,15 @@ final class AppModel {
         activity.append(entry)
         if activity.count > 300 { activity.removeFirst(activity.count - 300) }
         save()
+    }
+
+    // How a member's requests ended elsewhere. What this phone decided, or was told before, it has already.
+    private func record(decided: [DecidedGrant], at api: String) {
+        let known = Set(activity(at: api).map(\.id))
+        for grant in decided.reversed() where !known.contains(grant.id) {
+            let read = details.first { $0.value.id == grant.id }
+            record(Activity(decided: grant, request: read?.value, code: read?.key, api: api))
+        }
     }
 
     func activity(at api: String) -> [Activity] { activity.filter { $0.api == api } }
@@ -569,7 +582,10 @@ final class AppModel {
                 await readDetails(inbox, at: issuer)
                 // What was decided turns into its record in the chat, and what is new comes in, without a jump. The
                 // first answer just appears.
-                withAnimation(inboxes[issuer.api] == nil ? nil : .snappy(duration: 0.3)) { inboxes[issuer.api] = inbox }
+                withAnimation(inboxes[issuer.api] == nil ? nil : .snappy(duration: 0.3)) {
+                    record(decided: inbox.decided ?? [], at: issuer.api)
+                    inboxes[issuer.api] = inbox
+                }
                 inboxProblems[issuer.api] = nil
             } catch IssuerError.api(_, let code, _) where code == "device_unauthorized" {
                 // Removed on the issuer's side: nothing here pretends otherwise.

@@ -437,9 +437,9 @@ private struct HistoryMessage: View {
                 if !entry.permissions.isEmpty { PermissionTiles(items: entry.permissions, size: 30) }
             }
             Label {
-                Text(entry.approved ? "You approved · \(entry.at.formatted(date: .omitted, time: .shortened))" : "You rejected · \(entry.at.formatted(date: .omitted, time: .shortened))")
+                Text(entry.ending(.omitted))
             } icon: {
-                Image(systemName: entry.approved ? "checkmark.circle.fill" : "xmark.circle.fill")
+                Image(systemName: entry.endingSymbol)
             }
             .font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
         }

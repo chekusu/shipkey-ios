@@ -84,8 +84,9 @@ in the chat, waiting for an owner, and no longer counts as waiting for them. An 
 says who confirmed. A gateway the phone is not paired with does not say who its person is, so Approve is offered, and
 turns into Confirm when the issuer answers `needs_owner`. The app only chooses the button; the issuer decides.
 
-A member's phone lists no deploys, products or vaults: those are the owners'. The chat keeps what was decided on this
-phone only, so a member does not yet see there how an owner decided.
+A member's phone lists no deploys, products or vaults: those are the owners'. Their inbox also
+says how their requests of the last days ended (`decided`), since an owner decides on the owner's phone: the chat keeps
+each as a decision, with who made it, or that nobody answered. An owner's phone keeps what was decided on it only.
 
 ## Notifications and the inbox
 
