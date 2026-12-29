@@ -1,4 +1,5 @@
 import LocalAuthentication
+import ShipkeyKit
 import UIKit
 
 // Face ID (or Touch ID) for this phone's approver key, asked by the app itself before the key signs.
@@ -12,17 +13,15 @@ import UIKit
 // one signature, and each way it can fail says what to do.
 @MainActor
 enum FaceID {
-    private static var busy = false
-
     // A context that passed Face ID, for the key to sign with.
     static func unlock(reason: String) async throws -> LAContext {
         // One prompt at a time: a second one would cancel the first.
-        while busy { try await Task.sleep(for: .milliseconds(100)) }
-        busy = true
-        defer { busy = false }
+        try await SigningPrompts.queue.run { try await ask(reason: reason) }
+    }
 
+    private static func ask(reason: String) async throws -> LAContext {
         for attempt in 0..<2 {
-            await untilActive()
+            await SigningPrompts.untilActive()
             let context = LAContext()
             context.localizedFallbackTitle = ""         // the key takes only the biometry: a passcode button would not work
             context.touchIDAuthenticationAllowableReuseDuration = 0
@@ -42,13 +41,6 @@ enum FaceID {
             }
         }
         throw SignError.cancelled
-    }
-
-    // Waits, a little, for the app to be in front: Face ID is not shown to an app that is not.
-    private static func untilActive() async {
-        for _ in 0..<30 where UIApplication.shared.applicationState != .active {
-            try? await Task.sleep(for: .milliseconds(100))
-        }
     }
 
     static func problem(_ error: LAError?) -> SignError {

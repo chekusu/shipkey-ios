@@ -12,12 +12,32 @@ enum SignError: Error {
 // Asks the system for a passkey assertion over the issuer's challenge. The sheet offers what the device's passkey
 // providers hold for the relying party (iCloud Keychain, 1Password and other managers) and hardware security keys.
 // The answer carries the origin https://<rpId>, exactly as the issuer's approval page would send it.
+//
+// Several requests approved in a row each raise a sheet. The next one waits for its turn (SigningPrompts), for the app
+// to be back in front and for the last sheet to have gone, since a password manager's extension that is asked again
+// while it closes can answer that the passkey cannot be used. A sheet that fails, other than by the person closing it,
+// is asked for once more: nothing was signed, so the challenge still stands.
 @MainActor
 final class PasskeySigner: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
     private var continuation: CheckedContinuation<AssertionCredential, Error>?
     private var controller: ASAuthorizationController?
 
     func sign(_ options: AssertionOptions) async throws -> AssertionCredential {
+        do {
+            return try await ask(options)
+        } catch SignError.unavailable {
+            return try await ask(options)
+        }
+    }
+
+    private func ask(_ options: AssertionOptions) async throws -> AssertionCredential {
+        try await SigningPrompts.queue.run(settle: SigningPrompts.settle) {
+            await SigningPrompts.untilActive()
+            return try await self.present(options)
+        }
+    }
+
+    private func present(_ options: AssertionOptions) async throws -> AssertionCredential {
         let key = options.publicKey
         guard let challenge = Base64URL.decode(key.challenge), !challenge.isEmpty else { throw IssuerError.unreadable }
         let ids = key.allowCredentials.compactMap { Base64URL.decode($0.id) }
@@ -41,6 +61,14 @@ final class PasskeySigner: NSObject, ASAuthorizationControllerDelegate, ASAuthor
             controller.presentationContextProvider = self
             self.controller = controller
             controller.performRequests()
+            // A sheet that never answers would hold up every later one: it ends when the issuer's time for it does.
+            let limit = min(max(key.timeout ?? 120_000, 30_000), 300_000)
+            Task { [weak self, weak controller] in
+                try? await Task.sleep(for: .milliseconds(Int(limit)))
+                guard let self, let controller, self.controller === controller else { return }
+                self.finish(.failure(SignError.cancelled))
+                controller.cancel()
+            }
         }
     }
 
@@ -50,6 +78,7 @@ final class PasskeySigner: NSObject, ASAuthorizationControllerDelegate, ASAuthor
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+        guard controller === self.controller else { return }        // one given up on: not the answer to this one
         guard let assertion = authorization.credential as? ASAuthorizationPublicKeyCredentialAssertion else {
             return finish(.failure(SignError.unavailable("unexpected credential")))
         }
@@ -62,13 +91,31 @@ final class PasskeySigner: NSObject, ASAuthorizationControllerDelegate, ASAuthor
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        guard controller === self.controller else { return }
         if let error = error as? ASAuthorizationError, error.code == .canceled { return finish(.failure(SignError.cancelled)) }
-        finish(.failure(SignError.unavailable(error.localizedDescription)))
+        // The system's words are the same for most failures; the code tells them apart in a screenshot.
+        let system = error as NSError
+        finish(.failure(SignError.unavailable("\(system.localizedDescription) (\(system.code))")))
     }
 
     private func finish(_ result: Result<AssertionCredential, Error>) {
         continuation?.resume(with: result)
         continuation = nil
         controller = nil
+    }
+}
+
+// What every signing prompt of the app goes through, a passkey sheet or Face ID.
+@MainActor
+enum SigningPrompts {
+    static let queue = PromptQueue()
+    // How long after one prompt a passkey sheet may come: the last one's closing animation and its extension's exit.
+    static let settle = Duration.milliseconds(800)
+
+    // Waits, a little, for the app to be in front: neither prompt is shown to an app that is not.
+    static func untilActive() async {
+        for _ in 0..<30 where UIApplication.shared.applicationState != .active {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
     }
 }
