@@ -280,11 +280,12 @@ final class AppModel {
         }
     }
 
-    // A decision made on this phone, for the chat. The newest last; a few hundred are kept.
+    // A decision, for the chat. A few hundred are kept.
     func record(_ entry: Activity) {
         activity.removeAll { $0.id == entry.id }
         activity.append(entry)
-        if activity.count > 300 { activity.removeFirst(activity.count - 300) }
+        // By when it was decided, not when it came in: one told of late does not push out a newer one.
+        while activity.count > 300, let oldest = activity.indices.min(by: { activity[$0].at < activity[$1].at }) { activity.remove(at: oldest) }
         save()
     }
 
