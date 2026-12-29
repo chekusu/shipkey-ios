@@ -15,6 +15,8 @@ final class ApprovalSession {
     var problemIcon: String?            // a symbol that says what kind of problem: decided, expired, not found…
     var problemColor = Theme.danger
     var offerBrowser = false
+    var decision = Decision.approve     // the one being signed, or signed last
+    var needsOwner = false              // the issuer said so: this passkey is a member's, and an owner has to approve
     var phase = SigningMark.Phase.still     // the mark's motion: asking for the signature, then how it ended
 
     init(link: ApprovalLink, model: AppModel) {
@@ -23,6 +25,7 @@ final class ApprovalSession {
     }
 
     var client: IssuerClient { model.client(for: link) }
+    var member: Bool { needsOwner || model.isMember(link.api.absoluteString) }
     var known: Bool { model.demo || model.isKnown(link) }
 
     // The relying party the passkey must belong to: the issuer's own word for it if that is its host or a parent
@@ -48,6 +51,7 @@ final class ApprovalSession {
     // Runs one decision: the issuer's challenge, the passkey, the issuer's answer.
     func decide<Answer>(_ decision: Decision = .approve, options: () async throws -> AssertionOptions, send: (AssertionCredential) async throws -> Answer) async -> Answer? {
         working = true
+        self.decision = decision
         problem = nil
         problemIcon = nil
         problemColor = Theme.danger
@@ -63,7 +67,7 @@ final class ApprovalSession {
             }
             let credential = try await model.sign(asked, at: link.host)
             let answer = try await send(credential)
-            phase = decision == .approve ? .done : .still
+            phase = decision == .reject ? .still : .done
             model.remember(link, name: deployment?.name)
             Task { await model.refresh() }
             return answer
@@ -85,6 +89,7 @@ final class ApprovalSession {
             phase = .failed
             return nil
         } catch {
+            if case IssuerError.api(_, "needs_owner", _) = error { needsOwner = true }
             fail(error)
             phase = .failed
             return nil
@@ -194,6 +199,10 @@ func describe(_ error: Error) -> String {
             return String(localized: "This request waited too long without an answer and expired. Ask the agent for a new link.")
         case "check_code_unknown":
             return String(localized: "No waiting request has this check code. Check it against the one the agent shows.")
+        case "needs_owner":
+            return String(localized: "Confirm it, and it goes to an owner for approval.")
+        case "not_yours":
+            return String(localized: "This environment is not yours. Its own person or an owner decides.")
         default:
             return message ?? code ?? "HTTP \(status)"
         }
@@ -214,6 +223,7 @@ func look(of error: Error) -> (String?, Color) {
     case "request_rejected": return ("xmark.seal.fill", Theme.muted)
     case "request_lapsed": return ("clock.badge.xmark", Theme.warn)
     case "check_code_unknown": return ("questionmark.circle.fill", Theme.warn)
+    case "needs_owner": return ("person.badge.key.fill", Theme.warn)
     default: return (status == 429 ? "hourglass" : nil, status == 429 ? Theme.warn : Theme.danger)
     }
 }
@@ -237,7 +247,7 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
             VStack(alignment: .leading, spacing: Theme.gap) {
                 // The gateway is already named behind the sheet; one that is not paired says so here.
                 if !session.known && !signing { IssuerHeader(name: session.deployment?.name, host: session.link.host, known: false) }
-                if signing { SigningStage(phase: session.phase) }
+                if signing { SigningStage(phase: session.phase, decision: session.decision) }
                 if !signing || (session.phase == .done && unlocked) {
                     content.transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
@@ -303,13 +313,14 @@ struct ApprovalScaffold<Content: View, Actions: View>: View {
 // The lock, large, in the middle of an approval sheet while a decision is signed, and what it is doing under it.
 struct SigningStage: View {
     let phase: SigningMark.Phase
+    var decision = Decision.approve
 
     var body: some View {
         VStack(spacing: 18) {
             SigningMark(phase: phase, size: 96)
             Group {
                 switch phase {
-                case .done: Text("Approved").foregroundStyle(Theme.green)
+                case .done: Text(decision == .confirm ? "Confirmed" : "Approved").foregroundStyle(Theme.green)
                 case .failed: Text("Not signed").foregroundStyle(Theme.danger)
                 default: Text("Waiting for your signature").foregroundStyle(Theme.muted)
                 }
@@ -325,6 +336,29 @@ struct SigningStage: View {
     }
 }
 
+// Between a member and the owners: who has said yes, and who is next. Nothing where one person decides alone.
+struct ApprovalStep: View {
+    let approval: ApprovalState
+    let member: Bool            // this phone's person is one: the request is their own
+
+    var body: some View {
+        if approval.needs == "owner", member || approval.person != nil {
+            Label { text } icon: { Image(systemName: approval.confirmed ? "person.fill.checkmark" : "person.badge.key.fill") }
+                .font(.footnote).foregroundStyle(approval.confirmed ? Theme.green : Theme.warn)
+                .labelStyle(TightLabel())
+        } else if !member, let person = approval.person {
+            Label { Text(verbatim: person) } icon: { Image(systemName: "person.fill") }
+                .font(.footnote).foregroundStyle(Theme.muted).labelStyle(TightLabel())
+        }
+    }
+
+    private var text: Text {
+        if member { return Text(approval.confirmed ? "You confirmed this. An owner approves next." : "Confirm it, and it goes to an owner for approval.") }
+        let person = approval.person ?? ""
+        return approval.confirmed ? Text("\(person) confirmed this. It needs your approval.") : Text("\(person) has not confirmed this yet.")
+    }
+}
+
 // What an approval screen shows until the request has arrived.
 struct Loading: View {
     var body: some View {
@@ -336,6 +370,7 @@ struct Loading: View {
 struct DecisionButtons: View {
     let working: Bool
     let canApprove: Bool
+    var yes: Decision? = .approve       // what this person may say yes with; nil: they have, and an owner is next
     let decide: (Decision) -> Void
 
     var body: some View {
@@ -346,15 +381,17 @@ struct DecisionButtons: View {
             .nativeButton(prominent: false)
             .foregroundStyle(.red)
             .disabled(working)
-            Button { decide(.approve) } label: {
-                Group {
-                    if working { ProgressView() } else { Label("Approve", systemImage: Biometry.symbol) }
+            if let yes {
+                Button { decide(yes) } label: {
+                    Group {
+                        if working { ProgressView() } else { Label(yes == .confirm ? "Confirm" : "Approve", systemImage: Biometry.symbol) }
+                    }
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
+                .nativeButton(prominent: true)
+                .tint(.green)
+                .disabled(working || !canApprove)
             }
-            .nativeButton(prominent: true)
-            .tint(.green)
-            .disabled(working || !canApprove)
         }
         .controlSize(.large)
         .buttonBorderShape(.capsule)

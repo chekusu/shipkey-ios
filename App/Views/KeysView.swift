@@ -92,6 +92,10 @@ struct KeysTab: View {
             problem = String(localized: "Pair this iPhone with your gateway first.")
             return
         }
+        guard !model.isMember(model.gatewayAPI) else {
+            problem = String(localized: "The gateway's keys are managed by its owners.")
+            return
+        }
         sheet = .vault(kind)
     }
 
@@ -106,7 +110,8 @@ struct KeysTab: View {
     }
 
     private func load() async {
-        guard let api = model.gatewayAPI else { return }
+        // A member's phone is not answered by the provisioner: there is nothing to ask it.
+        guard let api = model.gatewayAPI, !model.isMember(api) else { return }
         do {
             problem = nil
             _ = try await model.loadVault(api)

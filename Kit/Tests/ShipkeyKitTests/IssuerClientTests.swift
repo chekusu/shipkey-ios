@@ -82,6 +82,37 @@ final class IssuerClientTests: XCTestCase {
         XCTAssertEqual(done.envKeyValue, "example-value")
     }
 
+    // An issuer with members: the button follows who this phone's person is and how far the request got.
+    func testWhoSaysYesToWhat() throws {
+        func state(_ json: String) throws -> ApprovalState { try JSONDecoder().decode(ApprovalState.self, from: Data(json.utf8)) }
+        let own = try state(#"{"person":"ben","needs":"member","confirmedBy":null,"confirmedAt":null}"#)
+        let red = try state(#"{"person":"ben","needs":"owner","confirmedBy":null,"confirmedAt":null}"#)
+        let confirmed = try state(#"{"person":"ben","needs":"owner","confirmedBy":"passkey:Ben","confirmedAt":"2026-12-29T00:00:00.000Z"}"#)
+        XCTAssertEqual([own, red, confirmed].map { $0.yes(member: true) }, [.approve, .confirm, nil])
+        XCTAssertEqual([own, red, confirmed].map { $0.yes(member: false) }, [.approve, .approve, .approve])
+    }
+
+    func testConfirmingHasItsOwnPath() async throws {
+        let transport = StubTransport()
+        transport.queue(200, #"{"id":"cg-1","env":"box","status":"pending","approval":{"person":"ben","needs":"owner","confirmedBy":"passkey:Ben","confirmedAt":null}}"#)
+        let client = IssuerClient(api: URL(string: "https://keys.example.com")!, transport: transport)
+        let credential = AssertionCredential(credentialID: Data([1]), clientDataJSON: Data(), authenticatorData: Data(), signature: Data())
+        let answer = try await client.decide(grant: "cg-1", .confirm, code: "ABCD-1234", credential: credential)
+        XCTAssertEqual(transport.requests[0].url?.path, "/grants/cg-1/confirm")
+        XCTAssertEqual(answer.approval?.confirmed, true)
+        XCTAssertFalse(answer.isGranted)
+    }
+
+    func testAMembersInboxLeavesOutWhatWaitsForAnOwner() throws {
+        func inbox(_ role: String) throws -> Inbox {
+            let grant = #""env":"box","code":"C","person":"ben""#
+            return try JSONDecoder().decode(Inbox.self, from: Data(#"{"device":{"id":"dv-1","name":"p"},"grants":[{"id":"a",\#(grant)},{"id":"b",\#(grant),"confirmedBy":"passkey:Ben"}],"deploys":[],"devices":[]\#(role)}"#.utf8))
+        }
+        XCTAssertEqual(try inbox(#","role":"member","person":"ben""#).waiting, 1)
+        XCTAssertEqual(try inbox(#","role":"owner""#).waiting, 2)
+        XCTAssertEqual(try inbox("").waiting, 2)
+    }
+
     func testDeployApproval() async throws {
         let transport = StubTransport()
         transport.queue(200, #"{"id":"ca-0123456789abcdef01234567","status":"pending","rule":"site","ruleCurrent":true,"repository":"example/site","ref":"refs/heads/main","sha":"0123456789abcdef0123456789abcdef01234567","previousSha":"89abcdef0123456789abcdef0123456789abcdef","workflow":".github/workflows/deploy.yml","runId":"42","actor":"octocat","createdAt":"2026-01-02T03:04:05Z","expiresAt":null,"minutes":30,"cloudflare":[{"scope":"worker","workers":["0123456789abcdef"],"permissions":["Workers Scripts Write"]},{"scope":"custom","resources":{"com.cloudflare.api.account.x":"*"},"permissions":["D1 Write"]}]}"#)

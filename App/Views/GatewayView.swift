@@ -166,9 +166,13 @@ enum FeedItem: Identifiable {
 
     static func product(id: String) -> String { "p-" + id }
 
-    var waits: Bool {
-        if case .done = self { return false }
-        return true
+    // Whether it waits for this phone's person: not what a member confirmed, which an owner approves next.
+    func waits(at inbox: Inbox?) -> Bool {
+        switch self {
+        case .done: false
+        case .grant(let grant): inbox?.waitsForMe(grant) ?? true
+        case .deploy, .product: true
+        }
     }
 
     // Whose it is: the agent (environment) that asked, or the deploy rule. A product request names who asked for it.
@@ -276,7 +280,7 @@ struct GatewayChat: View {
             .task(id: model.jumpToWaiting) {
                 guard model.jumpToWaiting else { return }
                 try? await Task.sleep(for: .milliseconds(150))
-                if let newest = items.last(where: \.waits) {
+                if let newest = items.last(where: { $0.waits(at: model.inbox(issuer.api)) }) {
                     withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(newest.id, anchor: UnitPoint(x: 0.5, y: 0.3)) }
                 }
                 model.jumpToWaiting = false
@@ -455,18 +459,26 @@ private struct PendingGrant: View {
         let request = model.detail(grant.code)
         let permissions = request?.manifest.map(Permissions.all) ?? []
         let summary = request?.summary ?? grant.summary
+        let member = model.isMember(issuer.api)
+        // The list is read again after a confirmation and the request is not, so the list says whether it was confirmed.
+        let approval = request?.approval.map {
+            ApprovalState(person: $0.person ?? grant.person, needs: $0.needs, confirmedBy: grant.confirmedBy ?? $0.confirmedBy, confirmedAt: grant.confirmedAt ?? $0.confirmedAt)
+        }
+        let asked = Timestamp.date(grant.createdAt)?.formatted(.relative(presentation: .named)) ?? ""
+        let theirs = member && grant.confirmed
         Message(who: grant.env, session: summary.session) {
-            Eyebrow(text: Text("Waiting for you · \(Timestamp.date(grant.createdAt)?.formatted(.relative(presentation: .named)) ?? "")"), color: Theme.warn)
+            Eyebrow(text: theirs ? Text("Waiting for an owner · \(asked)") : Text("Waiting for you · \(asked)"), color: theirs ? Theme.muted : Theme.warn)
             RequestGlance(
                 summary: summary,
                 gives: request?.capability?.summary ?? (permissions.isEmpty ? String(localized: "Asks for credentials") : Activity.summary(permissions)),
                 tier: request?.capability?.tier, permissions: permissions, capability: request?.capability != nil
             )
+            if let approval { ApprovalStep(approval: approval, member: member) }
             if let link = model.link(for: grant, at: issuer) {
                 // A new environment's approval answers with its key, once: that is shown on the whole request, so
                 // approving one opens it rather than deciding here.
                 let enrolls = request?.anonymous == true || request?.enrolled == true
-                InlineDecision(link: link, canApprove: request?.manifestCurrent ?? false, approveInFull: enrolls) { session, decision in
+                InlineDecision(link: link, canApprove: request?.manifestCurrent ?? false, yes: approval.map { $0.yes(member: member) } ?? .approve, approveInFull: enrolls) { session, decision in
                     guard let request else { return false }
                     let answer = await session.decide(
                         decision,
@@ -586,6 +598,7 @@ private struct PendingProduct: View {
 private struct InlineDecision: View {
     let link: ApprovalLink
     let canApprove: Bool
+    var yes: Decision? = .approve    // Confirm for a member whose request an owner approves; nil once they have
     var approveInFull = false        // Approve opens the whole request instead (it has something to show after)
     let decide: (ApprovalSession, Decision) async -> Bool
     @Environment(AppModel.self) private var model
@@ -598,11 +611,13 @@ private struct InlineDecision: View {
             if session.phase == .still && !rejected {
                 Button { Task { await run(session, .reject) } } label: { Text("Reject") }
                     .buttonStyle(CapsuleButtonStyle())
-                Button { Task { await run(session, .approve) } } label: { Label("Approve", systemImage: Biometry.symbol) }
-                    .buttonStyle(CapsuleButtonStyle(primary: true))
-                    .disabled(!canApprove)
+                if let yes {
+                    Button { Task { await run(session, yes) } } label: { Label(yes == .confirm ? "Confirm" : "Approve", systemImage: Biometry.symbol) }
+                        .buttonStyle(CapsuleButtonStyle(primary: true))
+                        .disabled(!canApprove)
+                }
             } else {
-                DecisionStatus(phase: session.phase, rejected: rejected)
+                DecisionStatus(phase: session.phase, rejected: rejected, decision: session.decision)
             }
         }
         .frame(minHeight: CapsuleButtonStyle.height)
@@ -618,6 +633,11 @@ private struct InlineDecision: View {
         let ok = await decide(session, decision)
         if ok {
             rejected = decision == .reject
+            // The card stays, now waiting for an owner: once that has shown, it can still be rejected.
+            if decision == .confirm {
+                try? await Task.sleep(for: .seconds(2))
+                session.phase = .still
+            }
         } else {
             if session.offerBrowser || session.problem != nil { model.show(link) }
             try? await Task.sleep(for: .seconds(1))
@@ -631,6 +651,7 @@ private struct InlineDecision: View {
 private struct DecisionStatus: View {
     let phase: SigningMark.Phase
     let rejected: Bool
+    var decision = Decision.approve
 
     var body: some View {
         if rejected {
@@ -638,7 +659,7 @@ private struct DecisionStatus: View {
                 .font(.footnote.weight(.semibold)).foregroundStyle(Theme.danger)
         } else {
             SigningMark(phase: phase, size: 26)
-            Text(phase == .done ? "Approved" : phase == .failed ? "Not signed" : "Waiting for your signature")
+            Text(phase == .done ? (decision == .confirm ? "Confirmed" : "Approved") : phase == .failed ? "Not signed" : "Waiting for your signature")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(phase == .done ? Theme.green : phase == .failed ? Theme.danger : Theme.muted)
         }

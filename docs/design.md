@@ -74,6 +74,19 @@ A paired device signs its own requests with the device key: ECDSA over the metho
 notifications and unpair itself. It cannot approve: that takes an approver key every time. An approver can remove
 any device (`POST /devices/<id>/remove`, signed).
 
+## Several people
+
+An issuer may have members next to its owners (the issuer's README, "Several people"). It then says in the inbox which
+of the two this phone's person is, and in each request whose it is, who has to approve it and whether its member has
+confirmed it (`approval`). A member approves green and yellow for their own environments. On what an owner has to
+approve, their button is Confirm (`POST /grants/<id>/confirm`, a passkey signature like an approval): the card stays
+in the chat, waiting for an owner, and no longer counts as waiting for them. An owner's chat lists it from then on and
+says who confirmed. A gateway the phone is not paired with does not say who its person is, so Approve is offered, and
+turns into Confirm when the issuer answers `needs_owner`. The app only chooses the button; the issuer decides.
+
+A member's phone lists no deploys, products or vaults: those are the owners'. The chat keeps what was decided on this
+phone only, so a member does not yet see there how an owner decided.
+
 ## Notifications and the inbox
 
 - The issuer sends a push where it sends a mail today (grant requests of known environments, deploy approvals).
