@@ -2,7 +2,7 @@ import SwiftUI
 import ShipkeyKit
 
 // A decision already made, read again from the chat: the same sheet as when it was asked, without the buttons.
-// It is drawn from what this iPhone kept when it decided, so it opens at once and without the network.
+// It is drawn from what this iPhone kept when it decided, or was told how it ended, so it opens at once and without the network.
 struct ActivityView: View {
     let entry: Activity
     @Environment(\.dismiss) private var dismiss
@@ -51,16 +51,14 @@ struct ActivityDetails: View {
             Text(verbatim: task).font(.title3.weight(.semibold)).foregroundStyle(Theme.text)
         }
         Label {
-            Text(entry.approved
-                 ? "You approved · \(entry.at.formatted(date: .abbreviated, time: .shortened))"
-                 : "You rejected · \(entry.at.formatted(date: .abbreviated, time: .shortened))")
+            Text(entry.ending(.abbreviated))
         } icon: {
-            Image(systemName: entry.approved ? "checkmark.circle.fill" : "xmark.circle.fill")
+            Image(systemName: entry.endingSymbol)
         }
         .font(.subheadline.weight(.semibold))
-        .foregroundStyle(entry.approved ? Theme.green : Theme.danger)
+        .foregroundStyle(entry.endingColor)
         .padding(.horizontal, 12).padding(.vertical, 7)
-        .background((entry.approved ? Theme.green : Theme.danger).opacity(0.12), in: Capsule())
+        .background(entry.endingColor.opacity(0.12), in: Capsule())
         if summary.purpose != nil, let why = entry.why, !why.isEmpty {
             Text("“\(why)”")
                 .font(.body).foregroundStyle(Theme.text)

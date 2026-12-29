@@ -44,6 +44,32 @@ public struct InboxDeploy: Codable, Hashable, Sendable, Identifiable {
     public let expiresAt: String?
 }
 
+// How a member's request ended, whoever decided: an owner decides on their own phone, so the member's would not know.
+public struct DecidedGrant: Codable, Hashable, Sendable, Identifiable {
+    public let id: String
+    public let env: String
+    public let note: String?
+    public let why: String?
+    public let account: String?
+    public let title: String?
+    public let spend: DeclaredSpend?
+    public let profile: String?
+    public let capability: GrantRequest.Capability?
+    public let requestedFrom: String?
+    public let createdAt: String?
+    public let outcome: String          // "approved", "rejected", or "lapsed": nobody answered in time
+    public let decidedBy: String?
+    public let decidedAt: String?
+
+    public var approved: Bool { outcome == "approved" }
+    public var lapsed: Bool { outcome == "lapsed" }
+    // Whose passkey it was, by the name the issuer has for it.
+    public var decider: String? {
+        guard !lapsed, let decidedBy, !decidedBy.isEmpty else { return nil }
+        return decidedBy.hasPrefix("passkey:") ? String(decidedBy.dropFirst(8)) : decidedBy
+    }
+}
+
 // What waits for the owner at one issuer, as a paired device sees it.
 public struct Inbox: Codable, Hashable, Sendable {
     public let device: DeviceInfo
@@ -54,6 +80,7 @@ public struct Inbox: Codable, Hashable, Sendable {
     public let devices: [DeviceInfo]
     public let role: String?            // "owner" or "member", from an issuer with members
     public let person: String?
+    public let decided: [DecidedGrant]?     // a member's only: how their requests of the last days ended
 
     public var isMember: Bool { role == "member" }
     // What a member confirmed waits for an owner, not for them.

@@ -101,40 +101,8 @@ extension ApprovalSession {
     // What was decided here, for the gateway's chat.
     func record(_ grant: GrantRequest) {
         guard grant.status != "pending" else { return }
-        let permissions = grant.manifest.map(Permissions.all) ?? []
         let code: String? = { if case .grant(let code) = link.kind { return code } else { return nil } }()
-        let standing: String = grant.enrolled == true ? String(localized: "Enrolled by code")
-            : grant.anonymous == true ? String(localized: "New agent") : String(localized: "Known agent")
-        var lines: [Activity.Line] = []
-        func add(_ label: String, _ value: String?, mono: Bool = false) {
-            if let value, !value.isEmpty { lines.append(Activity.Line(label: label, value: value, mono: mono)) }
-        }
-        add("Account", grant.account, mono: true)
-        add("Asked as", grant.requestedEnv != grant.env ? grant.requestedEnv : nil, mono: true)
-        add("Capability", grant.capability?.name, mono: true)
-        add("Profile", grant.capability == nil ? grant.profile : nil, mono: true)
-        add("Note", grant.note)
-        add("From", grant.requestedFrom)
-        add("Asked", when(grant.createdAt))
-        if let manifest = grant.manifest { add("Renews", String(localized: "for \(Int(manifest.renewDays)) days")) }
-        model.record(Activity(
-            id: grant.id, api: link.api.absoluteString, kind: .grant, who: grant.env,
-            // A capability says what approving it does; its manifest may give nothing drawn as a tile.
-            title: grant.capability?.summary ?? Activity.summary(permissions), permissions: permissions, approved: grant.isGranted, at: .now,
-            asked: grant.createdAt.flatMap(Timestamp.date),
-            why: grant.why ?? grant.note, from: grant.requestedFrom, code: code,
-            subtitle: AgentKind(name: grant.env).title.map { String(localized: "\($0) session") + " · " + standing } ?? standing,
-            groups: grant.manifest.map { manifest in
-                Permissions.of(manifest).map { Activity.Group(title: $0.group.title, symbol: $0.group.symbol, items: $0.items) }
-            },
-            fields: lines,
-            lasts: grant.capability == nil ? grant.manifest.map { String(localized: "\(Int($0.tokenHours)) hours") } : nil,
-            worst: grant.capability?.worst.flatMap { $0.isEmpty ? nil : $0 },
-            tier: grant.capability?.tier,
-            capability: grant.capability?.name,
-            task: grant.title,
-            spend: grant.spend
-        ))
+        model.record(Activity(grant, code: code, api: link.api.absoluteString, approved: grant.isGranted, at: .now))
     }
 
     func record(_ deploy: DeployApproval) {
@@ -164,6 +132,80 @@ extension ApprovalSession {
 }
 
 extension Activity {
+    // A grant as its request said it, and how it ended.
+    init(_ grant: GrantRequest, code: String?, api: String, approved: Bool, at: Date) {
+        let permissions = grant.manifest.map(Permissions.all) ?? []
+        let standing: String = grant.enrolled == true ? String(localized: "Enrolled by code")
+            : grant.anonymous == true ? String(localized: "New agent") : String(localized: "Known agent")
+        var lines: [Activity.Line] = []
+        func add(_ label: String, _ value: String?, mono: Bool = false) {
+            if let value, !value.isEmpty { lines.append(Activity.Line(label: label, value: value, mono: mono)) }
+        }
+        add("Account", grant.account, mono: true)
+        add("Asked as", grant.requestedEnv != grant.env ? grant.requestedEnv : nil, mono: true)
+        add("Capability", grant.capability?.name, mono: true)
+        add("Profile", grant.capability == nil ? grant.profile : nil, mono: true)
+        add("Note", grant.note)
+        add("From", grant.requestedFrom)
+        add("Asked", when(grant.createdAt))
+        if let manifest = grant.manifest { add("Renews", String(localized: "for \(Int(manifest.renewDays)) days")) }
+        self.init(
+            id: grant.id, api: api, kind: .grant, who: grant.env,
+            // A capability says what approving it does; its manifest may give nothing drawn as a tile.
+            title: grant.capability?.summary ?? Activity.summary(permissions), permissions: permissions, approved: approved, at: at,
+            asked: grant.createdAt.flatMap(Timestamp.date),
+            why: grant.why ?? grant.note, from: grant.requestedFrom, code: code,
+            subtitle: AgentKind(name: grant.env).title.map { String(localized: "\($0) session") + " · " + standing } ?? standing,
+            groups: grant.manifest.map { manifest in
+                Permissions.of(manifest).map { Activity.Group(title: $0.group.title, symbol: $0.group.symbol, items: $0.items) }
+            },
+            fields: lines,
+            lasts: grant.capability == nil ? grant.manifest.map { String(localized: "\(Int($0.tokenHours)) hours") } : nil,
+            worst: grant.capability?.worst.flatMap { $0.isEmpty ? nil : $0 },
+            tier: grant.capability?.tier,
+            capability: grant.capability?.name,
+            task: grant.title,
+            spend: grant.spend
+        )
+    }
+
+    // One an owner decided, or nobody did, as the issuer lists it. With all the request said where this phone read it
+    // while it waited; else what the list says.
+    init(decided grant: DecidedGrant, request: GrantRequest?, code: String?, api: String) {
+        let at = grant.decidedAt.flatMap(Timestamp.date) ?? .now
+        if let request {
+            self.init(request, code: code, api: api, approved: grant.approved, at: at)
+        } else {
+            let lines = [
+                ("Account", grant.account, true), ("Capability", grant.capability?.name, true),
+                ("Profile", grant.capability == nil ? grant.profile : nil, true), ("Note", grant.note, false),
+                ("From", grant.requestedFrom, false), ("Asked", when(grant.createdAt), false),
+            ].compactMap { label, value, mono in
+                value.flatMap { $0.isEmpty ? nil : Activity.Line(label: label, value: $0, mono: mono) }
+            }
+            self.init(
+                id: grant.id, api: api, kind: .grant, who: grant.env, title: grant.capability?.summary ?? "", permissions: [],
+                approved: grant.approved, at: at, asked: grant.createdAt.flatMap(Timestamp.date),
+                why: grant.why ?? grant.note, from: grant.requestedFrom,
+                subtitle: AgentKind(name: grant.env).title.map { String(localized: "\($0) session") },
+                fields: lines, worst: grant.capability?.worst.flatMap { $0.isEmpty ? nil : $0 }, tier: grant.capability?.tier,
+                capability: grant.capability?.name, task: grant.title, spend: grant.spend
+            )
+        }
+        by = grant.decider
+        lapsed = grant.lapsed ? true : nil
+    }
+
+    // How it ended, by whom and when.
+    func ending(_ date: Date.FormatStyle.DateStyle) -> LocalizedStringKey {
+        let time = at.formatted(date: date, time: .shortened)
+        if lapsed == true { return "Nobody answered · \(time)" }
+        if let by { return approved ? "\(by) approved · \(time)" : "\(by) rejected · \(time)" }
+        return approved ? "You approved · \(time)" : "You rejected · \(time)"
+    }
+    var endingSymbol: String { lapsed == true ? "clock.fill" : approved ? "checkmark.circle.fill" : "xmark.circle.fill" }
+    var endingColor: Color { lapsed == true ? Theme.muted : approved ? Theme.green : Theme.danger }
+
     // The line a decision shows, in today's language: a grant's is made again from what it gave.
     // A capability's line is what approving it does, kept as the title. An entry kept with no title (a capability
     // approved before the app read what it does) names the capability from its profile, so the card is never empty.

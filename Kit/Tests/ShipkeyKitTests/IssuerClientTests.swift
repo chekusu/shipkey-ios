@@ -113,6 +113,18 @@ final class IssuerClientTests: XCTestCase {
         XCTAssertEqual(try inbox("").waiting, 2)
     }
 
+    func testAMembersInboxSaysHowRequestsEnded() throws {
+        func inbox(_ rest: String) throws -> Inbox {
+            try JSONDecoder().decode(Inbox.self, from: Data(#"{"device":{"id":"dv-1","name":"p"},"grants":[],"deploys":[],"devices":[]\#(rest)}"#.utf8))
+        }
+        XCTAssertNil(try inbox("").decided)
+        let decided = try XCTUnwrap(try inbox(#","decided":[{"id":"a","env":"box","capability":{"name":"send.it"},"outcome":"approved","decidedBy":"passkey:Ann","decidedAt":"2026-12-29T00:00:00.000Z"},{"id":"b","env":"box","capability":null,"outcome":"rejected","decidedBy":"passkey:Ann"},{"id":"c","env":"box","outcome":"lapsed","decidedBy":"timeout"}]"#).decided)
+        XCTAssertEqual(decided.map(\.decider), ["Ann", "Ann", nil])
+        XCTAssertEqual(decided.map(\.approved), [true, false, false])
+        XCTAssertEqual(decided.map(\.lapsed), [false, false, true])
+        XCTAssertEqual(decided[0].capability?.summary, "send.it")
+    }
+
     func testDeployApproval() async throws {
         let transport = StubTransport()
         transport.queue(200, #"{"id":"ca-0123456789abcdef01234567","status":"pending","rule":"site","ruleCurrent":true,"repository":"example/site","ref":"refs/heads/main","sha":"0123456789abcdef0123456789abcdef01234567","previousSha":"89abcdef0123456789abcdef0123456789abcdef","workflow":".github/workflows/deploy.yml","runId":"42","actor":"octocat","createdAt":"2026-01-02T03:04:05Z","expiresAt":null,"minutes":30,"cloudflare":[{"scope":"worker","workers":["0123456789abcdef"],"permissions":["Workers Scripts Write"]},{"scope":"custom","resources":{"com.cloudflare.api.account.x":"*"},"permissions":["D1 Write"]}]}"#)
