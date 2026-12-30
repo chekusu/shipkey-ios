@@ -7,7 +7,6 @@ public struct ProductRequest: Codable, Hashable, Sendable, Identifiable {
     public struct Apple: Codable, Hashable, Sendable { public let bundleId: String?; public let name: String? }
     public struct Domain: Codable, Hashable, Sendable { public let name: String?; public let total: String?; public let currency: String? }
     public struct Email: Codable, Hashable, Sendable { public let name: String?; public let domain: String? }
-    public struct Backend: Codable, Hashable, Sendable { public let repo: String? }
 
     public let id: String
     public let status: String
@@ -16,6 +15,7 @@ public struct ProductRequest: Codable, Hashable, Sendable, Identifiable {
     public let secretName: String?
     public let providers: [String]?
     public let days: Int?
+    public var audience: String? = nil
     public let note: String?
     public let requestedBy: String?
     public let createdAt: String?
@@ -26,7 +26,15 @@ public struct ProductRequest: Codable, Hashable, Sendable, Identifiable {
     public let apple: Apple?
     public let domain: Domain?
     public let email: Email?
-    public let backend: Backend?
+    // The parts of the plan this app has no words for (backend, deploy, and any a newer provisioner adds), by name.
+    public var other: [String]? = nil
+
+    // Whether the app shows everything an approval would do: only for a plan that is a token and nothing more. The
+    // other blocks are shown in short (an iOS app, a domain, email) or not at all, so those are approved on the
+    // provisioner's page.
+    public var isWholeHere: Bool { apple == nil && domain == nil && email == nil && (other ?? []).isEmpty }
+
+    fileprivate static func knows(_ field: String) -> Bool { CodingKeys(stringValue: field) != nil }
 
     // How it ended, or nil while it waits. "failed" was approved, but its token could not be put in place.
     public enum Outcome: String, Hashable, Sendable { case approved, failed, rejected, lapsed }
@@ -43,6 +51,25 @@ public struct WaitingProductRequest: Codable, Hashable, Sendable, Identifiable {
     public let code: String
     public let approveUrl: String?
     public let request: ProductRequest
+}
+
+extension WaitingProductRequest {
+    private struct Field: CodingKey {
+        let stringValue: String
+        var intValue: Int? { nil }
+        init(stringValue: String) { self.stringValue = stringValue }
+        init?(intValue: Int) { nil }
+    }
+
+    // Notes which of the request's fields the app does not know, instead of dropping them unseen.
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        let fields = try values.nestedContainer(keyedBy: Field.self, forKey: .request)
+        var request = try values.decode(ProductRequest.self, forKey: .request)
+        let unknown = try fields.allKeys.filter { try !ProductRequest.knows($0.stringValue) && !fields.decodeNil(forKey: $0) }
+        request.other = (request.other ?? []) + unknown.map(\.stringValue).sorted()
+        self.init(code: try values.decode(String.self, forKey: .code), approveUrl: try values.decodeIfPresent(String.self, forKey: .approveUrl), request: request)
+    }
 }
 
 public struct ProductRequests: Codable, Sendable {
