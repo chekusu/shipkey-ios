@@ -43245,6 +43245,142 @@
         }
       }
     },
+    "Only part of this plan is shown here. Approve opens the page with all of it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这里只显示了计划的一部分。点「批准」会打开网页，看完整计划后再批准。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這裡只顯示了計畫的一部分。點「批准」會打開網頁，看完整計畫後再批准。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここに表示されているのは計画の一部です。「承認」を押すと、全体を確認できるページが開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기에는 계획의 일부만 표시됩니다. ‘승인’을 누르면 전체 계획이 있는 페이지가 열립니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يظهر هنا جزء من هذه الخطة فقط. يفتح زر الموافقة الصفحة التي تعرضها كاملة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখানে এই পরিকল্পনার শুধু একটি অংশ দেখানো হয়েছে। অনুমোদন চাপলে সম্পূর্ণ পরিকল্পনার পৃষ্ঠাটি খুলবে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier ist nur ein Teil dieses Plans zu sehen. „Genehmigen“ öffnet die Seite mit dem ganzen Plan."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí solo se muestra una parte de este plan. Al aprobar se abre la página con el plan completo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seule une partie de ce plan est affichée ici. Approuver ouvre la page qui le montre en entier."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यहाँ इस योजना का केवल एक हिस्सा दिखाया गया है। स्वीकृत करने पर पूरी योजना वाला पेज खुलेगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hanya sebagian rencana ini yang ditampilkan di sini. Setujui membuka halaman yang memuat seluruhnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui è mostrata solo una parte di questo piano. Approva apre la pagina con il piano completo."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hanya sebahagian pelan ini dipaparkan di sini. Luluskan membuka halaman dengan pelan penuh."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier staat maar een deel van dit plan. Goedkeuren opent de pagina met het hele plan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widać tu tylko część tego planu. Zatwierdzenie otwiera stronę z całym planem."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aqui aparece só uma parte deste plano. Aprovar abre a página com o plano completo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь показана только часть плана. Кнопка одобрения открывает страницу с полным планом."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Här visas bara en del av planen. Godkänn öppnar sidan med hela planen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ที่นี่แสดงแผนเพียงบางส่วน การอนุมัติจะเปิดหน้าที่แสดงแผนทั้งหมด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada bu planın yalnızca bir bölümü gösteriliyor. Onayla, planın tamamını gösteren sayfayı açar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тут показано лише частину плану. Кнопка схвалення відкриває сторінку з повним планом."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ở đây chỉ hiển thị một phần của kế hoạch này. Phê duyệt sẽ mở trang có toàn bộ kế hoạch."
+          }
+        }
+      }
+    },
     "Paid when you approve": {
       "localizations": {
         "zh-Hans": {

@@ -660,9 +660,14 @@ final class AppModel {
     func waiting(at api: String) -> Int { (inboxes[api]?.waiting ?? 0) + (productInboxes[api]?.count ?? 0) }
     func productRequests(_ api: String) -> [WaitingProductRequest] { productInboxes[api] ?? [] }
 
+    // The demo's requests are made up: there is no page with more of them.
+    func canApprove(_ waiting: WaitingProductRequest) -> Bool { demo || waiting.request.isWholeHere }
+
     // Approve or reject a product token request with a passkey, at the gateway's provisioner. Answers the request
     // as it stands after; the inboxes are read again behind it.
     func decideProduct(_ waiting: WaitingProductRequest, _ decision: Decision, at api: String) async throws -> ProductRequest {
+        // Nothing is approved here that was not shown here: the provisioner's page shows the whole plan.
+        guard decision == .reject || canApprove(waiting) else { throw SignError.notHere }
         guard let client = try await provisioner(api) else { throw IssuerError.notAnIssuer }
         let options = try await client.productOptions(decision, code: waiting.code)
         let credential = try await sign(options, at: client.api.host)

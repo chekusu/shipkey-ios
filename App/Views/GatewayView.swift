@@ -447,9 +447,11 @@ struct ProductPlan: View {
         if let worker = request.worker { out.append(request.secretName.map { "\(worker) → \($0)" } ?? worker) }
         if let providers = request.providers, !providers.isEmpty { out.append(providers.joined(separator: ", ")) }
         if let days = request.days { out.append(String(localized: "\(days) days")) }
+        if let audience = request.audience { out.append(audience) }
         if let app = request.apple?.name ?? request.apple?.bundleId { out.append("iOS · \(app)") }
         if let domain = request.domain?.name, request.domain?.total.flatMap(Double.init) == nil { out.append([domain, request.domain?.total.map { "\($0) \(request.domain?.currency ?? "")" }].compactMap { $0 }.joined(separator: " · ")) }
         if let email = request.email?.name { out.append("✉︎ \(email)") }
+        out += request.other ?? []
         return out
     }
 }
@@ -573,11 +575,15 @@ private struct PendingProduct: View {
     @State private var rejected = false
 
     private var request: ProductRequest { waiting.request }
+    private var page: URL? { waiting.approveUrl.flatMap(URL.init(string:)) }
 
     var body: some View {
         Message(who: request.requestedBy ?? request.product) {
             Eyebrow(text: Text("Product token request · \(request.createdAt.flatMap(Timestamp.date)?.formatted(.relative(presentation: .named)) ?? "")"), color: Theme.warn)
             ProductGlance(request: request)
+            if !model.canApprove(waiting) {
+                Text("Only part of this plan is shown here. Approve opens the page with all of it.").font(.caption).foregroundStyle(Theme.muted)
+            }
             if let problem { Text(problem).font(.caption).foregroundStyle(Theme.danger) }
             HStack(spacing: 8) {
                 if phase == .still && !rejected {
@@ -585,6 +591,7 @@ private struct PendingProduct: View {
                         .buttonStyle(CapsuleButtonStyle())
                     Button { Task { await run(.approve) } } label: { Label("Approve", systemImage: Biometry.symbol) }
                         .buttonStyle(CapsuleButtonStyle(primary: true))
+                        .disabled(!model.canApprove(waiting) && page == nil)
                 } else {
                     DecisionStatus(phase: phase, rejected: rejected)
                 }
@@ -604,7 +611,7 @@ private struct PendingProduct: View {
             if decision == .reject { rejected = true } else { phase = .done }
         } catch SignError.notHere {
             phase = .still
-            if let link = waiting.approveUrl.flatMap(URL.init(string:)) { openURL(link) }
+            if let page { openURL(page) }
         } catch {
             phase = .failed
             problem = describe(error)
