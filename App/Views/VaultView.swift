@@ -58,17 +58,18 @@ struct VaultView: View {
                                     .font(.footnote).foregroundStyle(Theme.muted)
                             }
                         } else {
-                            Loading()
+                            skeleton
                         }
                         if let problem { Notice(text: problem) }
                     }
                     .screen()
                 }
                 .refreshable { await load() }
+                .skeletonFade(loaded)
             }
         }
         .background(Theme.background)
-        .navigationTitle(page != nil ? "" : (state?.vault == nil || switching ? String(localized: "Connect \((switching ? kind : nil)?.short ?? (kind ?? .onePassword).short)") : String(localized: "Password manager")))
+        .navigationTitle(page != nil ? "" : ((state != nil && state?.vault == nil) || switching ? String(localized: "Connect \((switching ? kind : nil)?.short ?? (kind ?? .onePassword).short)") : String(localized: "Password manager")))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(page != nil ? .hidden : .visible, for: .navigationBar)
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
@@ -90,6 +91,24 @@ struct VaultView: View {
         } message: { _ in
             Text("The key stays in your vault and in the gateway. It is no longer rotated.")
         }
+    }
+
+    // The connected vault before it is here: which password manager it is, and what each line is about.
+    private var skeleton: some View {
+        Card {
+            HStack(alignment: .center, spacing: 14) {
+                IconTile(name: "lock.rectangle.stack.fill", color: Theme.muted, size: 46)
+                VStack(alignment: .leading, spacing: 5) {
+                    SkeletonLine(.title3.weight(.semibold))
+                    Text(verbatim: " ").font(.caption.weight(.semibold)).padding(.vertical, 4).frame(width: 82)
+                        .overlay { SkeletonBlock(radius: 12) }
+                }
+            }
+            Rule()
+            SkeletonField("Password manager")
+            SkeletonField("Service account", 150)
+        }
+        .skeleton()
     }
 
     @ViewBuilder

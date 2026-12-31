@@ -16,24 +16,55 @@ struct GrantView: View {
     }
 
     var body: some View {
-        ApprovalScaffold(session: session, title: "Grant request", deciding: request != nil && done == nil && session.nativePasskey) {
+        ApprovalScaffold(session: session, title: "Grant request", deciding: (loading || (request != nil && done == nil)) && session.nativePasskey) {
             if let done {
                 result(done)
             } else if let decided {
                 ActivityDetails(entry: decided)
             } else if let request {
                 details(request)
-            } else if session.problem == nil {
-                Loading()
+            } else if loading {
+                skeleton
             }
         } actions: {
             if let request {
                 DecisionButtons(working: session.working, canApprove: request.manifestCurrent ?? false, yes: yes(request)) { decision in
                     Task { await decide(decision, request) }
                 }
+            } else {
+                DecisionButtons.waiting
             }
         }
+        .skeletonFade(!loading)
         .task { await load() }
+    }
+
+    // Neither the request nor why there is none is here yet.
+    private var loading: Bool { request == nil && done == nil && decided == nil && session.problem == nil }
+
+    // The request before it is here, in the layout of `details`: only the check code is known, from the link.
+    private var skeleton: some View {
+        VStack(alignment: .leading, spacing: Theme.gap) {
+            HStack(alignment: .center, spacing: 14) {
+                SkeletonBlock(width: 56, height: 56, radius: 28)
+                VStack(alignment: .leading, spacing: 4) {
+                    SkeletonLine(.title2.monospaced().weight(.semibold))
+                    SkeletonLine(.subheadline, share: 0.4)
+                }
+            }
+            SkeletonLine(.body)
+                .padding(.horizontal, 16).padding(.vertical, 12)
+                .background(Theme.raised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            HStack(spacing: 16) {
+                SkeletonLine(.subheadline, share: 1).frame(width: 160)
+                Text(code).font(.subheadline.monospaced()).foregroundStyle(Theme.muted)
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                SkeletonLine(.subheadline, share: 0.4)
+                SkeletonTiles(size: 48, showSub: true).padding(.leading, 4)
+            }
+        }
+        .skeleton()
     }
 
     // Approve; or, for a member whose request an owner has to approve, Confirm.
