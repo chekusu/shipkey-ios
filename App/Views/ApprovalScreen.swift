@@ -429,19 +429,16 @@ struct ApprovalStep: View {
     }
 }
 
-// What an approval screen shows until the request has arrived.
-struct Loading: View {
-    var body: some View {
-        ProgressView().tint(Theme.muted).frame(maxWidth: .infinity).padding(.top, 60)
-    }
-}
-
 // Reject and Approve as the system draws them: glass on iOS 26 and later, bordered before.
 struct DecisionButtons: View {
     let working: Bool
     let canApprove: Bool
+    var arrived = true                  // false until the request is here: neither button can be pressed before that
     var yes: Decision? = .approve       // what this person may say yes with; nil: they have, and an owner is next
     let decide: (Decision) -> Void
+
+    // The buttons in their place while the request is still coming: there is nothing to decide yet.
+    static var waiting: DecisionButtons { DecisionButtons(working: false, canApprove: false, arrived: false) { _ in } }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -450,7 +447,7 @@ struct DecisionButtons: View {
             }
             .nativeButton(prominent: false)
             .foregroundStyle(.red)
-            .disabled(working)
+            .disabled(working || !arrived)
             if let yes {
                 Button { decide(yes) } label: {
                     Group {
@@ -460,7 +457,7 @@ struct DecisionButtons: View {
                 }
                 .nativeButton(prominent: true)
                 .tint(.green)
-                .disabled(working || !canApprove)
+                .disabled(working || !arrived || !canApprove)
             }
         }
         .controlSize(.large)

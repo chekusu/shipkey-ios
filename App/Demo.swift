@@ -118,8 +118,11 @@ final class DemoInbox: @unchecked Sendable {
 }
 
 struct DemoTransport: Transport {
+    // -demo-slow: every answer takes 8 seconds, to see what a screen shows until then.
+    private let slow = ProcessInfo.processInfo.arguments.contains("-demo-slow")
+
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-        try await Task.sleep(for: .milliseconds(350))
+        try await Task.sleep(for: slow ? .seconds(8) : .milliseconds(350))
         let path = request.url?.path ?? ""
         let now = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-140))
         let options = #"{"publicKey":{"challenge":"ZGVtbw","rpId":"\#(Demo.host)","timeout":120000,"userVerification":"required","allowCredentials":[]}}"#

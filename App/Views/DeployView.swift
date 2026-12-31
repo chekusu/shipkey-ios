@@ -13,20 +13,55 @@ struct DeployView: View {
     }
 
     var body: some View {
-        ApprovalScaffold(session: session, title: "Deploy approval", deciding: deploy?.isPending == true && session.nativePasskey) {
+        ApprovalScaffold(session: session, title: "Deploy approval", deciding: (loading || deploy?.isPending == true) && session.nativePasskey) {
             if let deploy {
                 details(deploy)
-            } else if session.problem == nil {
-                Loading()
+            } else if loading {
+                skeleton
             }
         } actions: {
             if let deploy {
                 DecisionButtons(working: session.working, canApprove: deploy.ruleCurrent ?? false) { decision in
                     Task { await decide(decision) }
                 }
+            } else {
+                DecisionButtons.waiting
             }
         }
+        .skeletonFade(!loading)
         .task { await load() }
+    }
+
+    // Neither the deploy nor why there is none is here yet.
+    private var loading: Bool { deploy == nil && session.problem == nil }
+
+    // The deploy before it is here, in the layout of `details`: what each line is about is known, its value is not.
+    private var skeleton: some View {
+        VStack(alignment: .leading, spacing: Theme.gap) {
+            Card {
+                HStack(alignment: .center, spacing: 14) {
+                    IconTile(name: "shippingbox.fill", color: Theme.muted, size: 46)
+                    VStack(alignment: .leading, spacing: 5) {
+                        SkeletonLine(.title3.monospaced().weight(.semibold))
+                        // As tall as the badge that comes.
+                        Text(verbatim: " ").font(.caption.weight(.semibold)).padding(.vertical, 4).frame(width: 68)
+                            .overlay { SkeletonBlock(radius: 12) }
+                    }
+                }
+                Rule()
+                SkeletonField("Repository")
+                SkeletonField("Branch", 130)
+                SkeletonField("Commit", 110, 120)
+                SkeletonField("Changes", 180)
+            }
+            Block(title: "What its token may do") {
+                VStack(alignment: .leading, spacing: 7) {
+                    SkeletonLine(.caption, share: 0.4)
+                    SkeletonTiles(count: 1, size: 40)
+                }
+            }
+        }
+        .skeleton()
     }
 
     private func load() async {
