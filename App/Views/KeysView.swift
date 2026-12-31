@@ -8,6 +8,7 @@ struct KeysTab: View {
     @Environment(AppModel.self) private var model
     @State private var sheet: KeySheet?
     @State private var problem: String?
+    @State private var answered: String?        // the gateway that was asked for its vault, once it answered or failed
 
     enum KeySheet: Identifiable {
         case device
@@ -66,6 +67,7 @@ struct KeysTab: View {
                 }
                 .screen()
             }
+            .skeletonFade(!loading)
             .refreshable { await load() }
             .underHeader()
             GatewayHeader()
@@ -106,12 +108,19 @@ struct KeysTab: View {
 
     private func state(_ kind: VaultKind) -> KeyTile.State {
         if let connected = vault?.vault, connected.kind == kind.rawValue { return .connected(String(localized: "Connected")) }
-        return .connect
+        return loading ? .loading : .connect
+    }
+
+    // Whether a vault is connected is not known before the gateway has said so once.
+    private var loading: Bool {
+        guard let api = model.gatewayAPI, !model.isMember(api) else { return false }
+        return vault == nil && answered != api
     }
 
     private func load() async {
         // A member's phone is not answered by the provisioner: there is nothing to ask it.
         guard let api = model.gatewayAPI, !model.isMember(api) else { return }
+        defer { if !Task.isCancelled { answered = api } }
         do {
             problem = nil
             _ = try await model.loadVault(api)
@@ -130,7 +139,7 @@ private struct CloseButton: ToolbarContent {
 
 // One place a key can live: its icon, its name, and whether it is connected.
 struct KeyTile: View {
-    enum State { case connected(String), connect }
+    enum State { case connected(String), connect, loading }
 
     let icon: String
     var symbol = false
@@ -149,7 +158,11 @@ struct KeyTile: View {
             }
             Spacer(minLength: 10)
             title.font(.callout.weight(.semibold)).foregroundStyle(dashed ? Theme.muted : Theme.text)
-            detail.font(.caption).foregroundStyle(Theme.muted).lineLimit(1).padding(.top, 2)
+            if case .loading = state {
+                SkeletonLine(.caption).padding(.top, 2)
+            } else {
+                detail.font(.caption).foregroundStyle(Theme.muted).lineLimit(1).padding(.top, 2)
+            }
             switch state {
             case .connected(let text):
                 Label(text, systemImage: "circle.fill").labelStyle(DotLabel())
@@ -160,6 +173,10 @@ struct KeyTile: View {
                 Text("Connect ›").font(.caption.weight(.semibold)).foregroundStyle(Theme.text)
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Theme.raised, in: Capsule()).padding(.top, 7)
+            case .loading:
+                Text(verbatim: " ").font(.caption.weight(.semibold)).padding(.vertical, 3).frame(width: 72)
+                    .overlay { SkeletonBlock(radius: 11) }.padding(.top, 7)
+                    .accessibilityElement(children: .ignore).accessibilityLabel(Text("Loading"))
             case nil:
                 EmptyView()
             }

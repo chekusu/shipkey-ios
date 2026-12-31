@@ -52,7 +52,11 @@ struct DeployView: View {
                 SkeletonField("Repository")
                 SkeletonField("Branch", 130)
                 SkeletonField("Commit", 110, 120)
-                SkeletonField("Changes", 180)
+                SkeletonField("Changes", 180, 110)
+                SkeletonField("Workflow", 150, 90)
+                SkeletonField("Run", 70)
+                SkeletonField("Started by", 60)
+                SkeletonField("Asked", 170)
             }
             Block(title: "What its token may do") {
                 VStack(alignment: .leading, spacing: 7) {

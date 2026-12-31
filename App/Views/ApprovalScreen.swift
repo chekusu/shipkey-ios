@@ -448,6 +448,7 @@ struct DecisionButtons: View {
             .nativeButton(prominent: false)
             .foregroundStyle(.red)
             .disabled(working || !arrived)
+            .opacity(arrived ? 1 : 0.4)        // its red does not dim by itself
             if let yes {
                 Button { decide(yes) } label: {
                     Group {
